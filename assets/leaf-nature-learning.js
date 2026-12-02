@@ -51,7 +51,7 @@
       quiz: 'Prüfe dein Verständnis', quizChoose: 'Wähle eine Antwort aus.', quizCheck: 'Antwort prüfen', quizCorrect: 'Das passt zur Erklärung.',
       quizTry: 'Schau noch einmal auf den Zusammenhang.', quizNote: 'Eine Lernfrage, keine Prüfung oder Zertifizierung.',
       scenarioSelect: 'Szenario auswählen', scenarioModel: 'Qualitatives Lernmodell',
-      scenarioNote: 'Wähle einen erklärten Zustand. Der Regler berechnet keine Klima- oder Zukunftsprognose.',
+      scenarioNote: 'Wähle einen Schritt und schau dir an, wie sich der Ablauf auf dem Globus verändert. Die Kartenansicht zeigt ein Lernmodell.',
       scenarioState: 'Erklärter Zustand', scenarioStates: 'Zustände des Szenarios', state: 'Zustand',
       observationKind: 'Beobachtung', projectionKind: 'Modellprojektion', hypothesisKind: 'Hypothese',
       assumptions: 'Annahmen des Szenarios', limits: 'Was dieses Modell nicht aussagt', evidence: 'Beleg und Einordnung',
@@ -69,7 +69,7 @@
       playSequence: 'Erklärfolge starten', pauseSequence: 'Erklärfolge pausieren', previousState: 'Vorheriger Zustand', nextState: 'Nächster Zustand',
       sequenceNote: 'Die automatische Folge wechselt alle 12 Sekunden einen Erklärungsschritt. Dieses Lesetempo ist keine wissenschaftliche Zeitachse.',
       visualNote: 'Schematische Lernillustration. Pfeile, Flächen und Übergänge zeigen Zusammenhänge, keine gemessenen Größen oder berechnete Vorhersage.',
-      globeZone: 'Diese Zone im Globus öffnen', globeUnavailable: 'Der Globus ist noch nicht verfügbar. Die Erklärung und ihre Quellen bleiben hier lesbar.',
+      globeZone: 'Auf dem Globus abspielen', globeUnavailable: 'Der Globus ist noch nicht verfügbar. Die Erklärung und ihre Quellen bleiben hier lesbar.',
       surfaceFlow: 'Oberflächenströmung', deepFlow: 'Rückströmung in der Tiefe', ocean: 'Atlantik · schematisch',
       vegetation: 'Vegetation', builtEnvironment: 'Bebaute Umgebung', coastalLand: 'Küste', landIce: 'Landeis', floatingIce: 'Schwimmendes Meereis', oceanWater: 'Meer',
       forest: 'Wald', waterCycle: 'Wasserkreislauf', soilLife: 'Bodenleben', rootSystem: 'Wurzeln', soilOrganisms: 'Bodenorganismen',
@@ -113,7 +113,7 @@
       quiz: 'Check your understanding', quizChoose: 'Choose an answer.', quizCheck: 'Check answer', quizCorrect: 'That fits the explanation.',
       quizTry: 'Take another look at the relationship.', quizNote: 'A learning question, not an exam or certification.',
       scenarioSelect: 'Choose a scenario', scenarioModel: 'Qualitative teaching model',
-      scenarioNote: 'Choose an explained state. The slider does not calculate climate or future predictions.',
+      scenarioNote: 'Choose a step and see how the process changes on the globe. The map shows a teaching model.',
       scenarioState: 'Explained state', scenarioStates: 'Scenario states', state: 'State',
       observationKind: 'Observation', projectionKind: 'Model projection', hypothesisKind: 'Hypothesis',
       assumptions: 'Scenario assumptions', limits: 'What this model does not tell us', evidence: 'Evidence and context',
@@ -131,7 +131,7 @@
       playSequence: 'Play explanation sequence', pauseSequence: 'Pause explanation sequence', previousState: 'Previous state', nextState: 'Next state',
       sequenceNote: 'The automatic sequence changes explanation steps every 12 seconds. This reading pace is not a scientific timeline.',
       visualNote: 'Schematic teaching illustration. Arrows, areas and transitions explain relationships, not measured quantities or calculated predictions.',
-      globeZone: 'Open this zone on the globe', globeUnavailable: 'The globe is not available yet. The explanation and sources remain readable here.',
+      globeZone: 'Show on the globe', globeUnavailable: 'The globe is not available yet. The explanation and sources remain readable here.',
       surfaceFlow: 'Surface current', deepFlow: 'Deep return flow', ocean: 'Atlantic · schematic',
       vegetation: 'Vegetation', builtEnvironment: 'Built environment', coastalLand: 'Coast', landIce: 'Land ice', floatingIce: 'Floating sea ice', oceanWater: 'Ocean',
       forest: 'Forest', waterCycle: 'Water cycle', soilLife: 'Soil life', rootSystem: 'Roots', soilOrganisms: 'Soil organisms',
@@ -284,12 +284,12 @@
       catch { return []; }
     }
     function refreshSpeech(message) {
-      const available = canSpeak && matchingVoices().length > 0;
+      const available = canSpeak;
       speakButton.disabled = !available || speechState === 'speaking';
       speakButton.textContent = speechState === 'paused' ? ui.resume : ui.read;
       pauseSpeechButton.disabled = speechState !== 'speaking';
       stopSpeechButton.disabled = speechState === 'idle';
-      voiceSelect.disabled = !available;
+      voiceSelect.disabled = !matchingVoices().length;
       if (message) speechStatus.textContent = message;
       else if (!available) speechStatus.textContent = ui.speechUnavailable;
     }
@@ -310,7 +310,7 @@
     }
     function readExplanation() {
       updateVoices();
-      if (!canSpeak || !matchingVoices().length || !narrationText) { refreshSpeech(ui.speechUnavailable); return; }
+      if (!canSpeak || !narrationText) { refreshSpeech(ui.speechUnavailable); return; }
       pauseSequence();
       if (speechState === 'paused') { synth.resume(); speechState = 'speaking'; refreshSpeech(ui.speechPlaying); return; }
       stopSpeech(false);
@@ -329,7 +329,8 @@
         if (index >= chunks.length) { utterance = null; speechState = 'idle'; refreshSpeech(ui.speechEnded); return; }
         utterance = new SpeechSynthesisUtterance(chunks[index]);
         utterance.lang = language === 'de' ? 'de-DE' : 'en-GB';
-        utterance.voice = matchingVoices().find(voice => voice.voiceURI === voiceURI) || matchingVoices()[0];
+        const preferred = matchingVoices().find(voice => voice.voiceURI === voiceURI) || matchingVoices()[0];
+        if (preferred) utterance.voice = preferred;
         utterance.rate = speechRate;
         utterance.onend = () => speak(index + 1);
         utterance.onerror = () => { if (session === speechSession) { utterance = null; speechState = 'idle'; refreshSpeech(ui.speechError); } };
@@ -367,7 +368,7 @@
     document.addEventListener('visibilitychange', onVisibility);
     if (canSpeak) synth.addEventListener?.('voiceschanged', updateVoices);
     updateVoices();
-    function resetView() { viewCleanup(); viewCleanup = () => {}; pauseSequence = () => {}; stopSpeech(false); }
+    function resetView() { root.adjustScenario = null; viewCleanup(); viewCleanup = () => {}; pauseSequence = () => {}; stopSpeech(false); }
     function ingredientLinks(item) {
       const entries = (Array.isArray(item.related_ingredients) ? item.related_ingredients : []).filter(link =>
         record(link) && bilingual(link.label) && typeof link.path === 'string' && /^\/(?:products|pages|blogs|collections)\/[a-z0-9][a-z0-9/-]*$/.test(link.path));
@@ -765,80 +766,25 @@
       ]), count, element('div', {class: 'nature-learning__atlas-layout'}, [element('div', {class: 'nature-learning__catalog'}, [cards, pagination, comparison]), detail]));
       renderDetail(); renderComparison(); renderResults();
     }
-    function scenarioVisual(scenario, variant, playing) {
-      const ns = 'http://www.w3.org/2000/svg';
-      function svgElement(tag, attributes = {}, children = []) {
-        const node = document.createElementNS(ns, tag);
-        Object.entries(attributes).forEach(([name, value]) => node.setAttribute(name, String(value)));
-        (Array.isArray(children) ? children : [children]).forEach(child => node.append(child.nodeType ? child : document.createTextNode(String(child))));
-        return node;
-      }
-      const kind = scenario.visual;
-      const visualState = variant.visual_state;
-      const titleID = id('diagram-title'); const descriptionID = id('diagram-description'); const markerID = id('diagram-arrow');
-      const figure = element('figure', {class: 'nature-learning__diagram', 'data-visual': kind, 'data-state': visualState, 'data-playing': String(playing)});
-      const svg = svgElement('svg', {viewBox: '0 0 640 300', role: 'img', 'aria-labelledby': titleID, 'aria-describedby': descriptionID, preserveAspectRatio: 'xMidYMid meet'});
-      svg.append(svgElement('title', {id: titleID}, local(scenario.title) + ' · ' + local(variant.label)));
-      const defs = svgElement('defs');
-      defs.append(svgElement('marker', {id: markerID, viewBox: '0 0 10 10', refX: '8', refY: '5', markerWidth: '5', markerHeight: '5', orient: 'auto-start-reverse'}, svgElement('path', {d: 'M 0 0 L 10 5 L 0 10 z', class: 'nl-diagram-arrow'})));
-      svg.append(defs, svgElement('rect', {x: 1, y: 1, width: 638, height: 298, rx: 18, class: 'nl-diagram-background'}));
-      const flow = (d, extra = '') => svgElement('path', {d, class: 'nl-diagram-flow ' + extra, 'marker-end': 'url(#' + markerID + ')'});
-      const line = (d, extra = '') => svgElement('path', {d, class: 'nl-diagram-line ' + extra});
-      const tree = (x, y, extra = '') => svgElement('g', {class: 'nl-diagram-tree ' + extra, transform: 'translate(' + x + ' ' + y + ')'}, [
-        line('M0 0V-78'), svgElement('path', {d: 'M-42 -37L0 -122L42 -37Z', class: 'nl-diagram-canopy'}),
-      ]);
-      const legend = [];
-      if (kind === 'ocean-circulation') {
-        svg.append(svgElement('path', {d: 'M30 18L100 26L114 79L80 108L98 171L60 229L30 280Z', class: 'nl-diagram-land'}),
-          svgElement('path', {d: 'M610 20L556 38L536 83L562 124L546 179L585 235L610 280Z', class: 'nl-diagram-land'}),
-          flow('M150 76C235 22 367 34 461 75', 'nl-diagram-wind'),
-          flow('M139 135C245 108 379 112 483 145', 'nl-diagram-overturning'),
-          flow('M490 160C539 205 445 239 327 238C250 240 196 218 150 202', 'nl-diagram-overturning nl-diagram-deep'),
-          svgElement('path', {d: 'M459 144L481 168M480 144L458 168', class: 'nl-diagram-interruption'}),
-          line('M126 275Q181 264 234 275T344 275T455 275T521 275', 'nl-diagram-waterline'));
-        legend.push(ui.surfaceFlow, ui.deepFlow);
-      } else if (kind === 'ecological-succession') {
-        svg.append(svgElement('path', {d: 'M18 238Q170 218 330 240T622 230V282H18Z', class: 'nl-diagram-ground'}),
-          svgElement('g', {class: 'nl-diagram-buildings'}, [
-            svgElement('rect', {x: 82, y: 120, width: 110, height: 116, rx: 4, class: 'nl-diagram-building'}),
-            svgElement('path', {d: 'M65 120L137 65L207 120Z', class: 'nl-diagram-roof'}),
-            svgElement('rect', {x: 114, y: 179, width: 34, height: 56, class: 'nl-diagram-door'}),
-            line('M248 236V174M283 236V174M318 236V174M242 191H325'),
-          ]),
-          svgElement('g', {class: 'nl-diagram-pioneers'}, [line('M90 240Q84 207 65 200M91 240Q97 208 115 205M255 237Q251 207 232 202M255 237Q269 213 284 213M379 241Q375 210 361 201M379 241Q391 212 407 208')]),
-          tree(348, 238, 'nl-diagram-succession-tree'), tree(463, 238, 'nl-diagram-succession-tree nl-diagram-tree-second'),
-          tree(552, 236, 'nl-diagram-succession-tree nl-diagram-tree-third'));
-        legend.push(ui.builtEnvironment, ui.vegetation);
-      } else if (kind === 'ice-coast') {
-        svg.append(svgElement('path', {d: 'M20 251L167 52L278 230L382 221L470 164L620 175V282H20Z', class: 'nl-diagram-land'}),
-          svgElement('path', {d: 'M102 143L167 52L229 138L196 125L176 152L151 126L131 152Z', class: 'nl-diagram-ice'}),
-          svgElement('path', {d: 'M255 232Q340 224 422 232T620 228V282H255Z', class: 'nl-diagram-sea'}),
-          svgElement('path', {d: 'M272 204Q352 196 430 204T620 200V282H272Z', class: 'nl-diagram-sea-higher'}),
-          svgElement('path', {d: 'M326 232L340 204L362 209L379 193L402 231L381 258L348 254Z', class: 'nl-diagram-sea-ice'}),
-          flow('M203 157C217 183 250 200 285 218', 'nl-diagram-melt-flow'),
-          line('M476 175V126H533V176M468 126L504 96L542 126', 'nl-diagram-coastal-building'),
-          line('M430 221L451 183L472 221', 'nl-diagram-coastal-barrier'));
-        legend.push(visualState === 'ice-present' ? ui.floatingIce : ui.coastalLand, ui.landIce, ui.oceanWater);
-      } else if (kind === 'forest-water') {
-        svg.append(svgElement('path', {d: 'M18 232Q200 218 361 232T622 227V282H18Z', class: 'nl-diagram-ground'}),
-          tree(116, 229, 'nl-diagram-forest-tree'), tree(215, 225, 'nl-diagram-forest-tree nl-diagram-tree-second'), tree(310, 232, 'nl-diagram-forest-tree nl-diagram-tree-third'),
-          svgElement('path', {d: 'M382 77C345 77 346 40 374 38C385 6 428 7 441 32C473 14 506 40 499 64C533 65 529 93 505 94H382Z', class: 'nl-diagram-cloud'}),
-          flow('M144 116C181 48 271 41 344 52', 'nl-diagram-evaporation'),
-          flow('M405 109L384 176', 'nl-diagram-rain'), flow('M456 109L435 176', 'nl-diagram-rain'),
-          flow('M430 223C485 218 520 230 571 239', 'nl-diagram-runoff'));
-        legend.push(ui.forest, ui.waterCycle);
-      } else {
-        svg.append(svgElement('path', {d: 'M18 115Q180 98 323 117T622 108V282H18Z', class: 'nl-diagram-ground'}),
-          line('M318 112V30M318 75Q286 41 263 42M318 61Q348 28 373 37', 'nl-diagram-stem'),
-          line('M318 112Q277 145 241 166M318 112Q347 149 383 169M318 112Q307 166 321 207', 'nl-diagram-roots'));
-        const positions = [[125, 165], [235, 190], [324, 239], [422, 189], [525, 153], [520, 251]];
-        const connections = [[0, 1], [1, 2], [1, 3], [2, 3], [3, 4], [3, 5], [4, 5]];
-        connections.forEach(([a, b], index) => svg.append(flow('M' + positions[a].join(' ') + 'L' + positions[b].join(' '), 'nl-diagram-soil-link nl-diagram-link-' + index)));
-        positions.forEach(([x, y], index) => svg.append(svgElement('circle', {cx: x, cy: y, r: 12, class: 'nl-diagram-organism nl-diagram-organism-' + index})));
-        legend.push(ui.rootSystem, ui.soilOrganisms);
-      }
-      figure.append(svg, element('ul', {class: 'nature-learning__diagram-legend'}, legend.map(label => element('li', {}, label))),
-        element('figcaption', {id: descriptionID}, [element('span', {class: 'nature-learning__sr-only'}, local(variant.description) + ' '), ui.visualNote]));
+    let activeMapScenario = '';
+    function showOnGlobe(scenario, variant, focus = false) {
+      const globe = document.querySelector('leaf-soil-globe');
+      if (!globe) return;
+      const zone = variant.zone;
+      activeMapScenario = scenario.id;
+      const target = {
+        lat: zone.lat, lon: zone.lon, zoom: zone.zoom, label: local(zone.label), focus,
+        scenario: {
+          visual: scenario.visual, state: variant.visual_state,
+          stepTitle: local(variant.label), description: local(variant.description),
+          lat: zone.lat, lon: zone.lon, index: scenario.variants.indexOf(variant), count: scenario.variants.length,
+        },
+      };
+      globe._pendingNatureFocus = target;
+      window.dispatchEvent(new CustomEvent('leaf:nature-focus', {detail: target}));
+    }
+    function scenarioVisual(scenario, variant) {
+      const figure = element('div', {class: 'nature-learning__map-action'});
       const zone = variant.zone;
       if (record(zone) && Number.isFinite(zone.lat) && Number.isFinite(zone.lon) && Math.abs(zone.lat) <= 90 && Math.abs(zone.lon) <= 180 && bilingual(zone.label)) {
         figure.append(button(ui.globeZone + ': ' + local(zone.label) + ' ↗', async () => {
@@ -846,9 +792,7 @@
           if (!globe) { announce(ui.globeUnavailable); return; }
           pauseSequence(); stopSpeech(false);
           if (document.fullscreenElement === root) await document.exitFullscreen().catch(() => {});
-          const target = {lat: zone.lat, lon: zone.lon, zoom: Math.min(3, Math.max(1, Number(zone.zoom) || 2)), label: local(zone.label), regionId: zone.regionId};
-          globe._pendingNatureFocus = target;
-          window.dispatchEvent(new CustomEvent('leaf:nature-focus', {detail: target}));
+          showOnGlobe(scenario, variant, true);
           globe.scrollIntoView({block: 'center', behavior: 'auto'});
           globe.shadowRoot?.querySelector('#globe')?.focus({preventScroll: true});
         }, 'nature-learning__button nature-learning__button--quiet nature-learning__no-print'));
@@ -887,7 +831,6 @@
       function pause() {
         playing = false; clearTimeout(timer); timer = null;
         play.textContent = ui.playSequence; play.setAttribute('aria-pressed', 'false');
-        variantContent.querySelector('.nature-learning__diagram')?.setAttribute('data-playing', 'false');
       }
       function schedule() {
         clearTimeout(timer);
@@ -898,11 +841,22 @@
           state.variant++; renderVariant(); schedule();
         }, 12000);
       }
+      const stepOnGlobe = event => {
+        if (activeMapScenario !== scenario.id || ![-1, 1].includes(event.detail)) return;
+        selectVariant(Math.max(0, Math.min(scenario.variants.length - 1, state.variant + event.detail)));
+      };
+      window.addEventListener('leaf:nature-step', stepOnGlobe);
       pauseSequence = pause;
-      viewCleanup = pause;
+      viewCleanup = () => { pause(); window.removeEventListener('leaf:nature-step', stepOnGlobe); };
+      root.adjustScenario = value => {
+        if (!Number.isInteger(value) || value < 1 || value > scenario.variants.length) return false;
+        selectVariant(value - 1);
+        return true;
+      };
       function selectVariant(index) { pause(); stopSpeech(false); state.variant = index; renderVariant(); }
       function renderVariant() {
         const variant = scenario.variants[state.variant];
+        if (activeMapScenario === scenario.id) showOnGlobe(scenario, variant);
         slider.value = state.variant; slider.setAttribute('aria-valuetext', local(variant.label));
         variantOutput.value = local(variant.label); variantOutput.textContent = local(variant.label);
         variantControls.forEach((control, index) => control.setAttribute('aria-pressed', String(index === state.variant)));
@@ -919,7 +873,7 @@
         variantContent.replaceChildren(element('p', {class: 'nature-learning__evidence-tag', 'data-evidence': variant.evidence_kind}, evidenceLabel),
           element('h4', {class: 'nature-learning__variant-title'}, local(variant.label)),
           ...(bilingual(variant.timeline_label) ? [element('p', {class: 'nature-learning__hint'}, local(variant.timeline_label))] : []),
-          paragraphs(local(variant.description)), scenarioVisual(scenario, variant, playing), changes,
+          paragraphs(local(variant.description)), scenarioVisual(scenario, variant), changes,
           element('aside', {class: 'nature-learning__observation'}, [element('h4', {}, ui.exploreQuestion), paragraphs(local(variant.question))]), plantLinks(variant.plant_ids));
         narrationText = [local(scenario.title), local(variant.label), bilingual(variant.narration) ? local(variant.narration) :
           [local(variant.description), ...variant.changes.map(change => local(change.label) + '. ' + local(change.text)), local(variant.question)].join('\n\n')].join('\n\n');

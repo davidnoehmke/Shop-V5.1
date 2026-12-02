@@ -141,6 +141,7 @@
     </div>
 
     {% if section.settings.show_description and product.description != blank %}<div class="main-product__description rte">{{ product.description }}</div>{% endif %}
+    {% render 'leaf-nature-tour-link', resource_handle: product.handle %}
 
     {% for block in section.blocks %}
       {% render block %}
