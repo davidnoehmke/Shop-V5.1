@@ -1,13 +1,17 @@
 {{ 'leaf-ecosystem-stories.css' | asset_url | stylesheet_tag }}
+{{ 'leaf-nature-learning.css' | asset_url | stylesheet_tag }}
 <header class="page-width leaf-nature-intro">
   <p class="leaf-nature-intro__label">{{ 'header.nature_explorer_label' | t }}</p>
   <h1>{{ 'nature_explorer.heading' | t }}</h1>
   <p class="leaf-nature-intro__description">{{ 'nature_explorer.intro' | t }}</p>
   <a class="button" href="#NatureExplorerHabitats">{{ 'nature_explorer.explore' | t }}</a>
+  <a class="button button--secondary" href="#NatureLearning">{{ 'nature_learning.start' | t }}</a>
 </header>
 <div id="NatureExplorerHabitats" class="leaf-nature-habitats" tabindex="-1">
   {% section 'leaf-soil-globe' %}
 </div>
+{% render 'leaf-nature-learning' %}
+<script src="{{ 'leaf-nature-learning.js' | asset_url }}" defer></script>
 {% render 'leaf-ecosystem-stories' %}
 <script src="{{ 'leaf-ecosystem-stories.js' | asset_url }}" defer></script>
 {% section 'leaf-search-intent-guide' %}

@@ -1619,11 +1619,11 @@
   },
   "nature_explorer": {
     "heading": "Entdecke die Lebensräume deiner Pflanzen.",
-    "intro": "Der LEAF Nature Explorer ist eine interaktive Lernseite von LEAFerservice zu Lebensräumen, Böden und Pflanzenwurzeln. Erkunde mit dem Globus und vereinfachten Ökosystemmodellen, wie Klima, Licht, Wasser und Boden zusammenwirken.",
+    "intro": "Erkunde mit dem LEAF Nature Explorer, wie Klima, Boden und Pflanzen zusammenwirken. Entdecke 50 Pflanzen in vier Lernstufen, zwölf Lerneinheiten und fünf animierte Szenarien – mit Quellen, optionaler Sprachausgabe und einem Globus zum Hineinzoomen. Alle Lerninhalte sind frei zugänglich, ohne Anmeldung.",
     "explore": "Lebensräume entdecken",
     "seo": {
-      "title": "Nature Explorer: Lebensräume, Böden und Wurzeln | LEAFerservice",
-      "description": "Erkunde Lebensräume, Böden und Pflanzenwurzeln im interaktiven Nature Explorer. Entdecke, wie Klima, Licht und Wasser zusammenwirken – mit Quellen und Einordnung."
+      "title": "Nature Explorer: 50 Pflanzen & Klima verstehen | LEAFerservice",
+      "description": "50 Pflanzen, vier Lernstufen und animierte Szenarien zu Golfstrom, Klima und Boden. Entdecke Zusammenhänge mit Globus, Quiz und Quellen – kostenlos ohne Anmeldung."
     },
     "sources": {
       "heading": "Quellen und Einordnung",
@@ -1637,6 +1637,11 @@
       "growing_media_question": "Was unterscheidet Naturboden und Kultursubstrat?",
       "growing_media_answer": "Naturböden entstehen durch das Zusammenspiel von Gestein, Klima, Organismen und Zeit. Kultursubstrate werden gezielt für Wasserhaltung, Belüftung und Struktur im begrenzten Gefäßvolumen zusammengestellt."
     }
+  },
+  "nature_learning": {
+    "label": "Nature Explorer Lernbereich",
+    "retry": "Interaktive Ansicht erneut laden",
+    "start": "Lernbereich und Szenarien öffnen"
   },
   "soil_globe": {
     "heading": "Jede Pflanze hat eine Herkunft.",
