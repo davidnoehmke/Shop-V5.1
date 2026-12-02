@@ -77,6 +77,9 @@ test('published content is immutable and retirement preserves the original snaps
 test('insufficient species, incomplete translations and repeated levels cannot publish', async () => {
   const db = await setup(49);
   try {
+    await assert.rejects(db.exec(`insert into public.nature_learning_releases(release_id,status,snapshot,content_sha256,published_at)
+      values ('bypass-insert','published','{}',repeat('0',64),now())`), /created as drafts/);
+    await assert.rejects(db.exec(`update public.nature_learning_releases set status='published',snapshot='{}',content_sha256=repeat('0',64),published_at=now()`), /at least 50/);
     await assert.rejects(publish(db), /at least 50/);
     await db.exec(`insert into public.nature_learning_items select release_id,'plant-final',kind,sort_order,
       jsonb_set(jsonb_set(payload,'{id}','"plant-final"'),'{scientific_name}','"Testus finalis"') from public.nature_learning_items where slug='plant-0'`);
@@ -85,5 +88,7 @@ test('insufficient species, incomplete translations and repeated levels cannot p
     await db.exec(`update public.nature_learning_items set payload=jsonb_set(payload,'{levels,3,text,en}','"Restored English learning explanation."') where slug='plant-final'`);
     await db.exec(`update public.nature_learning_items set payload=jsonb_set(payload,'{levels,3,id}','"discover"') where slug='plant-final'`);
     await assert.rejects(publish(db), /four distinct/);
+    await db.exec(`update public.nature_learning_items set payload=jsonb_set(payload,'{levels,3,id}','"research"') where slug='plant-final'`);
+    await assert.rejects(db.exec(`update public.nature_learning_releases set status='published',snapshot='{}',content_sha256=repeat('0',64),published_at=now()`), /must match/);
   } finally { await db.close(); }
 });

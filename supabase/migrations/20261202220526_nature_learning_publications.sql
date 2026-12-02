@@ -52,7 +52,24 @@ grant select on public.nature_learning_public_releases to anon, authenticated, s
 -- Once published, only visibility may change (published <-> retired).
 create function public.guard_nature_learning_release() returns trigger
 language plpgsql security invoker set search_path = public, pg_temp as $$
+declare expected_snapshot jsonb;
 begin
+  if tg_op = 'INSERT' then
+    if new.status <> 'draft' then raise exception 'Nature learning releases must be created as drafts'; end if;
+    return new;
+  end if;
+  if tg_op = 'UPDATE' and old.status = 'draft' and new.status <> 'draft' then
+    if new.status <> 'published' or new.metadata is distinct from old.metadata
+       or new.release_id <> old.release_id or new.schema_version <> old.schema_version
+       or new.published_at is null then
+      raise exception 'Publish a prepared draft through the validated publication function';
+    end if;
+    expected_snapshot := public.build_nature_learning_snapshot(old.release_id, new.published_at);
+    if new.snapshot is distinct from expected_snapshot or new.content_sha256 is distinct from
+       encode(sha256(convert_to(expected_snapshot::text, 'UTF8')), 'hex') then
+      raise exception 'Publication snapshot must match the validated source content';
+    end if;
+  end if;
   if old.status in ('published', 'retired') then
     if tg_op = 'DELETE' then
       raise exception 'Published Nature learning releases cannot be deleted; retire the release instead';
@@ -69,7 +86,7 @@ begin
 end;
 $$;
 revoke all on function public.guard_nature_learning_release() from public, anon, authenticated, service_role;
-create trigger nature_learning_release_immutable before update or delete on public.nature_learning_releases
+create trigger nature_learning_release_immutable before insert or update or delete on public.nature_learning_releases
   for each row execute function public.guard_nature_learning_release();
 
 create function public.guard_nature_learning_content() returns trigger
@@ -94,7 +111,7 @@ create trigger nature_learning_sources_draft_only before insert or update or del
 create trigger nature_learning_items_draft_only before insert or update or delete on public.nature_learning_items
   for each row execute function public.guard_nature_learning_content();
 
-create function public.publish_nature_learning_release(target_release text) returns jsonb
+create function public.build_nature_learning_snapshot(target_release text, publication_time timestamptz) returns jsonb
 language plpgsql security invoker set search_path = public, pg_temp as $$
 declare
   release_row public.nature_learning_releases%rowtype;
@@ -102,8 +119,6 @@ declare
   level_value jsonb;
   source_value jsonb;
   pack jsonb;
-  publication_time timestamptz := clock_timestamp();
-  hash_value text;
 begin
   select * into release_row from public.nature_learning_releases where release_id = target_release for update;
   if not found or release_row.status <> 'draft' then raise exception 'An existing draft release is required'; end if;
@@ -157,6 +172,20 @@ begin
     'pathways', (select coalesce(jsonb_agg(payload order by sort_order, slug), '[]'::jsonb) from public.nature_learning_items where release_id = target_release and kind = 'pathway'),
     'glossary', (select coalesce(jsonb_agg(payload order by sort_order, slug), '[]'::jsonb) from public.nature_learning_items where release_id = target_release and kind = 'glossary')
   );
+  return pack;
+end;
+$$;
+revoke all on function public.build_nature_learning_snapshot(text,timestamptz) from public, anon, authenticated, service_role;
+grant execute on function public.build_nature_learning_snapshot(text,timestamptz) to service_role;
+
+create function public.publish_nature_learning_release(target_release text) returns jsonb
+language plpgsql security invoker set search_path = public, pg_temp as $$
+declare
+  publication_time timestamptz := clock_timestamp();
+  pack jsonb;
+  hash_value text;
+begin
+  pack := public.build_nature_learning_snapshot(target_release, publication_time);
   hash_value := encode(sha256(convert_to(pack::text, 'UTF8')), 'hex');
   update public.nature_learning_releases set status = 'published', published_at = publication_time,
     snapshot = pack, content_sha256 = hash_value where release_id = target_release;

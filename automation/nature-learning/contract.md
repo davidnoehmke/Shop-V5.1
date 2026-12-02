@@ -38,6 +38,10 @@ Biomes: `tropical-forest`, `seasonal-tropics`, `subtropical`, `drylands`, `tempe
 
 `model_kind` is `qualitative-teaching-scenario`. Assumptions and limits are arrays of localized statements. A variant is `{ id, label, description, evidence_kind, changes, plant_ids, question }`; evidence kind is `observation`, `model-projection`, or `hypothesis`. Each change is `{ label, text, evidence, source_ids }`, with localized label, text and evidence. The UI presents discrete explanatory states, never computed climate predictions. A hypothetical state must not acquire an implied probability or a predicted date.
 
+Each variant also has localized `narration` for optional, user-started speech and an illustrative `zone: {label, lat, lon, zoom}`. Coordinates are map centres, not measurement sites; zoom is bounded to 1–3. `scenario.visual` and `variant.visual_state` select schematic animation states. These diagrams explain mechanisms and must never be labelled as measured or numerically simulated fields. Playback needs pause/step controls and reduced-motion support.
+
+Plants, lessons and scenarios may include `related_ingredients: [{label, path}]`, where the localized label identifies a learning connection and `path` is an actually verified relative `/products/…` URL. These links explain materials and do not claim a universal recipe for the displayed species or natural ecosystem.
+
 ## Pathway and glossary
 
 Pathway: `{ id, title, summary, lesson_ids, plant_ids, scenario_ids }`.
