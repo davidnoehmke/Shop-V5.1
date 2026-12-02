@@ -1,0 +1,8 @@
+{% comment %}Generated from Supabase publication nature-learning-2026-12-02-v1. Edit the draft in Supabase; regenerate with automation/nature-learning/project.mjs.{% endcomment %}
+{% if request.locale.iso_code == 'en' %}
+  {% render 'leaf-nature-learning-overview-en' %}
+  {% render 'leaf-nature-learning-schema-en' %}
+{% else %}
+  {% render 'leaf-nature-learning-overview-de' %}
+  {% render 'leaf-nature-learning-schema-de' %}
+{% endif %}

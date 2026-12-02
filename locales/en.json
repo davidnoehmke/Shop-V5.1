@@ -1619,11 +1619,11 @@
   },
   "nature_explorer": {
     "heading": "Discover the habitats of your plants.",
-    "intro": "The LEAF Nature Explorer is an interactive learning page from LEAFerservice about habitats, soils and plant roots. Use the globe and simplified ecosystem models to explore how climate, light, water and soil work together.",
+    "intro": "Explore how climate, soil and plants interact with the LEAF Nature Explorer. Discover 50 plants at four learning depths, twelve lessons and five animated scenarios, with sources, optional narration and a globe you can zoom into. All learning content is free to access without an account.",
     "explore": "Explore habitats",
     "seo": {
-      "title": "Nature Explorer: Habitats, Soils and Roots | LEAFerservice",
-      "description": "Explore habitats, soils and plant roots in the interactive Nature Explorer. Discover how climate, light and water interact, with sources and context."
+      "title": "Nature Explorer: 50 Plants, Climate & Soil | LEAFerservice",
+      "description": "Explore 50 plants, four learning depths and animated scenarios about the Gulf Stream, climate and soil. Discover connections with a globe, quizzes and sources."
     },
     "sources": {
       "heading": "References and context",
@@ -1637,6 +1637,11 @@
       "growing_media_question": "What is the difference between natural soil and a growing medium?",
       "growing_media_answer": "Natural soils form through the interaction of rock, climate, organisms and time. Growing media are blended for water retention, aeration and structure within the limited volume of a container."
     }
+  },
+  "nature_learning": {
+    "label": "Nature Explorer learning area",
+    "retry": "Retry interactive view",
+    "start": "Open learning area and scenarios"
   },
   "soil_globe": {
     "heading": "Every plant has an origin.",
