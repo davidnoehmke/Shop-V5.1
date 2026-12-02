@@ -1619,8 +1619,24 @@
   },
   "nature_explorer": {
     "heading": "Entdecke die Lebensräume deiner Pflanzen.",
-    "intro": "Erkunde, wie Klima, Licht, Wasser und Boden zusammenwirken – und was du daraus für deine Pflanzen zu Hause lernen kannst.",
-    "explore": "Lebensräume entdecken"
+    "intro": "Der LEAF Nature Explorer ist eine interaktive Lernseite von LEAFerservice zu Lebensräumen, Böden und Pflanzenwurzeln. Erkunde mit dem Globus und vereinfachten Ökosystemmodellen, wie Klima, Licht, Wasser und Boden zusammenwirken.",
+    "explore": "Lebensräume entdecken",
+    "seo": {
+      "title": "Nature Explorer: Lebensräume, Böden & Wurzeln | LEAFerservice",
+      "description": "Erkunde Lebensräume, Böden und Pflanzenwurzeln im interaktiven Nature Explorer. Entdecke, wie Klima, Licht und Wasser zusammenwirken – mit Quellen und Einordnung."
+    },
+    "sources": {
+      "heading": "Quellen und Einordnung",
+      "note": "Der Nature Explorer zeigt ausgewählte Beispiele und vereinfachte Modelle. Er ist keine vollständige Bodenkarte und enthält keine Messdaten für deinen Standort. Für die Pflege zählen die Pflanzenart und die tatsächlichen Bedingungen bei dir zu Hause.",
+      "soil": "ISRIC erklärt den Einfluss des Klimas auf Bodenbildung und die weltweite Verteilung von Böden.",
+      "houseplants": "Die Royal Horticultural Society erklärt Licht, Temperatur, Wasser und Substrate für die Kultur von Zimmerpflanzen."
+    },
+    "faq": {
+      "forest_soil_question": "Ist Regenwaldboden das beste Substrat für Monstera?",
+      "forest_soil_answer": "Nicht automatisch. Ein Pflanztopf hat andere Bedingungen für Wurzelraum, Wasser und Luft als ein natürlicher Waldboden. Wähle das Substrat passend zu Pflanzenart, Gefäß und Gießverhalten.",
+      "growing_media_question": "Was unterscheidet Naturboden und Kultursubstrat?",
+      "growing_media_answer": "Naturböden entstehen durch das Zusammenspiel von Gestein, Klima, Organismen und Zeit. Kultursubstrate werden gezielt für Wasserhaltung, Belüftung und Struktur im begrenzten Gefäßvolumen zusammengestellt."
+    }
   },
   "soil_globe": {
     "heading": "Jede Pflanze hat eine Herkunft.",

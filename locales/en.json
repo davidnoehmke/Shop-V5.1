@@ -1619,8 +1619,24 @@
   },
   "nature_explorer": {
     "heading": "Discover the habitats of your plants.",
-    "intro": "Explore how climate, light, water and soil work together – and what you can learn from them for your plants at home.",
-    "explore": "Explore habitats"
+    "intro": "The LEAF Nature Explorer is an interactive learning page from LEAFerservice about habitats, soils and plant roots. Use the globe and simplified ecosystem models to explore how climate, light, water and soil work together.",
+    "explore": "Explore habitats",
+    "seo": {
+      "title": "Nature Explorer: Habitats, Soils & Roots | LEAFerservice",
+      "description": "Explore habitats, soils and plant roots in the interactive Nature Explorer. Discover how climate, light and water interact, with sources and context."
+    },
+    "sources": {
+      "heading": "References and context",
+      "note": "The Nature Explorer presents selected examples and simplified models. It is not a complete soil map and contains no measurements for your location. Plant care depends on the species and the actual conditions in your home.",
+      "soil": "ISRIC explains how climate influences soil formation and the worldwide distribution of soils.",
+      "houseplants": "The Royal Horticultural Society explains light, temperature, water and growing media for indoor plants."
+    },
+    "faq": {
+      "forest_soil_question": "Is rainforest soil the best growing medium for Monstera?",
+      "forest_soil_answer": "Not automatically. A plant pot has different conditions for roots, water and air than natural forest soil. Choose a growing medium suited to the species, container and watering routine.",
+      "growing_media_question": "What is the difference between natural soil and a growing medium?",
+      "growing_media_answer": "Natural soils form through the interaction of rock, climate, organisms and time. Growing media are blended for water retention, aeration and structure within the limited volume of a container."
+    }
   },
   "soil_globe": {
     "heading": "Every plant has an origin.",
