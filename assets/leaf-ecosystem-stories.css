@@ -1,3 +1,8 @@
+.leaf-nature-intro{padding-block:clamp(28px,4vw,48px)}
+.leaf-nature-intro__label{margin:0 0 10px;color:var(--accent);font-size:.85rem;font-weight:700}
+.leaf-nature-intro h1{max-width:22ch;margin:0 0 16px;font-size:clamp(26px,4vw,44px);line-height:1.12}
+.leaf-nature-intro__description{max-width:65ch;margin:0 0 22px;color:var(--muted)}
+.leaf-nature-habitats{scroll-margin-block-start:9rem}
 .leaf-ecosystems{--eco-ink:#274638;--eco-accent:#52775c;max-width:1360px;margin:0 auto;padding:clamp(30px,5vw,70px) clamp(16px,4vw,52px);color:var(--eco-ink);font-family:inherit}
 .leaf-ecosystems *{box-sizing:border-box}.leaf-ecosystems [hidden]{display:none!important}
 .leaf-ecosystems__intro{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(240px,.75fr);gap:30px;align-items:end;margin-bottom:22px}

@@ -109,6 +109,7 @@
     "planner_light": "Plan plant lighting",
     "planner_room": "3D room planning",
     "knowledge_label": "Guides",
+    "nature_explorer_label": "Nature Explorer",
     "flow_shop": "Shop",
     "flow_substrates": "Substrates",
     "flow_lighting": "Plant lights",
@@ -1615,6 +1616,11 @@
       "soil_link": "Explore substrates",
       "help": "Create your own substrate"
     }
+  },
+  "nature_explorer": {
+    "heading": "Discover the habitats of your plants.",
+    "intro": "Explore how climate, light, water and soil work together – and what you can learn from them for your plants at home.",
+    "explore": "Explore habitats"
   },
   "soil_globe": {
     "heading": "Every plant has an origin.",

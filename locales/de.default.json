@@ -109,6 +109,7 @@
     "planner_light": "Pflanzenlicht planen",
     "planner_room": "3D-Raumplanung",
     "knowledge_label": "Wissen",
+    "nature_explorer_label": "Nature Explorer",
     "flow_shop": "Shop",
     "flow_substrates": "Substrate",
     "flow_lighting": "Pflanzenlicht",
@@ -1615,6 +1616,11 @@
       "soil_link": "Substrate entdecken",
       "help": "Dein eigenes Substrat zusammenstellen"
     }
+  },
+  "nature_explorer": {
+    "heading": "Entdecke die Lebensräume deiner Pflanzen.",
+    "intro": "Erkunde, wie Klima, Licht, Wasser und Boden zusammenwirken – und was du daraus für deine Pflanzen zu Hause lernen kannst.",
+    "explore": "Lebensräume entdecken"
   },
   "soil_globe": {
     "heading": "Jede Pflanze hat eine Herkunft.",
