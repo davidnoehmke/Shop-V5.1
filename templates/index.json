@@ -103,12 +103,14 @@
         "scene_image": "shopify://shop_images/leaf-botanische-bibliothek-pflanzenraum-20261113.png",
         "scene_alt": "Pflanzen, dezentes Pflanzenlicht und Gefäße vor einem alten Holzregal mit botanischen Büchern.",
         "setup_url": "/collections/interieur-solutions",
-        "knowledge_blog": "leafers-nice2know-blog"
+        "knowledge_blog": "leafers-nice2know-blog",
+        "compact_navigation": true
       }
     },
     "leaf_led_finder": {
       "type": "leaf-led-home-finder",
-      "settings": {}
+      "settings": {},
+      "disabled": true
     },
     "leaf_soil_globe": {
       "type": "leaf-soil-globe",
@@ -169,7 +171,8 @@
         "blog": "leafers-nice2know-blog",
         "articles_to_show": 3,
         "link_label": "Alle Ratgeber lesen"
-      }
+      },
+      "disabled": true
     },
     "home_positioning_HgRGfq": {
       "type": "home-positioning",
@@ -212,10 +215,122 @@
         "eyebrow": "Alles für deine Pflanze, als System gedacht",
         "heading": "Pflanzenpflege im Zusammenhang verstehen",
         "text": "<p>Substrat, Gefäß, Licht und Wissen gehören zusammen. Entdecke passende Produktwelten und informiere dich, wie die Bereiche zusammenspielen.</p>"
+      },
+      "disabled": true
+    },
+    "leaf_conversion": {
+      "type": "leaf-conversion-home",
+      "blocks": {
+        "cat_lighting": {
+          "type": "category",
+          "settings": {
+            "collection": "pflanzenbeleuchtung",
+            "title_de": "Pflanzenlicht",
+            "title_en": "Grow lights",
+            "intro_de": "LED-Pflanzenlampen für Zimmerpflanzen, dunklere Räume und Pflanzenregale.",
+            "intro_en": "LED grow lights for houseplants, darker rooms and plant shelves."
+          }
+        },
+        "cat_substrates": {
+          "type": "category",
+          "settings": {
+            "collection": "substratwelt-pflanzsubstrate-mischungen-zusatze",
+            "title_de": "Substrate",
+            "title_en": "Substrates",
+            "intro_de": "Fertige Substrate für Monstera und Alocasia sowie Bestandteile zum Selbstmischen.",
+            "intro_en": "Ready-made mixes for monstera and alocasia, plus ingredients for mixing your own."
+          }
+        },
+        "cat_planters": {
+          "type": "category",
+          "settings": {
+            "collection": "pflanzgefasse",
+            "title_de": "Pflanzgefäße",
+            "title_en": "Planters",
+            "intro_de": "Übertöpfe, Pflanztöpfe mit Ablaufloch und Gefäße mit Bewässerungseinsatz.",
+            "intro_en": "Decorative pots, planters with drainage holes and pots with watering inserts."
+          }
+        },
+        "cat_seed": {
+          "type": "category",
+          "disabled": true,
+          "settings": {
+            "collection": "interieur-solutions",
+            "title_de": "Anzucht",
+            "title_en": "Propagation",
+            "intro_de": "Zubehör für Aussaat und Stecklinge.",
+            "intro_en": "Equipment for seeds and cuttings."
+          }
+        },
+        "prod_venso": {
+          "type": "product",
+          "settings": {
+            "product": "venso-sunlite-xl-25w-led-pflanzenlampe"
+          }
+        },
+        "prod_alocasia": {
+          "type": "product",
+          "settings": {
+            "product": "leafer-alocasia-mix"
+          }
+        },
+        "prod_elho": {
+          "type": "product",
+          "settings": {
+            "product": "elho-b-for-soft-round"
+          }
+        }
+      },
+      "block_order": [
+        "cat_lighting",
+        "cat_substrates",
+        "cat_planters",
+        "cat_seed",
+        "prod_venso",
+        "prod_alocasia",
+        "prod_elho"
+      ],
+      "settings": {
+        "eyebrow_de": "Für dein Leben mit Pflanzen",
+        "eyebrow_en": "For your life with plants",
+        "heading_de": "Mach es dir",
+        "heading_en": "Make your world",
+        "intro_de": "LED-Pflanzenlampen für Zimmerpflanzen, luftige Substrate zum Umtopfen und passende Pflanzgefäße.",
+        "intro_en": "LED grow lights for houseplants, airy mixes for repotting and planters to match.",
+        "primary_cta_de": "Produktwelten entdecken",
+        "primary_cta_en": "Explore product categories",
+        "secondary_cta_de": "Aussaatkalender öffnen",
+        "secondary_cta_en": "Open the sowing calendar",
+        "categories_title_de": "Pflanzenlampen, Substrate und Pflanzgefäße",
+        "categories_title_en": "Grow lights, potting mixes and planters",
+        "products_title_de": "Ausgewählte Produkte",
+        "products_title_en": "Selected products",
+        "show_hero_actions": true,
+        "secondary_link": "/pages/aussaatkalender",
+        "heading_emphasis_de": "grüner.",
+        "heading_emphasis_en": "greener.",
+        "hero_image": "shopify://shop_images/leaferservice-gemeinsam-pflanzen-hero-20261126.jpg",
+        "hero_image_alt_de": "Eine erwachsene Person und Kinder betrachten gemeinsam eine Pflanze an einem Holztisch in einem hellen, pflanzenreichen Raum.",
+        "hero_image_alt_en": "An adult and children explore a potted plant together at a wooden table in a bright room filled with plants.",
+        "hero_caption_de": "Pflanzen entdecken. Wissen teilen. Freude am Wachsen.",
+        "hero_caption_en": "Discover plants. Share knowledge. Enjoy watching them grow.",
+        "primary_link": "/collections/all"
+      }
+    },
+    "leaf_christmas_2026": {
+      "type": "leaf-christmas",
+      "settings": {
+        "collection": "christmas-specials-weihnachtsgeschenke-fur-pflanzenliebhaber",
+        "heading_de": "Verschenke Wachstum – Christmas Specials",
+        "heading_en": "Give the gift of growth – Christmas specials",
+        "link_label_de": "Alle Geschenksets entdecken",
+        "link_label_en": "Explore all gift sets"
       }
     }
   },
   "order": [
+    "leaf_conversion",
+    "leaf_christmas_2026",
     "leaf_worlds",
     "leaf_led_finder",
     "leaf_soil_globe",
