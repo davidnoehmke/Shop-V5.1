@@ -1,6 +1,13 @@
-<header class="page-width" style="padding-top:32px"><h1 style="font-size:clamp(26px,4vw,44px);line-height:1.12">{{ page.title | escape }}</h1></header>
-{% section 'leaf-soil-globe' %}
 {{ 'leaf-ecosystem-stories.css' | asset_url | stylesheet_tag }}
+<header class="page-width leaf-nature-intro">
+  <p class="leaf-nature-intro__label">{{ 'header.nature_explorer_label' | t }}</p>
+  <h1>{{ 'nature_explorer.heading' | t }}</h1>
+  <p class="leaf-nature-intro__description">{{ 'nature_explorer.intro' | t }}</p>
+  <a class="button" href="#NatureExplorerHabitats">{{ 'nature_explorer.explore' | t }}</a>
+</header>
+<div id="NatureExplorerHabitats" class="leaf-nature-habitats" tabindex="-1">
+  {% section 'leaf-soil-globe' %}
+</div>
 {% render 'leaf-ecosystem-stories' %}
 <script src="{{ 'leaf-ecosystem-stories.js' | asset_url }}" defer></script>
 {% section 'leaf-search-intent-guide' %}
