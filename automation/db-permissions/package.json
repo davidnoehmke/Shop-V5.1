@@ -2,6 +2,6 @@
   "name": "leaf-db-permissions-tests",
   "private": true,
   "type": "module",
-  "scripts": { "test": "node --test permissions.test.mjs" },
+  "scripts": { "test": "node --test *.test.mjs" },
   "devDependencies": { "@electric-sql/pglite": "0.3.14" }
 }
