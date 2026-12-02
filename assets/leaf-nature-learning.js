@@ -740,7 +740,7 @@
       function renderResults() {
         const query = normalize(state.query).trim();
         const matches = pack.plants.filter(plant => (state.biome === 'all' || plant.biome === state.biome) &&
-          (!query || normalize([local(plant.common_name), plant.scientific_name, plant.family, local(plant.native_range), local(maps.biomes.get(plant.biome).title)].join(' ')).includes(query)));
+          (!query || normalize([plant.common_name.de, plant.common_name.en, plant.scientific_name, plant.family, local(plant.summary), local(plant.native_range), local(maps.biomes.get(plant.biome).title)].join(' ')).includes(query)));
         const size = 8; const pages = Math.max(1, Math.ceil(matches.length / size)); state.page = Math.min(state.page, pages - 1);
         count.textContent = matches.length + ' ' + ui.results + ' · ' + pack.plants.length + ' ' + ui.plantsCount;
         cards.replaceChildren(); pagination.replaceChildren();
