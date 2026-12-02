@@ -42,7 +42,11 @@ const additionalTables = {
   // The explorer projections run with the caller's permissions on their RLS tables.
   'public.ecosystem_public_regions': { rls: false, anon: ['SELECT'], authenticated: ['SELECT'] },
   'public.ecosystem_public_hotspots': { rls: false, anon: ['SELECT'], authenticated: ['SELECT'] },
-  'public.grow_calendar_crops': { rls: true, anon: ['SELECT'], authenticated: ['SELECT'] }
+  'public.grow_calendar_crops': { rls: true, anon: ['SELECT'], authenticated: ['SELECT'] },
+  'public.nature_learning_releases': { rls: true, anon: ['SELECT'], authenticated: ['SELECT'], service_role: ['SELECT', 'INSERT', 'UPDATE', 'DELETE'] },
+  'public.nature_learning_sources': { rls: true, service_role: ['SELECT', 'INSERT', 'UPDATE', 'DELETE'] },
+  'public.nature_learning_items': { rls: true, service_role: ['SELECT', 'INSERT', 'UPDATE', 'DELETE'] },
+  'public.nature_learning_public_releases': { rls: false, anon: ['SELECT'], authenticated: ['SELECT'], service_role: ['SELECT'] }
 };
 const functions = {
   'private.admin_panel_snapshot(text,integer)': ['anon', 'authenticated', 'service_role'],
@@ -54,7 +58,10 @@ const functions = {
   'public.trg_project_storefront_product_content()': [],
   'public.trg_project_collection_content()': [],
   'public.build_ingredient_info(jsonb)': ['service_role'],
-  'public.consume_storefront_assistant_rate_limit(text,integer,integer)': ['service_role']
+  'public.consume_storefront_assistant_rate_limit(text,integer,integer)': ['service_role'],
+  'public.guard_nature_learning_release()': [],
+  'public.guard_nature_learning_content()': [],
+  'public.publish_nature_learning_release(text)': ['service_role']
 };
 
 // These are NOT a recovered production baseline. They allow permission DDL and
