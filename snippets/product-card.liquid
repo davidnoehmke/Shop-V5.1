@@ -105,6 +105,10 @@ Renders a product card with an optional compact layout and variant-safe quick ad
           {{ sold_out_text }}
         {% endif %}
       </strong>
+      {% if product.available %}
+        {% capture advertised_unit_price %}{% render 'leaf-advertised-unit-price', product: product %}{% endcapture %}
+        {% if advertised_unit_price != blank %}<span class="product-card__unit-price">{{ advertised_unit_price }}</span>{% endif %}
+      {% endif %}
 
       {% unless product.has_only_default_variant %}
         {% if product.available %}
@@ -184,6 +188,7 @@ Renders a product card with an optional compact layout and variant-safe quick ad
   .product-card__decision span { min-width: 0; display: flex; align-items: center; gap: .4rem; color: var(--muted); font-size: .7rem; line-height: 1.35; }
   .product-card__decision svg { width: 15px; flex: 0 0 15px; fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
   .product-card__copy strong { margin-top: .8rem; font-size: 1.05rem; }
+  .product-card__unit-price { display: block; margin-top: .2rem; font-size: .85rem; }
   .product-card__options { display: inline-flex; align-items: center; gap: .35rem; margin-top: .65rem; color: var(--accent); font-size: .78rem; font-weight: 800; }
   .product-card__view { display: inline-flex; align-items: center; gap: .35rem; margin-top: .7rem; color: var(--text); font-size: .72rem; font-weight: 800; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
   .product-card__facts { position: absolute; inset: 0; z-index: 5; pointer-events: none; }

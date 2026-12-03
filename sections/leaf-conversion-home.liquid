@@ -1,0 +1,449 @@
+{% liquid
+  assign is_en = false
+  if request.locale.iso_code contains 'en'
+    assign is_en = true
+  endif
+  assign hero_image = section.settings.hero_image
+  assign hero_emphasis = section.settings.heading_emphasis_de
+  assign hero_alt = section.settings.hero_image_alt_de
+  assign hero_caption = section.settings.hero_caption_de
+  if is_en
+    assign hero_emphasis = section.settings.heading_emphasis_en
+    assign hero_alt = section.settings.hero_image_alt_en
+    assign hero_caption = section.settings.hero_caption_en
+  endif
+  assign hero_alt = hero_alt | default: hero_image.alt
+  assign primary_link = section.settings.primary_link | default: routes.all_products_collection_url
+  assign secondary_link = section.settings.secondary_link | default: '/pages/aussaatkalender'
+%}
+<section class="leaf-conversion" id="LeafConversion-{{ section.id }}" aria-labelledby="LeafConversionTitle-{{ section.id }}">
+  <div class="page-width leaf-conversion__inner">
+    <div class="leaf-conversion__hero{% if hero_image != blank %} leaf-conversion__hero--image{% endif %}">
+      <div class="leaf-conversion__hero-copy">
+        <p class="leaf-conversion__eyebrow">{% if is_en %}{{ section.settings.eyebrow_en | escape }}{% else %}{{ section.settings.eyebrow_de | escape }}{% endif %}</p>
+        <h1 id="LeafConversionTitle-{{ section.id }}">{% if is_en %}{{ section.settings.heading_en | escape }}{% else %}{{ section.settings.heading_de | escape }}{% endif %}{% if hero_emphasis != blank %}<br><em>{{ hero_emphasis | escape }}</em>{% endif %}</h1>
+        <p class="leaf-conversion__intro">{% if is_en %}{{ section.settings.intro_en | escape }}{% else %}{{ section.settings.intro_de | escape }}{% endif %}</p>
+        {% if section.settings.show_hero_actions %}
+          <div class="leaf-conversion__actions">
+            <a class="leaf-conversion__button" href="{% render 'leaf-localized-url', url: primary_link %}">{% if is_en %}{{ section.settings.primary_cta_en | escape }}{% else %}{{ section.settings.primary_cta_de | escape }}{% endif %}</a>
+            <a class="leaf-conversion__textlink" href="{% render 'leaf-localized-url', url: secondary_link %}">{% if is_en %}{{ section.settings.secondary_cta_en | escape }}{% else %}{{ section.settings.secondary_cta_de | escape }}{% endif %}</a>
+          </div>
+        {% endif %}
+      </div>
+      {% if hero_image != blank %}
+        <figure class="leaf-conversion__hero-photo">
+          {{ hero_image | image_url: width: 1448 | image_tag: loading: 'eager', fetchpriority: 'high', widths: '360, 540, 750, 960, 1200, 1448', sizes: '(min-width: 1440px) 740px, (min-width: 850px) 56vw, (min-width: 641px) 52vw, calc(100vw - 40px)', alt: hero_alt }}
+          {% if hero_caption != blank %}<figcaption>{{ hero_caption | escape }}</figcaption>{% endif %}
+        </figure>
+      {% endif %}
+    </div>
+    <div class="leaf-conversion__section">
+      <h2>{% if is_en %}{{ section.settings.categories_title_en | escape }}{% else %}{{ section.settings.categories_title_de | escape }}{% endif %}</h2>
+      <div class="leaf-conversion__categories">
+        {% for block in section.blocks %}
+          {% if block.type == 'category' %}
+            {% assign category = block.settings.collection %}
+            {% if category != blank %}
+              <a class="leaf-conversion__category" href="{% render 'leaf-localized-url', url: category.url %}" {{ block.shopify_attributes }}>
+                <span class="leaf-conversion__category-media">
+                {% if category.image != blank %}
+                  {{ category.image | image_url: width: 520 | image_tag: loading: 'lazy', widths: '240, 360, 520', sizes: '(max-width: 640px) 50vw, 25vw', alt: category.title }}
+                {% elsif category.products.first.featured_image != blank %}
+                  {{ category.products.first.featured_image | image_url: width: 520 | image_tag: loading: 'lazy', widths: '240, 360, 520', sizes: '(max-width: 640px) 50vw, 25vw', alt: category.title }}
+                {% endif %}
+                </span>
+                {% liquid
+                  assign category_title = block.settings.title_de
+                  assign category_intro = block.settings.intro_de
+                  if is_en
+                    assign category_title = block.settings.title_en
+                    assign category_intro = block.settings.intro_en
+                  endif
+                  assign category_title = category_title | default: category.title
+                %}
+                <span class="leaf-conversion__category-title">{{ category_title | escape }}</span>
+                {% if category_intro != blank %}<span class="leaf-conversion__category-desc">{{ category_intro | escape }}</span>{% endif %}
+                <span class="leaf-conversion__arrow" aria-hidden="true">→</span>
+              </a>
+            {% endif %}
+          {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+    <div class="leaf-conversion__section">
+      <div class="leaf-conversion__section-head">
+        <h2>{% if is_en %}{{ section.settings.products_title_en | escape }}{% else %}{{ section.settings.products_title_de | escape }}{% endif %}</h2>
+        <a href="{% render 'leaf-localized-url', url: routes.all_products_collection_url %}">{% if is_en %}All products{% else %}Alle Produkte{% endif %} →</a>
+      </div>
+      <div class="leaf-conversion__products" id="HomeProducts-{{ section.id }}">
+        {% for block in section.blocks %}
+          {% if block.type == 'product' %}
+            {% assign product = block.settings.product %}
+            {% if product != blank %}
+              {% liquid
+                assign selected_variant = product.variants | where: 'available', true | sort: 'price' | first
+                if selected_variant == blank
+                  assign selected_variant = product.selected_or_first_available_variant
+                endif
+                assign simple_purchase = false
+                if product.available and product.variants.size <= 50 and product.selling_plan_groups.size == 0 and product.requires_selling_plan == false
+                  unless product.handle contains 'konfigurator' or product.type contains 'Bundle' or product.tags contains 'Bundle' or selected_variant.requires_components
+                    assign simple_purchase = true
+                  endunless
+                endif
+                assign card_form_id = 'HomeProduct-' | append: section.id | append: '-' | append: block.id
+                assign card_price = product.price | money
+                assign selected_price = selected_variant.price | money
+                assign card_image = selected_variant.featured_image | default: product.featured_image
+                assign card_image_alt = card_image.alt | default: product.title
+                assign card_url = product.url
+                if simple_purchase
+                  assign card_url = selected_variant.url
+                endif
+              %}
+              <article class="leaf-conversion__product" data-home-product {{ block.shopify_attributes }}>
+                <a class="leaf-conversion__product-link" tabindex="-1" aria-hidden="true" data-home-product-link href="{% render 'leaf-localized-url', url: card_url %}">
+                  <span class="leaf-conversion__product-media">
+                    {% if card_image != blank %}
+                      {{ card_image | image_url: width: 640 | image_tag: loading: 'lazy', widths: '240, 400, 640', sizes: '(max-width: 640px) 50vw, 33vw', alt: card_image_alt, class: 'leaf-conversion__variant-image' }}
+                    {% endif %}
+                  </span>
+                </a>
+                <div class="leaf-conversion__product-bottom">
+                  <h3><a data-home-product-link href="{% render 'leaf-localized-url', url: card_url %}">{{ product.title | escape }}</a></h3>
+                  {% assign card_function = product.metafields.leafer.primary_function.value %}
+                  {% if card_function != blank %}<p class="leaf-conversion__product-fit">{{ card_function | strip_html | truncatewords: 14 | escape }}</p>{% endif %}
+                  {% if simple_purchase %}
+                    {% assign cart_error_message = 'product.editorial.cart_error' | t %}
+                    {% form 'product', product, id: card_form_id, class: 'leaf-conversion__form js-leafer-cart-form', data-cart-error-message: cart_error_message %}
+                      <p data-cart-error hidden role="alert"></p>
+                      <strong class="leaf-conversion__price" data-home-price aria-live="polite">{{ selected_price }}</strong>
+                      <span class="leaf-conversion__unit-price" data-home-unit-price>{% if selected_variant.unit_price_measurement %}{{ selected_variant.unit_price | unit_price_with_measurement: selected_variant.unit_price_measurement }}{% endif %}</span>
+                      {% if product.has_only_default_variant %}
+                        <input type="hidden" name="id" value="{{ selected_variant.id }}">
+                      {% else %}
+                        <label for="{{ card_form_id }}-variant">{{ 'home_purchase.variant' | t }}</label>
+                        <select id="{{ card_form_id }}-variant" name="id" data-home-variant>
+                          {% for variant in product.variants %}
+                            {% assign variant_image = variant.featured_image | default: product.featured_image %}
+                            <option value="{{ variant.id }}" data-url="{% render 'leaf-localized-url', url: variant.url %}" data-image="{% if variant_image != blank %}{{ variant_image | image_url: width: 640 | escape }}{% endif %}" data-image-alt="{{ variant_image.alt | default: product.title | escape }}" data-price="{{ variant.price | money | escape }}" data-unit-price="{% if variant.unit_price_measurement %}{{ variant.unit_price | unit_price_with_measurement: variant.unit_price_measurement | escape }}{% endif %}"{% if variant.id == selected_variant.id %} selected{% endif %}{% unless variant.available %} disabled{% endunless %}>{{ variant.title | escape }} · {{ variant.price | money }}{% unless variant.available %} · {{ 'product.sold_out' | t }}{% endunless %}</option>
+                          {% endfor %}
+                        </select>
+                      {% endif %}
+                      <input type="hidden" name="quantity" value="1">
+                      <div class="leaf-conversion__purchase-actions">
+                        <button type="submit" name="add" class="leaf-conversion__buy">{{ 'product.add_to_cart' | t }}</button>
+                        <a class="leaf-conversion__details" data-home-product-link href="{% render 'leaf-localized-url', url: card_url %}">{{ 'home_purchase.details' | t }}</a>
+                      </div>
+                    {% endform %}
+                  {% else %}
+                    <strong class="leaf-conversion__price">{% if product.price_varies %}{{ 'product.from_price' | t: price: card_price }}{% else %}{{ card_price }}{% endif %}</strong>
+                    {% unless product.available %}<span>{{ 'product.sold_out' | t }}</span>{% endunless %}
+                  {% endif %}
+                  {% if shop.shipping_policy != blank %}<a class="leaf-conversion__costs" href="{% render 'leaf-localized-url', url: shop.shipping_policy.url %}">{{ 'home_purchase.shipping_short' | t }}</a>{% endif %}
+                  {% unless simple_purchase %}<a class="leaf-conversion__details" data-home-product-link href="{% render 'leaf-localized-url', url: card_url %}">{{ 'home_purchase.details' | t }}</a>{% endunless %}
+                </div>
+              </article>
+            {% endif %}
+          {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+    {% render 'leaf-shared-advisor', section_id: section.id, home_mode: true, world_blocks: section.blocks, products_anchor: 'HomeProducts-' %}
+    <details class="leaf-conversion__advisor">
+      <summary>{{ 'home_purchase.advisor' | t }}</summary>
+      <p>{{ 'home_purchase.advisor_intro' | t }}</p>
+      <div class="leaf-conversion__actions">
+        <a class="leaf-conversion__textlink" href="{% render 'leaf-localized-url', url: '/pages/individuelles-substrat' %}">{{ 'home_purchase.substrate_planner' | t }}</a>
+        <a class="leaf-conversion__textlink" href="{% render 'leaf-localized-url', url: '/pages/pflanzenlicht-konfigurator' %}">{{ 'home_purchase.light_planner' | t }}</a>
+      </div>
+    </details>
+    <nav class="leaf-conversion__service" aria-label="{{ 'home_purchase.help' | t }}">
+      {% if shop.shipping_policy != blank %}<a href="{% render 'leaf-localized-url', url: shop.shipping_policy.url %}">{{ 'home_purchase.shipping_label' | t }}</a>{% endif %}
+      {% if shop.refund_policy != blank %}<a href="{% render 'leaf-localized-url', url: shop.refund_policy.url %}">{{ 'home_purchase.returns_label' | t }}</a>{% endif %}
+      <a href="{% render 'leaf-localized-url', url: '/pages/contact' %}">{{ 'home_purchase.contact_label' | t }}</a>
+    </nav>
+  </div>
+</section>
+{% stylesheet %}
+  .leaf-conversion{padding:clamp(1.25rem,3vw,2.5rem) 0;background:var(--background,#faf9f5);color:var(--text,#24352b)}
+  .leaf-conversion__inner{display:grid;gap:clamp(1.75rem,4vw,3.25rem)}
+  .leaf-conversion__hero{max-width:62ch}
+  .leaf-conversion__hero--image{display:grid;grid-template-columns:minmax(0,.79fr) minmax(0,1.21fr);align-items:center;gap:clamp(2rem,4.2vw,4rem);max-width:none}
+  .leaf-conversion__hero-copy{min-width:0}
+  #MainContent .leaf-conversion__hero h1{font-size:clamp(2.75rem,4.7vw,4.25rem)!important;line-height:1.06!important;font-weight:500;letter-spacing:-.06em;margin:0}
+  #MainContent .leaf-conversion__hero h1 em{font-family:Georgia,"Times New Roman",serif!important;font-weight:400;letter-spacing:-.055em}
+  .leaf-conversion__hero .leaf-conversion__eyebrow{margin:0 0 1.3rem;font-size:.8125rem;font-weight:600;line-height:1.6;opacity:1}
+  #MainContent .leaf-conversion__hero .leaf-conversion__intro{max-width:37ch;margin:1.5rem 0 1.75rem;font-size:1.0625rem;line-height:1.65;color:var(--muted,var(--text))}
+  .leaf-conversion__hero .leaf-conversion__actions{align-items:flex-start;flex-direction:column;gap:1rem;margin-top:0}
+  .leaf-conversion__hero .leaf-conversion__button{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:.95rem 1.55rem;border:1px solid var(--accent,#244c3c);border-radius:100px;background:var(--accent,#244c3c);font-size:.9375rem;font-weight:500;line-height:1.4}
+  .leaf-conversion__hero .leaf-conversion__button:hover{filter:brightness(.92)}
+  .leaf-conversion__hero .leaf-conversion__textlink{display:inline-flex;align-items:center;min-height:44px;font-size:.9375rem;line-height:1.5}
+  .leaf-conversion__hero-photo{min-width:0;margin:0}
+  .leaf-conversion__hero-photo img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:22px!important}
+  .leaf-conversion__hero-photo figcaption{margin:.7rem .2rem 0;font-size:.8125rem;line-height:1.5;color:var(--muted,var(--text))}
+  .leaf-conversion__eyebrow{font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;opacity:.7}
+  .leaf-conversion h1{font-size:clamp(1.9rem,4vw,3.3rem);line-height:1.08;letter-spacing:-.045em;margin:.55rem 0 1rem}
+  .leaf-conversion h2{font-size:clamp(1.3rem,2vw,1.8rem);margin:0 0 1rem}
+  .leaf-conversion p{line-height:1.65}
+  .leaf-conversion__actions,.leaf-conversion__section-head{display:flex;align-items:center;flex-wrap:wrap;gap:1rem}
+  .leaf-conversion__actions{margin-top:1.4rem}
+  .leaf-conversion__button{background:var(--accent,#294a37);color:#fff!important;padding:.85rem 1.2rem;text-decoration:none;border-radius:.3rem}
+  .leaf-conversion__textlink{color:inherit;text-underline-offset:4px}
+  .leaf-conversion__section-head{justify-content:space-between}
+  .leaf-conversion__advisor{border-top:1px solid var(--border,#dce1d6);padding-top:.6rem}
+  .leaf-conversion__advisor p{max-width:60ch}
+  .leaf-conversion__advisor summary{min-height:44px;padding:.65rem 0;cursor:pointer;font-weight:650}
+  .leaf-conversion__advisor .leaf-conversion__actions{margin-top:.5rem;gap:.5rem 1.25rem}
+  .leaf-conversion__advisor .leaf-conversion__textlink{display:inline-flex;align-items:center;min-height:44px;font-size:.85rem}
+  .leaf-conversion__categories,.leaf-conversion__products{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem}
+  .leaf-conversion__category,.leaf-conversion__product{min-width:0;background:#fff;border:1px solid var(--border);border-radius:var(--radius-large);overflow:hidden;color:inherit;text-decoration:none}
+  .leaf-conversion__category{display:flex;flex-direction:column;padding-bottom:1rem}
+  .leaf-conversion__category-media,.leaf-conversion__product-media{display:block;position:relative;aspect-ratio:4/3;overflow:hidden;background:var(--surface,#f3f0e9)}
+  .leaf-conversion__category-media img,.leaf-conversion__product-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+  .leaf-conversion__category-media img{object-fit:cover}
+  .leaf-conversion__products{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .leaf-conversion__form{display:grid;gap:.5rem;margin:0}
+  .leaf-conversion__form label{font-size:.8rem;font-weight:650}
+  .leaf-conversion__form select{width:100%;min-width:0;min-height:48px;padding:.5rem;border:1px solid var(--border,#dce1d6);background:var(--background,#fbfaf6);color:inherit;font:inherit;font-size:.85rem}
+  .leaf-conversion__form button{width:100%;min-height:44px;white-space:normal;padding:.45rem .55rem;font-size:.82rem;line-height:1.25}
+  .leaf-conversion__unit-price:empty{display:none}
+  .leaf-conversion__unit-price{font-size:.75rem;color:var(--muted,#6b6a63)}
+  .leaf-conversion__product-fit{margin:0 0 .5rem;font-size:.85rem;line-height:1.4}
+  .leaf-conversion__purchase-actions{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:stretch;gap:.5rem}
+  .leaf-conversion__details{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:.4rem .5rem;border:1px solid var(--border,#dce1d6);border-radius:.3rem;text-decoration:none;line-height:1.25}
+  .leaf-conversion__service{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;border-top:1px solid var(--border,#dce1d6);padding-top:1rem}
+  .leaf-conversion__service a{display:inline-flex;align-items:center;min-height:44px;color:inherit;font-size:.85rem}
+  .leaf-conversion__category-title{font-weight:700;font-size:1.05rem;padding:.85rem .9rem .3rem}
+  .leaf-conversion__category-desc{font-size:.85rem;opacity:.75;padding:0 .9rem;line-height:1.45}
+  .leaf-conversion__arrow{padding:0 .9rem;margin-top:auto}
+  .leaf-conversion__category:focus-visible{outline-offset:4px}
+  .leaf-conversion__category:focus-visible .leaf-conversion__category-title{text-decoration:underline}
+  .leaf-conversion__products, #LeafAdvisor{scroll-margin-block-start:7rem}
+  .leaf-conversion__product{display:flex;flex-direction:column}
+  .leaf-conversion__product>a{color:inherit;text-decoration:none}
+  .leaf-conversion__product h3{font-size:1rem;line-height:1.35;margin:.8rem 0 .4rem;padding:0}
+  .leaf-conversion__product h3 a{font:inherit!important;text-decoration:none;color:inherit}
+  .leaf-conversion__product-bottom{display:flex;flex-direction:column;gap:.4rem;margin-top:auto;padding:0 .9rem 1rem}
+  .leaf-conversion__price{font-weight:700}
+  .leaf-conversion__product-bottom a{color:inherit;font-size:.85rem;text-underline-offset:3px}
+  .leaf-conversion :is(a,button):focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+  @media(max-width:800px){.leaf-conversion__categories,.leaf-conversion__products{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:850px) and (min-width:641px){
+    .leaf-conversion__hero--image{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:1.75rem}
+    #MainContent .leaf-conversion__hero h1{font-size:clamp(2.5rem,5.3vw,3.4rem)!important}
+  }
+  @media(max-width:640px){
+    .leaf-conversion__hero--image{display:flex;flex-direction:column;align-items:stretch;gap:1.7rem;width:calc(100vw - 40px);max-width:100%;margin-inline:auto}
+    .leaf-conversion__hero-photo{order:-1}
+    .leaf-conversion__hero-photo img{border-radius:18px!important}
+    #MainContent .leaf-conversion__hero h1{font-size:clamp(2.7rem,10.6vw,3.45rem)!important;line-height:1.04!important}
+    .leaf-conversion__hero .leaf-conversion__eyebrow{margin-bottom:.8rem;font-size:.75rem}
+    #MainContent .leaf-conversion__hero .leaf-conversion__intro{max-width:38ch;margin:1.2rem 0 1.4rem;font-size:1rem;line-height:1.6}
+    .leaf-conversion__hero-photo figcaption{font-size:.75rem;margin-top:.5rem}
+    .leaf-conversion__hero .leaf-conversion__actions{gap:.65rem}
+  }
+  @media(max-width:600px){
+    .leaf-conversion__inner{gap:1.25rem}
+    .leaf-conversion__categories{grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem}
+    .leaf-conversion__category{padding-bottom:.5rem}
+    .leaf-conversion__category-media{aspect-ratio:1}
+    .leaf-conversion__category-title{padding:.6rem .4rem 0;font-size:.8rem;line-height:1.3;text-align:center;overflow-wrap:anywhere}
+    .leaf-conversion__category-desc,.leaf-conversion__arrow{display:none}
+    .leaf-conversion__products{grid-template-columns:1fr;gap:.75rem}
+    .leaf-conversion__product{display:grid;grid-template-columns:96px minmax(0,1fr);align-items:start;padding:.75rem;gap:.75rem}
+    .leaf-conversion__product-media{aspect-ratio:1;border-radius:.3rem}
+    .leaf-conversion__product-bottom{padding:0;margin:0;gap:.35rem}
+    #MainContent .leaf-conversion__product h3{font-size:.95rem!important;line-height:1.3!important;margin:0 0 .2rem}
+    .leaf-conversion__product-fit{font-size:.8rem;line-height:1.4}
+    .leaf-conversion__form{gap:.35rem}
+    #MainContent .leaf-conversion__form :is(select,button){min-height:44px;padding:.45rem .5rem;font-size:.8rem;line-height:1.25}
+    .leaf-conversion__product-bottom .leaf-conversion__costs{font-size:.8rem;min-height:28px;display:inline-flex;align-items:center}
+    .leaf-conversion__service{gap:.25rem 1.25rem;padding-top:.5rem}
+    .leaf-conversion__service a{font-size:.8rem}
+  }
+  @media(max-width:359px){.leaf-conversion__product{grid-template-columns:76px minmax(0,1fr);padding:.6rem;gap:.6rem}.leaf-conversion__purchase-actions{grid-template-columns:1fr;gap:.35rem}}
+  @media(max-width:420px){.leaf-conversion__categories,.leaf-conversion__products{gap:.65rem}.leaf-conversion__category-title,.leaf-conversion__product h3{font-size:.9rem}}
+{% endstylesheet %}
+{% javascript %}
+  document.addEventListener('change', (event) => {
+    if (!(event.target instanceof HTMLSelectElement) || !event.target.matches('[data-home-variant]')) return;
+    const form = event.target.closest('form');
+    const option = event.target.selectedOptions[0];
+    if (!form || !option) return;
+    const price = form.querySelector('[data-home-price]');
+    const unitPrice = form.querySelector('[data-home-unit-price]');
+    if (price) price.textContent = option.dataset.price || '';
+    if (unitPrice) unitPrice.textContent = option.dataset.unitPrice || '';
+    const button = form.querySelector('button[name="add"]');
+    if (button) button.disabled = option.disabled;
+    const card = form.closest('[data-home-product]');
+    if (!card) return;
+    card.querySelectorAll('[data-home-product-link]').forEach((link) => {
+      if (option.dataset.url) link.href = option.dataset.url;
+    });
+    const image = card.querySelector('.leaf-conversion__variant-image');
+    if (image && option.dataset.image) {
+      image.removeAttribute('srcset');
+      image.src = option.dataset.image;
+      image.alt = option.dataset.imageAlt || '';
+    }
+  });
+{% endjavascript %}
+{% schema %}
+{
+  "name": "LEAF · Kaufstartseite",
+  "tag": "section",
+  "enabled_on": {
+    "templates": [
+      "index"
+    ]
+  },
+  "max_blocks": 12,
+  "settings": [
+    {"type":"checkbox","id":"show_hero_actions","label":"Zusätzliche Buttons über Kategorien","default":false},
+    {"type":"image_picker","id":"hero_image","label":"Bild für den Startseiten-Einstieg"},
+    {"type":"text","id":"hero_image_alt_de","label":"Bildbeschreibung DE"},
+    {"type":"text","id":"hero_image_alt_en","label":"Image description EN"},
+    {"type":"text","id":"hero_caption_de","label":"Bildunterschrift DE"},
+    {"type":"text","id":"hero_caption_en","label":"Image caption EN"},
+    {"type":"text","id":"heading_emphasis_de","label":"Zweite Überschriftenzeile DE"},
+    {"type":"text","id":"heading_emphasis_en","label":"Second heading line EN"},
+    {"type":"url","id":"primary_link","label":"Ziel des Hauptbuttons"},
+    {"type":"url","id":"secondary_link","label":"Ziel des zweiten Links"},
+    {
+      "type": "text",
+      "id": "eyebrow_de",
+      "label": "eyebrow de",
+      "default": "LEAFerservice · Pflanzenbedarf"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow_en",
+      "label": "eyebrow en",
+      "default": "LEAFerservice · Plant care essentials"
+    },
+    {
+      "type": "text",
+      "id": "heading_de",
+      "label": "heading de",
+      "default": "Pflanzenbeleuchtung, Substrate und Pflanzgefäße für Zimmerpflanzen"
+    },
+    {
+      "type": "text",
+      "id": "heading_en",
+      "label": "heading en",
+      "default": "Grow lights, potting substrates and planters for indoor plants"
+    },
+    {
+      "type": "text",
+      "id": "intro_de",
+      "label": "intro de",
+      "default": "Finde passende LED-Pflanzenlampen, Pflanzsubstrate und Pflanzgefäße. Vergleiche konkrete Produkte und informiere dich vor dem Kauf."
+    },
+    {
+      "type": "text",
+      "id": "intro_en",
+      "label": "intro en",
+      "default": "Find suitable plant lighting, potting mixes and planters. Compare real products and explore care guides before you decide."
+    },
+    {
+      "type": "text",
+      "id": "primary_cta_de",
+      "label": "primary cta de",
+      "default": "Pflanzenlampen entdecken"
+    },
+    {
+      "type": "text",
+      "id": "primary_cta_en",
+      "label": "primary cta en",
+      "default": "Explore grow lights"
+    },
+    {
+      "type": "text",
+      "id": "secondary_cta_de",
+      "label": "secondary cta de",
+      "default": "Substrate entdecken"
+    },
+    {
+      "type": "text",
+      "id": "secondary_cta_en",
+      "label": "secondary cta en",
+      "default": "Explore substrates"
+    },
+    {
+      "type": "text",
+      "id": "categories_title_de",
+      "label": "categories title de",
+      "default": "Was brauchst du für deine Pflanzen?"
+    },
+    {
+      "type": "text",
+      "id": "categories_title_en",
+      "label": "categories title en",
+      "default": "Shop by plant care need"
+    },
+    {
+      "type": "text",
+      "id": "products_title_de",
+      "label": "products title de",
+      "default": "Ausgewählte Produkte"
+    },
+    {
+      "type": "text",
+      "id": "products_title_en",
+      "label": "products title en",
+      "default": "Selected products"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "category",
+      "name": "Produktkategorie",
+      "settings": [
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "Kollektion"
+        },
+        {
+          "type": "text",
+          "id": "title_de",
+          "label": "Kurztitel DE"
+        },
+        {
+          "type": "text",
+          "id": "title_en",
+          "label": "Short title EN"
+        },
+        {
+          "type": "text",
+          "id": "intro_de",
+          "label": "Kurzbeschreibung DE"
+        },
+        {
+          "type": "text",
+          "id": "intro_en",
+          "label": "Short description EN"
+        }
+      ]
+    },
+    {
+      "type": "product",
+      "name": "Highlight-Produkt",
+      "settings": [
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Produkt"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "LEAF · Kaufstartseite"
+    }
+  ]
+}
+{% endschema %}

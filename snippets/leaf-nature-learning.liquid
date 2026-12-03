@@ -1,0 +1,21 @@
+{% doc %}
+  Renders the progressively enhanced Nature Explorer learning area.
+  Published learning content is provided by the generated overview and JSON pack.
+  @example
+  {% render 'leaf-nature-learning' %}
+{% enddoc %}
+<section
+  id="NatureLearning"
+  class="nature-learning"
+  data-leaf-nature-learning
+  data-snapshot-url="{{ 'leaf-nature-learning-data.json' | asset_url }}"
+  data-language="{{ request.locale.iso_code | escape }}"
+  aria-label="{{ 'nature_learning.label' | t }}"
+>
+  <div class="nature-learning__load-status">
+    <p data-nature-learning-status role="status" aria-live="polite" hidden></p>
+    <button class="nature-learning__button" type="button" data-nature-learning-retry hidden>{{ 'nature_learning.retry' | t }}</button>
+  </div>
+  <div class="nature-learning__app" data-nature-learning-app hidden></div>
+  {% render 'leaf-nature-learning-overview' %}
+</section>
