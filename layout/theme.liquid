@@ -3,6 +3,7 @@
   <head>
 {% assign leaf_emits_native_title = false %}
 {% assign leaf_emits_native_description = false %}
+{% include 'booster-seo' %}
 {% if request.page_type == 'page' and template.suffix == 'grow-calendar' %}
   {% assign leaf_emits_native_title = true %}
   {% assign leaf_emits_native_description = true %}

@@ -1,5 +1,6 @@
 import {useEffect, useRef, useState} from 'react';
 import type {CSSProperties, FormEvent, PointerEvent as ReactPointerEvent} from 'react';
+import {useLocation, useNavigate} from 'react-router';
 import {Link, useLocation, useNavigate} from 'react-router';
 import {ASSISTANT_COPY, type AssistantStatus} from '~/lib/assistant-copy';
 import {localizedPath} from '~/lib/locale-path';
