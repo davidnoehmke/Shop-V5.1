@@ -60,4 +60,22 @@ Internal keyword/search-intent strategy is intentionally not emitted to the stor
       ]{% endif %}
     }
   </script>
+{% elsif request.page_type == 'page' and template.suffix == 'nature-explorer' %}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      "@id": {{ canonical_url | append: '#content' | json }},
+      "url": {{ canonical_url | json }},
+      "name": {{ seo_title | json }},
+      "description": {{ seo_description | json }},
+      "inLanguage": {{ request.locale.iso_code | json }},
+      "publisher": {
+        "@type": "Organization",
+        "@id": {{ shop.secure_url | append: '#organization' | json }},
+        "name": {{ shop.name | json }},
+        "url": {{ shop.secure_url | json }}
+      }
+    }
+  </script>
 {% endif %}
