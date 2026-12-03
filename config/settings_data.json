@@ -59,24 +59,6 @@
         "disabled": true,
         "settings": {}
       },
-      "13851756539466573627": {
-        "type": "shopify://apps/gelato-print-on-demand/blocks/product-personalizer/9f8f1130-ec83-4e2f-a417-5e69fb8f6e45",
-        "disabled": false,
-        "settings": {
-          "hidden-selector": "",
-          "in-page-personalization-preview-selector": "",
-          "cart-edit-selector": "",
-          "cart-item-info-selector": "",
-          "personalized-cart-preview-selector": "",
-          "dropdown-selectors-desktop": "None",
-          "dropdown-selectors-mobile": "None",
-          "show-personalize-tab": true,
-          "hide-preview-button": false,
-          "hide-preview-scroll-bar": false,
-          "zoom-in-preview": false,
-          "enable-manual-save-draft": false
-        }
-      },
       "12994730151769110984": {
         "type": "shopify://apps/atlas-ai-store-builder/blocks/atlas-cart-upsells-app-embed/ff382ac5-0af5-4ea9-a13a-234e8976ca8b",
         "disabled": false,
@@ -224,18 +206,8 @@
         "disabled": false,
         "settings": {}
       },
-      "5280235153711299465": {
-        "type": "shopify://apps/eu-adress-check-widerruf-pro/blocks/widerruf-button/019c7a79-f151-7cab-a5a7-b10009f81321",
-        "disabled": true,
-        "settings": {}
-      },
       "2118589882331710876": {
         "type": "shopify://apps/essential-trust-badges/blocks/app-embed/0ff65b25-07e1-408e-950f-f54dd3d1751b",
-        "disabled": true,
-        "settings": {}
-      },
-      "11532412952436166569": {
-        "type": "shopify://apps/loox-reviews/blocks/loox-inject/5c3b337f-fd14-4df5-b1d6-80ec13e6e28e",
         "disabled": true,
         "settings": {}
       },
@@ -243,6 +215,40 @@
         "type": "shopify://apps/zalify-pixel-popups-emails/blocks/popup-embed/0f5e9b69-424e-42a3-8bd7-8d5b75dd8130",
         "disabled": false,
         "settings": {}
+      },
+      "11532412952436166569": {
+        "type": "shopify://apps/loox-reviews/blocks/loox-inject/5c3b337f-fd14-4df5-b1d6-80ec13e6e28e",
+        "disabled": false,
+        "settings": {}
+      },
+      "5280235153711299465": {
+        "type": "shopify://apps/commerce-collective/blocks/widerruf-button/019c7a79-f151-7cab-a5a7-b10009f81321",
+        "disabled": true,
+        "settings": {}
+      },
+      "10958250413073716907": {
+        "type": "shopify://apps/fast-subscriptions/blocks/cart/01a0dc9c-b71d-7577-9467-32a131429b06",
+        "disabled": false,
+        "settings": {}
+      },
+      "13851756539466573627": {
+        "type": "shopify://apps/gelato-print-on-demand/blocks/product-personalizer/9f8f1130-ec83-4e2f-a417-5e69fb8f6e45",
+        "disabled": true,
+        "settings": {
+          "hidden-selector": "",
+          "in-page-personalization-preview-selector": "",
+          "cart-edit-selector": "",
+          "cart-item-info-selector": "",
+          "personalized-cart-preview-selector": "",
+          "dropdown-selectors-desktop": "None",
+          "dropdown-selectors-mobile": "None",
+          "show-personalize-tab": true,
+          "hide-preview-button": false,
+          "keep-theme-gallery": false,
+          "hide-preview-scroll-bar": false,
+          "zoom-in-preview": false,
+          "enable-manual-save-draft": false
+        }
       }
     }
   },
