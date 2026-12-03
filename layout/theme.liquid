@@ -9,6 +9,16 @@
 {% else %}
   {% include 'booster-seo' %}
 {% endif %}
+{% if request.page_type == 'page' %}
+  {% case template.suffix %}
+    {% when 'grow-calendar', 'nature-explorer' %}
+      {% assign leaf_emits_native_title = true %}
+      {% assign leaf_emits_native_description = true %}
+  {% endcase %}
+{% endif %}
+{% unless leaf_emits_native_title %}
+  {% include 'booster-seo' %}
+{% endunless %}
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="theme-color" content="{{ settings.accent_color }}">
@@ -59,6 +69,11 @@
         endif
       endif
 
+      if request.page_type == 'page' and template.suffix == 'nature-explorer'
+        assign seo_page_title = 'nature_explorer.seo.title' | t
+        assign seo_page_description = 'nature_explorer.seo.description' | t
+      endif
+
       assign seo_page_title_downcase = seo_page_title | downcase
     %}
 
@@ -67,6 +82,11 @@
     {% if request.page_type == 'page' and template.suffix == 'grow-calendar' %}
       <title>{{ seo_page_title | escape }}{% unless seo_page_title_downcase contains 'leaferservice' %} · {{ shop.name | escape }}{% endunless %}</title>
       {% if seo_page_description != blank %}<meta name="description" content="{{ seo_page_description | escape }}">{% endif %}
+    {% if leaf_emits_native_title %}
+      <title>{{ seo_page_title | escape }}{% unless seo_page_title_downcase contains 'leaferservice' %} · {{ shop.name | escape }}{% endunless %}</title>
+    {% endif %}
+    {% if leaf_emits_native_description and seo_page_description != blank %}
+      <meta name="description" content="{{ seo_page_description | escape }}">
     {% endif %}
     {% render 'seo-meta', seo_title: seo_page_title, seo_description: seo_page_description %}
     {% render 'structured-content-seo', seo_title: seo_page_title, seo_description: seo_page_description %}
@@ -206,7 +226,9 @@
     {% sections 'footer-group' %}
     <script src="{{ 'cart-forms.js' | asset_url }}" defer></script>
     <script src="{{ 'leaf-conversion-events.js' | asset_url }}" defer></script>
-    <script src="{{ 'leaf-home-motion.js' | asset_url }}" defer></script>
+    {% if request.page_type == 'index' %}
+      <script src="{{ 'leaf-home-motion.js' | asset_url }}" defer></script>
+    {% endif %}
     <script src="{{ 'leaferservice-level-up.js' | asset_url }}" defer></script>
     <script src="{{ 'leaf-enterprise-v63.js' | asset_url }}" defer></script>
     <script>
@@ -235,21 +257,6 @@
         };
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
         else start();
-      })();
-    </script>
-    <script>
-      (() => {
-        const sentinel = 'EMPTY DOM REMOVE PROTECTOR';
-        const clean = (root = document.body) => {
-          const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-          const stale = [];
-          while (walker.nextNode()) {
-            if (walker.currentNode.nodeValue?.trim() === sentinel) stale.push(walker.currentNode);
-          }
-          stale.forEach((node) => node.remove());
-        };
-        clean();
-        new MutationObserver(() => clean()).observe(document.body, { childList: true, subtree: true });
       })();
     </script>
   </body>

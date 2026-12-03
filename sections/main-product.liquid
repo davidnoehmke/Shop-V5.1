@@ -50,7 +50,6 @@
         %}
         <div class="main-product__image">
           {{ image | image_url: width: 1200 | image_tag: widths: '320, 480, 640, 800, 1000, 1200', sizes: '(min-width: 1280px) 430px, (min-width: 801px) 45vw, 66vw', loading: image_loading, fetchpriority: image_priority, alt: image_alt }}
-          {{ image | image_url: width: 1600 | image_tag: widths: '420, 640, 840, 1100, 1400, 1600', sizes: '(min-width: 1100px) 31vw, (min-width: 800px) 45vw, 78vw', loading: image_loading, fetchpriority: image_priority, alt: image_alt }}
         </div>
       {% endfor %}
   </div>
@@ -142,6 +141,7 @@
     </div>
 
     {% if section.settings.show_description and product.description != blank %}<div class="main-product__description rte">{{ product.description }}</div>{% endif %}
+    {% render 'leaf-nature-tour-link', resource_handle: product.handle %}
 
     {% for block in section.blocks %}
       {% render block %}

@@ -8,6 +8,57 @@
  * ------------------------------------------------------------
  */
 {
+  "sections": {
+    "venso-brand-landing": {
+      "kicker": "Plant lighting by VENSO",
+      "title": "VENSO. Plant lighting for real spaces.",
+      "lead": "From a single houseplant to a living wall: discover VENSO lights by use case, plant size and mounting style.",
+      "explore": "Find the right light",
+      "all": "Explore the range",
+      "signal": "Genuine products · Variants in the shop",
+      "hero_caption": "Genuine VENSO product",
+      "selector_tag": "Explore by use case",
+      "selector_title": "What does your project need?",
+      "selector_text": "Start with your use case. Check output, distance and available options on each product page.",
+      "nav_label": "Jump to VENSO use cases",
+      "nav_single": "Single plant",
+      "nav_large": "Large plants",
+      "nav_e27": "E27 & propagation",
+      "nav_wall": "Living wall",
+      "catalog_tag": "The VENSO range",
+      "catalog_title": "Made for different plant spaces.",
+      "catalog_text": "Seven established product lines, original images, key specifications and easy access to every variant.",
+      "group_general": "Indoor plant lighting",
+      "group_single": "Compact potted plants",
+      "group_large": "Large houseplants",
+      "group_e27": "E27 for houseplants",
+      "group_winter": "Overwintering",
+      "group_cultura": "Propagation and herbs",
+      "group_flexia": "Flexible positioning",
+      "group_wall": "Living walls and interior greenery",
+      "from": "From",
+      "power": "Power",
+      "beam": "Beam angle",
+      "socket": "Connector",
+      "view": "View product and variants",
+      "availability": "Confirm availability and lead time on the product page",
+      "consult_tag": "VENSO lighting advice",
+      "consult_title": "Your room. Your plant light.",
+      "consult_text": "Windowsill, big monstera or living wall: we can help you choose the right light for your space.",
+      "consult_cta": "Ask about VENSO lighting",
+      "faq_tag": "Good to know",
+      "faq_title": "Frequently asked questions",
+      "q1": "How do I find the right VENSO light?",
+      "a1": "Start with the use case: telescopic lights for small or large individual plants, E27 bulbs for compatible fixtures and linear bars for living walls. Then check distance and beam angle.",
+      "q2": "Will every E27 bulb fit every fixture?",
+      "a2": "You need a compatible E27 socket and enough ventilation. Check the manufacturer's instructions and the size of the specific variant.",
+      "q3": "Are all variants immediately available?",
+      "a3": "Availability varies by model and configuration. See the product page for details and lead times, or ask us about larger projects.",
+      "empty": "There are currently no visible VENSO products.",
+      "pagination": "More VENSO products",
+      "footer": "Genuine VENSO products · Advice by LEAFerservice"
+    }
+  },
   "accessibility": {
     "skip_to_content": "Skip to content",
     "menu": "Open menu",
@@ -58,6 +109,7 @@
     "planner_light": "Plan plant lighting",
     "planner_room": "3D room planning",
     "knowledge_label": "Guides",
+    "nature_explorer_label": "Nature Explorer",
     "flow_shop": "Shop",
     "flow_substrates": "Substrates",
     "flow_lighting": "Plant lights",
@@ -1564,6 +1616,32 @@
       "soil_link": "Explore substrates",
       "help": "Create your own substrate"
     }
+  },
+  "nature_explorer": {
+    "heading": "Discover the habitats of your plants.",
+    "intro": "Explore how climate, soil and plants interact with the LEAF Nature Explorer. Discover 50 plants at four learning depths, twelve lessons and five animated scenarios, with sources, optional narration and a globe you can zoom into. All learning content is free to access without an account.",
+    "explore": "Explore habitats",
+    "seo": {
+      "title": "Nature Explorer: 50 Plants, Climate and Soil | LEAFerservice",
+      "description": "Explore 50 plants, four learning depths and animated scenarios about the Gulf Stream, climate and soil. Discover connections with a globe, quizzes and sources."
+    },
+    "sources": {
+      "heading": "References and context",
+      "note": "The Nature Explorer presents selected examples and simplified models. It is not a complete soil map and contains no measurements for your location. Plant care depends on the species and the actual conditions in your home.",
+      "soil": "ISRIC explains how climate influences soil formation and the worldwide distribution of soils.",
+      "houseplants": "The Royal Horticultural Society explains light, temperature, water and growing media for indoor plants."
+    },
+    "faq": {
+      "forest_soil_question": "Is rainforest soil the best growing medium for Monstera?",
+      "forest_soil_answer": "Not automatically. A plant pot has different conditions for roots, water and air than natural forest soil. Choose a growing medium suited to the species, container and watering routine.",
+      "growing_media_question": "What is the difference between natural soil and a growing medium?",
+      "growing_media_answer": "Natural soils form through the interaction of rock, climate, organisms and time. Growing media are blended for water retention, aeration and structure within the limited volume of a container."
+    }
+  },
+  "nature_learning": {
+    "label": "Nature Explorer learning area",
+    "retry": "Retry interactive view",
+    "start": "Open learning area and scenarios"
   },
   "soil_globe": {
     "heading": "Every plant has an origin.",

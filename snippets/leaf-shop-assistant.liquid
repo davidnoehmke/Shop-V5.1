@@ -4,9 +4,6 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
 
 {% liquid
   assign assistant_advisor_href = routes.root_url | append: '#LeafAdvisor'
-  if request.page_type == 'collection'
-    assign assistant_advisor_href = '#LeafAdvisor'
-  endif
   assign photo_portal_url = settings.leaf_photo_portal_url
   assign photo_portal_enabled = false
   if settings.leaf_photo_portal_enabled and photo_portal_url != blank
@@ -83,7 +80,7 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
     {% if photo_portal_enabled %}
       <a href="{{ photo_portal_href | escape }}" target="_blank" rel="noopener noreferrer">{{ 'shop_assistant.photo_portal_link' | t }}</a>
     {% endif %}
-    <a href="{{ assistant_advisor_href }}">{{ 'shop_assistant.action_advisor' | t }}</a>
+    <a href="{{ assistant_advisor_href }}" data-assistant-advisor>{{ 'shop_assistant.action_advisor' | t }}</a>
   </div>
 
   <button class="leaf-shop-assistant__voice-stop" type="button" data-assistant-voice-stop hidden aria-label="{{ 'shop_assistant.voice_stop' | t | escape }}" title="{{ 'shop_assistant.voice_stop' | t | escape }}">
@@ -141,7 +138,7 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
         </div>
         <p class="leaf-shop-assistant__voice-status" data-assistant-voice-status aria-live="polite"></p>
         <div class="leaf-shop-assistant__form-actions">
-          <a href="{{ assistant_advisor_href }}" class="leaf-shop-assistant__advisor">{{ 'shop_assistant.advisor' | t }}</a>
+          <a href="{{ assistant_advisor_href }}" class="leaf-shop-assistant__advisor" data-assistant-advisor>{{ 'shop_assistant.advisor' | t }}</a>
           <button type="submit" data-assistant-submit>{{ 'shop_assistant.send' | t }}</button>
         </div>
       </form>
@@ -155,9 +152,8 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
   .leaf-shop-assistant__trigger {
     position: fixed;
     z-index: 70;
-    right: max(1.5rem, env(safe-area-inset-right));
     top: auto;
-    right: max(1rem, env(safe-area-inset-right));
+    right: max(1.5rem, env(safe-area-inset-right));
     bottom: max(1.5rem, env(safe-area-inset-bottom));
     display: flex;
     align-items: center;
@@ -604,6 +600,22 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
     line-height: 1.4;
   }
 
+  .leaf-shop-assistant :is(.leaf-shop-assistant__trigger, .leaf-shop-assistant__quick-actions, .leaf-shop-assistant__voice-stop) {
+    margin-bottom: var(--assistant-dock-offset, 0px);
+  }
+
+  @media (max-width: 749px) {
+    body:has(.ls-product__mobile-buy:not([hidden])) {
+      --assistant-dock-offset: 74px;
+    }
+  }
+
+  @media (max-width: 620px) {
+    body:has(.main-cart__mobile-checkout) {
+      --assistant-dock-offset: 78px;
+    }
+  }
+
   @media (max-width: 700px) {
     .leaf-shop-assistant__quick-actions { display: none; }
     .leaf-shop-assistant__trigger {
@@ -676,6 +688,15 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
 
         this.closeButton?.addEventListener('click', () => this.close());
         this.minimizeButton?.addEventListener('click', () => this.close());
+        const advisor = document.getElementById('LeafAdvisor');
+        if (advisor) {
+          this.querySelectorAll('[data-assistant-advisor]').forEach((link) => {
+            link.setAttribute('href', '#LeafAdvisor');
+            link.addEventListener('click', () => {
+              if (this.dialog?.open) this.close();
+            });
+          });
+        }
         this.setupDrag();
         this.form?.addEventListener('submit', (event) => this.send(event, false));
         this.setupVoice();
@@ -687,6 +708,23 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
           });
         });
         this.restoreVisibleHistory();
+        this.voicePageLink = (event) => {
+          if (!this.voiceMode || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          const link = event.composedPath().find(node => node instanceof HTMLAnchorElement);
+          if (!link || link.download || (link.target && link.target !== '_self')) return;
+          const target = this.voiceDestination(link.href);
+          if (target && (target.pathname !== location.pathname || target.search !== location.search)) this.saveVoiceHandoff(target);
+        };
+        document.addEventListener('click', this.voicePageLink);
+        try {
+          const handoff = JSON.parse(sessionStorage.getItem('leaf-voice-handoff') || 'null');
+          sessionStorage.removeItem('leaf-voice-handoff');
+          if (handoff?.path === location.pathname + location.search && Date.now() - handoff.at < 20000) {
+            this.resumingPageVoice = true;
+            void this.startVoiceConversation().finally(() => { this.resumingPageVoice = false; });
+          }
+        } catch {}
+
         this.querySelectorAll('[data-assistant-suggestion]').forEach((button) => {
           button.addEventListener('click', () => {
             if (!this.input) return;
@@ -700,6 +738,7 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
       }
 
       disconnectedCallback() {
+        document.removeEventListener('click', this.voicePageLink);
         window.clearTimeout(this.introTimer);
         window.clearTimeout(this.voiceStatusTimer);
         window.clearTimeout(this.voiceRestartTimer);
@@ -951,7 +990,8 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
             this.voiceSending = true;
             if (this.voiceStatus) this.voiceStatus.textContent = this.dataset.thinking || '';
             this.recognition.stop();
-            this.send(null, true).finally(() => {
+            const command = this.matchVoiceCommand(finalTranscript);
+            (command ? this.runBrowserVoiceCommand(command) : this.send(null, true)).finally(() => {
               this.voiceSending = false;
               this.resumeVoice();
             });
@@ -993,7 +1033,7 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
         this.voiceMode = true;
         this.updateVoiceButton();
         const greeting = this.dataset.voiceGreeting || this.dataset.welcome;
-        if ('speechSynthesis' in window && greeting && !this.history.length) this.speak(greeting, true);
+        if ('speechSynthesis' in window && greeting && !this.history.length && !this.resumingPageVoice) this.speak(greeting, true);
         else this.resumeVoice();
       }
 
@@ -1015,7 +1055,7 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
         this.append(audio);
         peer.ontrack = (event) => {
           if (!active()) return;
-          audio.srcObject = event.streams[0];
+          audio.srcObject = event.streams[0] || new MediaStream([event.track]);
           audio.play().catch(() => { if (active()) this.voiceError(); });
         };
         stream.getAudioTracks().forEach((track) => peer.addTrack(track, stream));
@@ -1035,7 +1075,7 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
           this.voiceActive = true;
           this.updateVoiceButton();
           this.realtimeListening();
-          if (!this.history.length) this.sendRealtime({ type: 'response.create', response: { instructions: 'Briefly say this greeting naturally, then wait for the user: ' + this.dataset.welcome } });
+          if (!this.history.length && !this.resumingPageVoice) this.sendRealtime({ type: 'response.create', response: { instructions: 'Briefly say this greeting naturally, then wait for the user: ' + this.dataset.welcome } });
         });
         peer.onconnectionstatechange = () => {
           if (active() && ['failed', 'closed'].includes(peer.connectionState)) this.voiceError();
@@ -1111,7 +1151,7 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
           this.voiceActive = true;
           this.realtimeListening();
         } else if (event.type === 'response.done' && event.response?.status === 'completed') {
-          const calls = (event.response.output || []).filter((item) => item.type === 'function_call' && item.status === 'completed' && item.name === 'lookup_leaf_knowledge');
+          const calls = (event.response.output || []).filter((item) => item.type === 'function_call' && item.status === 'completed' && ['lookup_leaf_knowledge', 'navigate_storefront', 'adjust_learning_control', 'read_leaf_article'].includes(item.name));
           if (calls.length) this.realtimeLookup(calls, epoch);
         } else if (event.type === 'error') {
           this.voiceError();
@@ -1127,6 +1167,62 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
         this.saveHistory();
       }
 
+      voiceDestination(value) {
+        try {
+          const url = new URL(value, location.origin);
+          const path = /^(?:\/en)?(?:\/?|\/(?:pages|products|collections|blogs)\/[a-z0-9][a-z0-9/-]*)\/?$/i;
+          return url.origin === location.origin && path.test(url.pathname) && !url.search ? url : null;
+        } catch { return null; }
+      }
+
+      saveVoiceHandoff(url) {
+        this.saveHistory();
+        try { sessionStorage.setItem('leaf-voice-handoff', JSON.stringify({path: url.pathname + url.search, at: Date.now()})); } catch {}
+      }
+
+      matchVoiceCommand(text) {
+        const words = text.trim().toLowerCase().replace(/[,!.?]/g, ' ');
+        const navigation = /^(?:öffne|zeig(?:e)?(?: mir)?|(?:wechsle|geh) (?:zu|zur|zum)|open|show(?: me)?|go to)\s+(?:den |die |the )?(nature explorer|naturatlas|startseite|home ?page)\s*$/.exec(words);
+        if (navigation) return {destination: /explorer|naturatlas/.test(navigation[1]) ? '/pages/nature-explorer' : '/'};
+        const control = /^(?:stell(?:e)?|setz(?:e)?|ändere|set|move)\s+(?:den |die |the )?(zoom|szenario|schritt|scenario|step)(?:[- ]?(?:regler|slider))?\s+(?:auf|to)\s+(\d+(?:[.,]\d+)?|eins|zwei|drei|vier|one|two|three|four)(?:\s*(?:fach|times|x|×))?\s*[.!?]?$/i.exec(text.trim());
+        if (!control) return null;
+        const numbers = {eins:1,zwei:2,drei:3,vier:4,one:1,two:2,three:3,four:4};
+        return {control: /zoom/i.test(control[1]) ? 'globe_zoom' : 'scenario_step', value: numbers[control[2].toLowerCase()] ?? Number(control[2].replace(',', '.'))};
+      }
+
+      async runVoiceCommand(command) {
+        if (command.control === 'globe_zoom') {
+          return {ok: document.querySelector('leaf-soil-globe')?.setNatureZoom?.(command.value) === true};
+        }
+        if (command.control === 'scenario_step') {
+          return {ok: document.getElementById('NatureLearning')?.adjustScenario?.(command.value) === true};
+        }
+        const url = this.voiceDestination(command.destination);
+        if (!url) return {ok:false};
+        const locale = (this.dataset.locale || '').startsWith('en');
+        if (locale && !/^\/en(?:\/|$)/.test(url.pathname)) url.pathname = '/en' + url.pathname;
+        const response = await fetch(url.href, {method:'HEAD',credentials:'same-origin',signal:AbortSignal.timeout(6000)}).catch(() => null);
+        const resolved = response?.url && this.voiceDestination(response.url);
+        if (!response?.ok || !resolved || resolved.pathname.replace(/\/$/,'') !== url.pathname.replace(/\/$/,'')) return {ok:false};
+        return {ok:true, navigation:url};
+      }
+
+      async runBrowserVoiceCommand(command) {
+        const epoch = this.voiceEpoch;
+        const result = await this.runVoiceCommand(command);
+        if (!this.voiceMode || epoch !== this.voiceEpoch) return;
+        if (this.input) this.input.value = '';
+        if (result.navigation) {
+          this.saveVoiceHandoff(result.navigation);
+          location.assign(result.navigation.href);
+          return;
+        }
+        const english = (this.dataset.locale || '').startsWith('en');
+        const reply = result.ok ? (english ? 'Done.' : 'Ist eingestellt.') : (english ? 'That setting is not available here.' : 'Diesen Regler kannst du hier gerade nicht so einstellen.');
+        this.appendMessage('assistant', reply, [], false);
+        this.speak(reply, true);
+      }
+
       async realtimeLookup(calls, epoch) {
         const turn = this.realtimeTurn;
         for (const call of calls) {
@@ -1135,8 +1231,22 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
           let output = { error: 'knowledge_unavailable' };
           try {
             const args = JSON.parse(call.arguments);
-            const response = await fetch(this.endpoint, { method: 'POST', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(15000), body: JSON.stringify({ action: 'knowledge_lookup', message: String(args.query || '').slice(0, 1600) }) });
-            if (response.ok) output = await response.json();
+            if (['navigate_storefront', 'adjust_learning_control'].includes(call.name)) {
+              if (turn !== this.realtimeTurn || epoch !== this.voiceEpoch) return;
+              const result = await this.runVoiceCommand(args);
+              if (!this.voiceMode || epoch !== this.voiceEpoch) return;
+              const current = turn === this.realtimeTurn;
+              if (current && result.navigation) {
+                this.saveVoiceHandoff(result.navigation);
+                location.assign(result.navigation.href);
+                return;
+              }
+              output = {ok: current && result.ok};
+            } else {
+              const action = call.name === 'read_leaf_article' ? 'article_read' : 'knowledge_lookup';
+              const response = await fetch(this.endpoint, { method: 'POST', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(15000), body: JSON.stringify({ action, message: String(args.query || args.handle || '').slice(0, 1600), handle: args.handle, offset: args.offset, locale: this.dataset.locale, path: this.dataset.path }) });
+              if (response.ok) output = await response.json();
+            }
           } catch {}
           if (!this.voiceMode || epoch !== this.voiceEpoch) return;
           this.sendRealtime({ type: 'conversation.item.create', item: { type: 'function_call_output', call_id: call.call_id, output: JSON.stringify(output) } });
@@ -1247,7 +1357,7 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
             if (epoch === (this.voiceEpoch || 0)) this.voiceError();
           };
         }
-        try { window.speechSynthesis.speak(utterance); } catch { this.voiceError(); }
+        try { if (window.speechSynthesis.paused) window.speechSynthesis.resume(); window.speechSynthesis.speak(utterance); } catch { this.voiceError(); }
       }
 
       open(focusInput = true) {

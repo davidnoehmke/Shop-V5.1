@@ -66,9 +66,18 @@ test('dedicated mixer supports bounded auto-balance and visual drag ordering', (
   assert.match(liquid, /touch-action: none/);
   assert.match(liquid, /data-order=/);
   const activeSections = index.order.filter(id => !index.sections[id].disabled);
-  assert.deepEqual(activeSections, ['leaf_conversion', 'leaf_worlds']);
+  assert.deepEqual(activeSections, ['leaf_conversion', 'leaf_christmas_2026', 'leaf_worlds']);
+  const gifts = index.sections.leaf_christmas_2026;
+  assert.equal(gifts.type, 'leaf-christmas');
+  assert.equal(gifts.settings.collection, 'christmas-specials-weihnachtsgeschenke-fur-pflanzenliebhaber');
+  assert.notEqual(gifts.settings.heading_de, gifts.settings.heading_en);
+  assert.notEqual(gifts.settings.link_label_de, gifts.settings.link_label_en);
+  const giftSection = fs.readFileSync('sections/leaf-christmas.liquid', 'utf8');
+  assert.ok(giftSection.includes('gift_collection.products limit: 6'));
+  assert.ok(giftSection.includes("render 'product-card'"));
+  assert.ok(giftSection.includes("render 'leaf-localized-url'"));
   assert.equal(index.sections.leaf_led_finder.disabled, true);
-  assert.equal(index.sections.leaf_conversion.settings.show_hero_actions, false);
+  assert.equal(index.sections.leaf_conversion.settings.show_hero_actions, true);
   assert.equal(index.sections.leaf_worlds.settings.compact_navigation, true);
   assert.equal(index.sections.leaf_led_finder.type, 'leaf-led-home-finder');
   const commerce = index.sections.leaf_conversion;
@@ -123,7 +132,7 @@ test('pro mixer is capped at four components across UI and locale copy', () => {
 test('mobile pro mixer keeps the pot above a readable vertical component list', () => {
   const liquid = fs.readFileSync('sections/leafer-substrate-selector.liquid', 'utf8');
   const potDesktop = liquid.indexOf('.leafer-substrate--home-usp .leafer-substrate__pot-slider { width: min(100%, 250px); height: 330px; }');
-  const responsive = liquid.indexOf('@media (max-width: 620px) {\n    .leafer-substrate__advanced-summary');
+  const responsive = liquid.search(/@media \(max-width: 620px\) \{\r?\n    \.leafer-substrate__advanced-summary/);
   assert.ok(potDesktop > -1 && responsive > potDesktop, 'mobile pot sizing must override the desktop homepage rule');
   const mobile = liquid.slice(responsive, liquid.indexOf('@media (max-width: 620px) and (max-height: 700px)', responsive));
   assert.match(mobile, /customizer-grid \{[^}]*grid-template-columns: minmax\(0, 1fr\)/);

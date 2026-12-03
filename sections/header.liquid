@@ -53,6 +53,7 @@
               </details>
             </li>
             <li><a class="site-header__mobile-link" href="{% render 'leaf-localized-url', url: '/blogs/leafers-nice2know-blog' %}">{{ 'header.knowledge_label' | t }}</a></li>
+            <li><a class="site-header__mobile-link" href="{% render 'leaf-localized-url', url: '/pages/nature-explorer' %}"{% if page.handle == 'nature-explorer' %} aria-current="page"{% endif %}>{{ 'header.nature_explorer_label' | t }}</a></li>
           </ul>
         </nav>
       </details>
@@ -107,6 +108,7 @@
             </details>
           </li>
           <li><a class="site-header__desktop-link" href="{% render 'leaf-localized-url', url: '/blogs/leafers-nice2know-blog' %}">{{ 'header.knowledge_label' | t }}</a></li>
+          <li><a class="site-header__desktop-link" href="{% render 'leaf-localized-url', url: '/pages/nature-explorer' %}"{% if page.handle == 'nature-explorer' %} aria-current="page"{% endif %}>{{ 'header.nature_explorer_label' | t }}</a></li>
         </ul>
       </nav>
     {% endif %}
