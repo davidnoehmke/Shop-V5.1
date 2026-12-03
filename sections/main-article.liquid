@@ -110,6 +110,7 @@
   <div class="main-article__layout page-width">
     {% assign article_body = article.content | replace: '<h1>', '<h2>' | replace: '<h1 ', '<h2 ' | replace: '</h1>', '</h2>' %}
     <div class="main-article__body rte" data-article-body>{{ article_body }}</div>
+    {% render 'leaf-nature-tour-link', resource_handle: article.handle %}
 
     <aside class="main-article__rail">
       <a class="main-article__back" href="{{ blog.url }}"><span aria-hidden="true">←</span> {{ back_label }}</a>
