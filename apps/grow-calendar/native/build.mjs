@@ -42,6 +42,7 @@ leaf-grow-calendar [data-pdf-message]:empty{display:none}
 leaf-grow-calendar .filter-row [data-filter]{min-height:44px}
 @media(max-width:480px){leaf-grow-calendar .rail{padding-inline:20px}}
 `
+const transformed = await build({ stdin: { contents: nativeCss, loader: 'css' }, minify: true, write: false })
 const isolated = postcss.parse(nativeCss)
 isolated.walkRules(rule => {
   rule.selectors = rule.selectors.map(selector => selector
@@ -59,6 +60,7 @@ artifacts.set('leaf-grow-calendar.css', transformed.outputFiles[0].text)
 await mkdir(resolve(app, '.native-build'), { recursive: true })
 await build({ entryPoints: ['native/render.ts', 'shared/calendar.ts'], outdir: '.native-build', absWorkingDir: app, bundle: true, platform: 'node', format: 'esm', target: 'node24', outExtension: { '.js': '.mjs' } })
 const { safeCrop } = await import(resolve(app, '.native-build/shared/calendar.mjs'))
+const { renderPage, pageHandle, pageMetadata } = await import(resolve(app, '.native-build/native/render.mjs'))
 const { renderPage, pageHandle, pageMetadata, serializeSnapshot } = await import(resolve(app, '.native-build/native/render.mjs'))
 const reviewed = JSON.parse(await readFile(resolve(app, 'deployment/reviewed-crops.json'), 'utf8'))
 const crops = reviewed.map(safeCrop)

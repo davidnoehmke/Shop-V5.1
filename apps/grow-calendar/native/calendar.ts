@@ -1,4 +1,5 @@
 import { categories, monthSlugs, months, parseMonth, phases, safeCrop, type Crop, type Locale } from '../shared/calendar'
+import { emptyFilters, pagePath, renderPlant, renderResults, resultCount, selectedCrops, type Filters, type View } from './render'
 import { emptyFilters, pagePath, renderPlant, renderResults, resultCount, scopeClasses, selectedCrops, type Filters, type View } from './render'
 import type { PreparedPdfDownload } from './pdf'
 
@@ -37,6 +38,8 @@ class LeafGrowCalendar extends HTMLElement {
     window.addEventListener('popstate', this.onNavigation, options)
     window.addEventListener('hashchange', this.onNavigation, options)
     // Old #maerz links must select the planner, not scroll to the footer index.
+    this.querySelectorAll('.month-links a[id]').forEach(link => link.removeAttribute('id'))
+    this.readFilters()
     this.querySelectorAll('.leaf-gc-month-links a[id]').forEach(link => link.removeAttribute('id'))
     this.readFilters()
     try {
@@ -110,6 +113,7 @@ class LeafGrowCalendar extends HTMLElement {
     if (target.closest('[data-retry]')) { void this.loadData(); return }
     if (target.closest('[data-pdf]')) { void this.downloadPdf(); return }
     if (!this.ready || this.view().kind === 'plant') return
+    const monthLink = target.closest<HTMLAnchorElement>('.month-picker a[data-month]')
     const monthLink = target.closest<HTMLAnchorElement>('.leaf-gc-month-picker a[data-month]')
     const reset = target.closest('[data-reset]')
     const current = target.closest('[data-current-month]')
@@ -164,6 +168,10 @@ class LeafGrowCalendar extends HTMLElement {
       const value = this.filters[input.dataset.filter as 'search' | 'category' | 'phase']
       if (input.value !== value) input.value = value
     })
+    const reset = this.querySelector<HTMLButtonElement>('.results-heading [data-reset]')
+    if (reset) reset.hidden = !Object.values(this.filters).some(Boolean)
+    if (announce) this.announce(count)
+  }
     const reset = this.querySelector<HTMLButtonElement>('.leaf-gc-results-heading [data-reset]')
     if (reset) reset.hidden = !Object.values(this.filters).some(Boolean)
     if (announce) this.announce(count)
@@ -204,6 +212,9 @@ class LeafGrowCalendar extends HTMLElement {
     this.request?.abort()
     const controller = new AbortController()
     this.request = controller
+    const timer = setTimeout(() => controller.abort(), 8000)
+    try {
+      const response = await fetch(url, { headers, signal: controller.signal, credentials: 'omit', referrerPolicy: 'strict-origin-when-cross-origin' })
     const timer = setTimeout(() => controller.abort(), 20000)
     try {
       const response = await fetch(url, { headers, signal: controller.signal, priority: 'high', credentials: 'omit', referrerPolicy: 'strict-origin-when-cross-origin' })
@@ -218,6 +229,7 @@ class LeafGrowCalendar extends HTMLElement {
   private async loadData() {
     if (this.loading || !this.config) return
     this.loading = true
+    this.setAttribute('aria-busy', 'true')
     if (!this.ready) this.setAttribute('aria-busy', 'true')
     const retry = this.querySelector<HTMLButtonElement>('[data-retry]')
     if (retry) retry.disabled = true
@@ -236,6 +248,35 @@ class LeafGrowCalendar extends HTMLElement {
         if (!this.ready) this.crops = await this.fetchCrops(new URL(this.config.dataset.snapshotUrl || '', location.href))
       }
       if (!this.isConnected) return
+      this.ready = true
+      this.dataset.ready = 'true'
+      this.dataset.source = fallback ? 'snapshot' : 'supabase'
+      const status = this.querySelector<HTMLElement>('[data-data-status]')
+      if (status) status.hidden = !fallback
+      const message = this.querySelector('[data-data-message]')
+      if (message && fallback) message.textContent = this.text('Die Live-Aktualisierung ist gerade nicht erreichbar. Du siehst den zuletzt geprüften Datenstand.', 'Live updates are currently unavailable. You are viewing the last reviewed data.')
+      if (this.view().kind === 'plant') {
+        const crop = this.crops.find(item => item.slug === this.dataset.slug)
+        const content = this.querySelector<HTMLElement>('[data-view-content]')
+        if (content) {
+          if (!crop) content.innerHTML = `<div class="rail error-page"><h1>${this.text('Dieser Pflanzplan ist zurzeit nicht verfügbar.', 'This growing plan is currently unavailable.')}</h1><a class="button" href="${pagePath({ kind: 'calendar' }, this.locale)}">${this.text('Zum Kalender', 'Back to the calendar')}</a></div>`
+          else if (crop.updated_at !== this.dataset.revision) {
+            // Preserve deliberate focus if a background refresh updates content.
+            const focused = this.contains(document.activeElement) ? document.activeElement as HTMLElement : null
+            const focusedHref = focused?.getAttribute('href')
+            content.innerHTML = renderPlant(crop, this.crops, this.locale)
+            if (focusedHref) [...content.querySelectorAll<HTMLAnchorElement>('a')].find(link => link.getAttribute('href') === focusedHref)?.focus({ preventScroll: true })
+            this.dataset.revision = crop.updated_at
+          }
+        }
+        this.querySelectorAll<HTMLElement>('[data-pdf]').forEach(button => { button.hidden = false })
+      } else {
+        this.querySelectorAll<HTMLElement>('[data-enhance]').forEach(element => { element.hidden = false })
+        const current = this.querySelector<HTMLElement>('[data-current-month]')
+        if (current) { current.hidden = false; current.textContent = `${this.text('Jetzt im', 'This')} ${months[this.locale][this.currentMonth() - 1]} →` }
+        this.updateResults()
+        if (monthSlugs.includes(location.hash.slice(1))) this.revealPlanner()
+      }
       this.applyData(fallback)
     } catch {
       if (!this.isConnected) return
@@ -251,6 +292,11 @@ class LeafGrowCalendar extends HTMLElement {
   }
   private async downloadPdf() {
     if (!this.ready || this.pdfLoading || !this.config) return
+    const crop = this.crops.find(item => item.slug === this.dataset.slug)
+    if (!crop) return
+    const message = this.querySelector<HTMLElement>('[data-pdf-message]')
+    const buttons = [...this.querySelectorAll<HTMLButtonElement>('[data-pdf]')]
+    this.pdfLoading = true
     if (!this.crops.some(item => item.slug === this.dataset.slug)) return
     const message = this.querySelector<HTMLElement>('[data-pdf-message]')
     const buttons = [...this.querySelectorAll<HTMLButtonElement>('[data-pdf]')]
@@ -265,6 +311,9 @@ class LeafGrowCalendar extends HTMLElement {
       this.pdfAttempts++
       this.pdfModule ||= import(/* @vite-ignore */ asset.href).catch(error => { this.pdfModule = undefined; throw error })
       const module = await this.pdfModule
+      const detailUrl = new URL(pagePath({ kind: 'plant', slug: crop.slug }, this.locale), this.config.dataset.shopUrl || 'https://leaferservice.com').href
+      const prepared = await module.prepareCropPdfDownload(crop, this.locale, { detailUrl })
+      if (!this.isConnected) { prepared.dispose(); return }
       // Revalidation may replace or withdraw the initial snapshot while the
       // module loads. Only use the record still displayed when rendering starts.
       const crop = this.crops.find(item => item.slug === this.dataset.slug)
