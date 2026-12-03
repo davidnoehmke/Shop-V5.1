@@ -9,13 +9,13 @@
   endif
 
   if request.locale.iso_code == 'de'
-    assign available_label = 'Verfügbar'
-    assign unavailable_label = 'Derzeit nicht verfügbar'
+    assign available_label = 'Verfuegbar'
+    assign unavailable_label = 'Derzeit nicht verfuegbar'
     assign sku_label = 'Artikelnummer'
     assign selling_plan_label = 'Kaufoption'
     assign one_time_label = 'Einmaliger Kauf'
     assign purchase_note = 'Preis und Versandoptionen werden vor Abschluss der Bestellung bestätigt.'
-    assign form_error_heading = 'Bitte prüfe deine Auswahl'
+    assign form_error_heading = 'Bitte pruefe deine Auswahl'
   else
     assign available_label = 'Available'
     assign unavailable_label = 'Currently unavailable'
@@ -49,7 +49,7 @@
           endif
         %}
         <div class="main-product__image">
-          {{ image | image_url: width: 1200 | image_tag: widths: '320, 480, 640, 800, 1000, 1200', sizes: '(min-width: 1280px) 430px, (min-width: 801px) 45vw, 74vw', loading: image_loading, fetchpriority: image_priority, alt: image_alt }}
+          {{ image | image_url: width: 1200 | image_tag: widths: '320, 480, 640, 800, 1000, 1200', sizes: '(min-width: 1280px) 430px, (min-width: 801px) 45vw, 66vw', loading: image_loading, fetchpriority: image_priority, alt: image_alt }}
         </div>
       {% endfor %}
   </div>
@@ -128,6 +128,7 @@
       <button type="submit" name="add" data-product-submit{% unless selected_variant.available %} disabled{% endunless %}>
         {% if selected_variant.available %}{{ 'product.add_to_cart' | t }}{% else %}{{ 'product.sold_out' | t }}{% endif %}
       </button>
+      <div class="main-product__shipping-details">{% render 'leaf-shipping-notice', product: product %}</div>
       <p class="main-product__purchase-note">{{ purchase_note }}</p>
     {% endform %}
 
@@ -140,6 +141,7 @@
     </div>
 
     {% if section.settings.show_description and product.description != blank %}<div class="main-product__description rte">{{ product.description }}</div>{% endif %}
+    {% render 'leaf-nature-tour-link', resource_handle: product.handle %}
 
     {% for block in section.blocks %}
       {% render block %}
@@ -197,6 +199,9 @@
     .main-product__details { position: static; }
     .main-product__media { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-inline: -.75rem; padding-inline: .75rem; }
     .main-product__media::-webkit-scrollbar { display: none; }
+    .main-product__image { min-width: clamp(220px, 66vw, 290px); max-height: 46vh; padding: .35rem; aspect-ratio: 1 / 1; scroll-snap-align: center; }
+    .main-product__image { min-width: clamp(260px, 78vw, 340px); padding: .55rem; aspect-ratio: 1 / 1; scroll-snap-align: center; }
+    .main-product h1 { font-size: clamp(2.35rem, 11vw, 4rem); line-height: .94; }
     .main-product__image { min-width: clamp(240px, 74vw, 320px); max-height: 58vh; padding: .4rem; aspect-ratio: 1 / 1; scroll-snap-align: center; }
     .main-product h1 { font-size: clamp(1.8rem, 3.2vw, 2.75rem); line-height: 1.2; }
     .main-product__claim { font-size: 1rem; line-height: 1.5; }
@@ -296,3 +301,4 @@
   ]
 }
 {% endschema %}
+

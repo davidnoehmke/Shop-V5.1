@@ -54,7 +54,7 @@ test('pro mixer exposes per-component sliders and material previews', () => {
 });
 
 
-test('homepage mixer supports bounded auto-balance and visual drag ordering', () => {
+test('dedicated mixer supports bounded auto-balance and visual drag ordering', () => {
   const liquid = fs.readFileSync('sections/leafer-substrate-selector.liquid', 'utf8');
   const parseShopifyJson = path => JSON.parse(fs.readFileSync(path, 'utf8').replace(/^\/\*[\s\S]*?\*\/\s*/, ''));
   const index = parseShopifyJson('templates/index.json');
@@ -65,16 +65,50 @@ test('homepage mixer supports bounded auto-balance and visual drag ordering', ()
   assert.match(liquid, /100 - othersMax/);
   assert.match(liquid, /touch-action: none/);
   assert.match(liquid, /data-order=/);
-  assert.deepEqual(index.order.slice(0, 6), ['hero', 'enterprise_studio', 'home_collection_journey', 'substrate_configurator', 'trust', 'led_home_finder']);
-  assert.equal(index.sections.enterprise_studio.type, 'leaf-enterprise-studio');
-  assert.equal(index.sections.leaf_listening.type, 'leaf-listening');
-  assert.equal(index.sections.loox_reviews.disabled, true);
-  assert.match(index.sections.home_collection_journey.settings.heading, /Pflanzenprojekt/);
-  assert.match(index.sections.home_collection_journey.settings.intro, /Substratmischungen/);
-  assert.match(index.sections.home_collection_journey.settings.intro, /Einzelbestandteile/);
-  assert.match(index.sections.home_collection_journey.settings.intro, /Gefäße/);
-  assert.match(index.sections.home_collection_journey.settings.intro, /Pflanzenlicht/);
-  assert.match(index.sections.substrate_configurator.settings.intro, /Drag & Drop/);
+  const activeSections = index.order.filter(id => !index.sections[id].disabled);
+  assert.deepEqual(activeSections, ['leaf_conversion', 'leaf_christmas_2026', 'leaf_worlds']);
+  const gifts = index.sections.leaf_christmas_2026;
+  assert.equal(gifts.type, 'leaf-christmas');
+  assert.equal(gifts.settings.collection, 'christmas-specials-weihnachtsgeschenke-fur-pflanzenliebhaber');
+  assert.notEqual(gifts.settings.heading_de, gifts.settings.heading_en);
+  assert.notEqual(gifts.settings.link_label_de, gifts.settings.link_label_en);
+  const giftSection = fs.readFileSync('sections/leaf-christmas.liquid', 'utf8');
+  assert.ok(giftSection.includes('gift_collection.products limit: 6'));
+  assert.ok(giftSection.includes("render 'product-card'"));
+  assert.ok(giftSection.includes("render 'leaf-localized-url'"));
+  assert.equal(index.sections.leaf_led_finder.disabled, true);
+  assert.equal(index.sections.leaf_conversion.settings.show_hero_actions, true);
+  assert.equal(index.sections.leaf_worlds.settings.compact_navigation, true);
+  assert.equal(index.sections.leaf_led_finder.type, 'leaf-led-home-finder');
+  const commerce = index.sections.leaf_conversion;
+  assert.equal(commerce.type, 'leaf-conversion-home');
+  assert.deepEqual(commerce.block_order.slice(0, 4), ['cat_lighting', 'cat_substrates', 'cat_planters', 'cat_seed']);
+  assert.deepEqual(commerce.block_order.slice(4), ['prod_venso', 'prod_alocasia', 'prod_elho']);
+  const commerceSection = fs.readFileSync('sections/leaf-conversion-home.liquid', 'utf8');
+  assert.match(commerceSection, /<h1 id="LeafConversionTitle-/);
+  assert.match(commerceSection, /product\.price \| money/);
+  assert.match(commerceSection, /section\.settings\.heading_de/);
+  assert.match(commerceSection, /pages\/pflanzenlicht-konfigurator/);
+  const world = index.sections.leaf_worlds;
+  assert.equal(world.type, 'leaf-botanical-room');
+  assert.deepEqual(world.block_order, ['plants', 'lighting', 'planters', 'substrates', 'propagation', 'knowledge']);
+  const targets = {
+    plants: '/collections/zimmerpflanzen-1',
+    lighting: '/pages/pflanzenlicht-konfigurator',
+    planters: '/collections/pflanzgefasse',
+    substrates: '/collections/substratwelt-pflanzsubstrate-mischungen-zusatze',
+    propagation: '/collections/anzucht-aussaat',
+    knowledge: '/blogs/leafers-nice2know-blog'
+  };
+  for (const [id, target] of Object.entries(targets)) {
+    assert.equal(world.blocks[id].settings.landing_url, target);
+    assert.equal(world.blocks[id].settings.show_hotspot, true);
+  }
+  assert.equal(world.settings.setup_url, '/collections/interieur-solutions');
+  const landing = parseShopifyJson('templates/page.substratewelt.json');
+  assert.equal(landing.sections.main.type, 'leafer-substrate-selector');
+  assert.ok(landing.order.includes('main'));
+
 });
 
 
@@ -83,7 +117,6 @@ test('pro mixer is capped at four components across UI and locale copy', () => {
   const parseShopifyJson = path => JSON.parse(fs.readFileSync(path, 'utf8').replace(/^\/\*[\s\S]*?\*\/\s*/, ''));
   const de = parseShopifyJson('locales/de.default.json');
   const en = parseShopifyJson('locales/en.json');
-  const index = fs.readFileSync('templates/index.json', 'utf8');
   const substrateWorld = fs.readFileSync('templates/page.substratewelt.json', 'utf8');
   assert.match(liquid, /data-max-components="4"/);
   assert.match(liquid, /\{% for pot_index in \(1\.\.4\) %\}/);
@@ -92,14 +125,14 @@ test('pro mixer is capped at four components across UI and locale copy', () => {
   assert.doesNotMatch(liquid, /bis zu fünf Komponenten/i);
   assert.match(de.configurator.advanced.intro, /vier Komponenten/i);
   assert.match(en.configurator.advanced.intro, /four components/i);
-  assert.match(index, /bis zu vier Bestandteile/i);
+  assert.match(substrateWorld, /bis zu vier auswählbare Komponenten/i);
   assert.doesNotMatch(substrateWorld, /bis zu fünf auswählbare Komponenten/i);
 });
 
 test('mobile pro mixer keeps the pot above a readable vertical component list', () => {
   const liquid = fs.readFileSync('sections/leafer-substrate-selector.liquid', 'utf8');
   const potDesktop = liquid.indexOf('.leafer-substrate--home-usp .leafer-substrate__pot-slider { width: min(100%, 250px); height: 330px; }');
-  const responsive = liquid.indexOf('@media (max-width: 620px) {\n    .leafer-substrate__advanced-summary');
+  const responsive = liquid.search(/@media \(max-width: 620px\) \{\r?\n    \.leafer-substrate__advanced-summary/);
   assert.ok(potDesktop > -1 && responsive > potDesktop, 'mobile pot sizing must override the desktop homepage rule');
   const mobile = liquid.slice(responsive, liquid.indexOf('@media (max-width: 620px) and (max-height: 700px)', responsive));
   assert.match(mobile, /customizer-grid \{[^}]*grid-template-columns: minmax\(0, 1fr\)/);
@@ -315,4 +348,68 @@ test('assistant factual context requires sourced approved knowledge and sourced 
   assert.match(assistant, /refs\.length > 0 && Number\(row\.factuality_score \|\| 0\) >= 0\.9/);
   assert.match(assistant, /Array\.isArray\(row\.source_citations\) && row\.source_citations\.length > 0/);
   assert.doesNotMatch(assistant, /if \(!hasImage\) return true;/);
+});
+
+test('empty custom-mix slots render safely before and after selecting components in DE/EN', () => {
+  const liquid = fs.readFileSync('sections/leafer-substrate-selector.liquid', 'utf8');
+  let Selector;
+  vm.runInNewContext(liquid.split('{% javascript %}')[1].split('{% endjavascript %}')[0], {
+    HTMLElement: class {},
+    customElements: {get() {}, define(name, value) {Selector = value;}}
+  });
+  for (const locale of ['de', 'en']) {
+    const instance = new Selector();
+    instance.dataset = {locale};
+    assert.equal(instance.translateIngredient(undefined), '');
+    assert.equal(instance.translateIngredient(''), '');
+    assert.equal(instance.translateIngredient('Perlite'), 'Perlite');
+    instance.t = key => key;
+    instance.formatText = (key, data) => `${data.name}: ${data.share}`;
+    const slot = name => ({dataset: name ? {name, share: '25'} : {}, style: {removeProperty() {}}, setAttribute() {}});
+    instance.customSegments = [slot('Perlite'), slot(), slot(), slot()];
+    instance.updateCustomSegmentVisuals();
+    assert.match(instance.customSegments[0].textContent, /25%/);
+    assert.equal(instance.customSegments[1].textContent, '');
+  }
+});
+
+test('Social Greens enterprise templates expose bilingual editable concepts and clear idea status', () => {
+  const section = fs.readFileSync('sections/leaf-social-greens.liquid', 'utf8');
+  const template = JSON.parse(fs.readFileSync('templates/page.social-greens.json', 'utf8').replace(/^\/\*[\s\S]*?\*\/\s*/, ''));
+  assert.match(section, /data-sg-filter/);
+  assert.match(section, /data-sg-category/);
+  assert.match(section, /Projektidee|Konzeptidee/);
+  assert.match(section, /request.locale.iso_code == 'en'/);
+  assert.equal(template.sections.main.type, 'leaf-social-greens');
+  assert.equal(template.sections.main.block_order.length, 3);
+  for (const id of template.sections.main.block_order) {
+    const block = template.sections.main.blocks[id];
+    assert.equal(block.type, 'project');
+    assert.ok(block.settings.title_de && block.settings.title_en);
+    assert.ok(block.settings.text_de && block.settings.text_en);
+  }
+});
+
+
+test('Shopify plant-photo portal remains opt-in, secure and translated', () => {
+  const schema = JSON.parse(fs.readFileSync('config/settings_schema.json', 'utf8'));
+  const group = schema.find(item => item.name === 'LEAF Pflanzenfotoanalyse');
+  assert.ok(group, 'Shopify theme must expose portal settings');
+  const enable = group.settings.find(item => item.id === 'leaf_photo_portal_enabled');
+  assert.equal(enable.type, 'checkbox');
+  assert.equal(enable.default, false);
+  assert.equal(group.settings.find(item => item.id === 'leaf_photo_portal_url').type, 'url');
+  const snippet = fs.readFileSync('snippets/leaf-shop-assistant.liquid', 'utf8');
+  assert.match(snippet, /if settings\.leaf_photo_portal_enabled and photo_portal_url != blank/);
+  assert.match(snippet, /photo_portal_scheme == 'https:\/\/'/);
+  assert.match(snippet, /photo_portal_href \| append: '\?lang=en'/);
+  assert.match(snippet, /photo_portal_href \| append: '&lang=en'/);
+  assert.match(snippet, /\{% if photo_portal_enabled %\}[\s\S]*?target="_blank" rel="noopener noreferrer"/);
+  assert.match(snippet, /shop_assistant\.photo_portal_note/);
+  for (const locale of ['locales/de.default.json', 'locales/en.json']) {
+    const data = JSON.parse(fs.readFileSync(locale, 'utf8').replace(/^\/\*[\s\S]*?\*\/\s*/, ''));
+    assert.ok(data.shop_assistant.photo_portal_link);
+    assert.ok(data.shop_assistant.photo_portal_note);
+  }
+  assert.match(snippet, /data-assistant-action-photo hidden aria-hidden="true" tabindex="-1"/);
 });

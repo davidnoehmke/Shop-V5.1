@@ -1,0 +1,83 @@
+{% liquid
+  assign is_en = false
+  if request.locale.iso_code contains 'en'
+    assign is_en = true
+  endif
+%}
+<section id="NatureExplorerTour" lang="{% if is_en %}en{% else %}de{% endif %}" class="leaf-ecosystems" data-leaf-ecosystems aria-labelledby="LeafEcosystems-{{ section.id }}">
+ <div class="leaf-ecosystems__intro">
+  <div><p class="leaf-ecosystems__eyebrow">NATURE EXPLORER</p><h2 id="LeafEcosystems-{{ section.id }}">{% if is_en %}A discovery tour through three habitats{% else %}Entdeckungstour durch drei Lebensräume{% endif %}</h2></div>
+  <p>{% if is_en %}Compare three habitats using NASA imagery. At each stop, explore plants, soil and climate. Read the sources and compare your observations.{% else %}Vergleiche drei Lebensräume anhand von NASA-Aufnahmen. Erforsche an jeder Station Pflanzen, Boden und Klima und prüfe deine Beobachtungen mit den Quellen.{% endif %}</p>
+ </div>
+ <div class="leaf-ecosystems__picker" role="group" aria-label="{% if is_en %}Select habitat{% else %}Lebensraum auswählen{% endif %}">
+  <button type="button" data-leaf-region="mittelamerika" aria-pressed="true">{% if is_en %}Petén · Selva Maya{% else %}Petén · Selva Maya{% endif %}</button>
+  <button type="button" data-leaf-region="boreal" aria-pressed="false">{% if is_en %}Åland · Northern forests{% else %}Åland · Nördliche Wälder{% endif %}</button>
+  <button type="button" data-leaf-region="sahara" aria-pressed="false">{% if is_en %}Mauritania · Sahara{% else %}Mauretanien · Sahara{% endif %}</button>
+ </div>
+ <div class="leaf-ecosystems__explorer" data-active-region="mittelamerika" data-active-layer="plants">
+  <div class="leaf-ecosystems__art">
+   <figure class="leaf-ecosystems__photo" data-leaf-photo="mittelamerika">
+    <img src="{{ 'leaf-nature-nasa-peten.jpg' | asset_url }}" width="720" height="480" loading="lazy" decoding="async" alt="{% if is_en %}Dark patches of tropical forest bordered by farmland in the Selva Maya{% else %}Dunkle Regenwaldflächen zwischen landwirtschaftlich genutzten Flächen in der Selva Maya{% endif %}">
+    <figcaption>{% if is_en %}Selva Maya · satellite image, 11 Feb 2024{% else %}Selva Maya · Satellitenaufnahme vom 11. Februar 2024{% endif %} · <a href="https://science.nasa.gov/image-detail/guatemala-vir-20240211/">NASA Earth Observatory / Wanmei Liang</a></figcaption>
+   </figure>
+   <figure class="leaf-ecosystems__photo" data-leaf-photo="boreal" hidden>
+    <img src="{{ 'leaf-nature-nasa-aland.jpg' | asset_url }}" width="720" height="480" loading="lazy" decoding="async" alt="{% if is_en %}Forested islands of the Åland archipelago in the Baltic Sea{% else %}Bewaldete Inseln des Åland-Archipels in der Ostsee{% endif %}">
+    <figcaption>{% if is_en %}Åland Islands · Landsat 5, 4 Jun 2011{% else %}Åland-Inseln · Landsat 5 vom 4. Juni 2011{% endif %} · <a href="https://science.nasa.gov/earth/earth-observatory/aland-islands-52174/">NASA Earth Observatory / USGS</a></figcaption>
+   </figure>
+   <figure class="leaf-ecosystems__photo" data-leaf-photo="sahara" hidden>
+    <img src="{{ 'leaf-nature-nasa-mauritania.jpg' | asset_url }}" width="720" height="480" loading="lazy" decoding="async" alt="{% if is_en %}Yellow sand dunes and dark mesas near Guérou, Mauritania{% else %}Gelbe Dünen und dunkle Tafelberge bei Guérou in Mauretanien{% endif %}">
+    <figcaption>{% if is_en %}Southern Mauritania · ISS photograph, 3 May 2023{% else %}Südliches Mauretanien · ISS-Aufnahme vom 3. Mai 2023{% endif %} · <a href="https://science.nasa.gov/earth/earth-observatory/black-mesas-and-sand-dunes-in-mauritania-151705/">NASA JSC · ISS069-E-9197</a></figcaption>
+   </figure>
+   <div class="leaf-ecosystems__layers" role="group" aria-label="{% if is_en %}Explore habitat layers{% else %}Ebenen auswählen{% endif %}">
+    <button type="button" data-leaf-layer="plants" aria-pressed="true">{% if is_en %}Plants & life{% else %}Pflanzen & Leben{% endif %}</button>
+    <button type="button" data-leaf-layer="roots" aria-pressed="false">{% if is_en %}Roots & soil{% else %}Wurzeln & Boden{% endif %}</button>
+    <button type="button" data-leaf-layer="conditions" aria-pressed="false">{% if is_en %}Light & water{% else %}Licht & Wasser{% endif %}</button>
+   </div>
+  </div>
+  <div class="leaf-ecosystems__detail">
+   <p class="leaf-ecosystems__progress" data-leaf-progress role="status">{% if is_en %}Stop 1 of 3{% else %}Station 1 von 3{% endif %}</p>
+   <div data-leaf-story="mittelamerika"><h3>{% if is_en %}Petén · Selva Maya{% else %}Petén · Selva Maya{% endif %}</h3>
+    <p data-leaf-text="plants">{% if is_en %}Monstera deliciosa uses trees for support in the tropical forests of Mexico and Guatemala. Where on a tree would a climbing plant find more light?{% else %}Monstera deliciosa nutzt in den tropischen Wäldern Mexikos und Guatemalas Bäume als Stütze. Wo am Baum bekommt eine Kletterpflanze mehr Licht?{% endif %}</p>
+    <p data-leaf-text="roots" hidden>{% if is_en %}Water, air spaces, organisms and organic matter interact in natural forest soils. A pot needs a suitable structure, not a copy of forest soil.{% else %}Wasser, Luftporen, Bodenorganismen und organisches Material wirken zusammen. Im Topf zählt eine passende Struktur statt einer Kopie des Waldbodens.{% endif %}</p>
+    <p data-leaf-text="conditions" hidden>{% if is_en %}Light under dense foliage differs from light above it. Indoor growing light must match plant requirements and actual placement.{% else %}Unter dichtem Blätterdach ist Licht anders verteilt als darüber. Indoor-Beleuchtung muss zur Pflanze und zum tatsächlichen Standort passen.{% endif %}</p>
+    <div class="leaf-ecosystems__links">
+     <a data-leaf-map-link href="{% render 'leaf-localized-url', url: '/products/monstera-deliciosa-fensterblatt' %}">{% if is_en %}Monstera deliciosa · Swiss cheese plant{% else %}Monstera deliciosa · Fensterblatt{% endif %} <span aria-hidden="true">↗</span></a>
+     <a data-leaf-map-link href="{% render 'leaf-localized-url', url: '/blogs/leafers-nice2know-blog/rankhilfe-monstera-efeutute-kokosstab-moosstab-gitter' %}">{% if is_en %}Guide · Choosing a support for Monstera{% else %}Ratgeber · Wie Monstera klettert{% endif %} <span aria-hidden="true">↗</span></a>
+    </div>
+   </div>
+   <div data-leaf-story="boreal" hidden><h3>{% if is_en %}Åland · Northern forests{% else %}Åland · Nördliche Wälder{% endif %}</h3>
+    <p data-leaf-text="plants">{% if is_en %}Pine forests, meadows and fields form a mosaic on Åland. Look at the image. Which boundaries follow the shoreline, and which might reflect land use?{% else %}Auf Åland bilden Kiefernwälder, Wiesen und Felder ein Mosaik. Schau auf die Aufnahme. Welche Grenzen folgen der Küste, und welche könnten durch Landnutzung entstanden sein?{% endif %}</p>
+    <p data-leaf-text="roots" hidden>{% if is_en %}Many conifers form partnerships with ectomycorrhizal fungi. The satellite image shows the landscape. Root relationships are studied at ground level.{% else %}Viele Nadelbäume leben mit Ektomykorrhiza-Pilzen zusammen. Die Satellitenaufnahme zeigt die Landschaft. Die Beziehungen im Wurzelraum werden vor Ort untersucht.{% endif %}</p>
+    <p data-leaf-text="conditions" hidden>{% if is_en %}Seasonality and cool temperatures shape growth and decomposition. This cannot directly be transferred as an indoor care recipe.{% else %}Jahreszeiten und kühle Temperaturen beeinflussen Wachstum und Zersetzung. Daraus folgt kein allgemeines Rezept für Zimmerpflanzen.{% endif %}</p>
+    <div class="leaf-ecosystems__links">
+     <a data-leaf-map-link href="https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:263353-1">{% if is_en %}Scots pine · Kew{% else %}Waldkiefer · Kew{% endif %}</a>
+     <a data-leaf-map-link href="{% render 'leaf-localized-url', url: '/blogs/leafers-nice2know-blog/leafers-substrate-nice2know' %}">{% if is_en %}Guide · What roots need{% else %}Ratgeber · Was Wurzeln brauchen{% endif %} <span aria-hidden="true">↗</span></a>
+    </div>
+   </div>
+   <div data-leaf-story="sahara" hidden><h3>{% if is_en %}Mauritania · Sahara{% else %}Mauretanien · Sahara{% endif %}</h3>
+    <p data-leaf-text="plants">{% if is_en %}Plants in arid habitats use different strategies to manage scarce water. Where would you look for plants first: on a dune or along a stream bed?{% else %}Pflanzen trockener Standorte nutzen unterschiedliche Strategien bei Wasserknappheit. Wo würdest du zuerst nach Pflanzen suchen: auf einer Düne oder entlang eines Bachbetts?{% endif %}</p>
+    <p data-leaf-text="roots" hidden>{% if is_en %}Sandy, gravelly, rocky and sometimes saline soils occur in arid regions. Their diversity is not equivalent to a cactus potting mix.{% else %}Sandige, kiesige, felsige und teils salzhaltige Böden kommen in Trockengebieten vor. Sie sind nicht mit einer Kakteen-Topfmischung gleichzusetzen.{% endif %}</p>
+    <p data-leaf-text="conditions" hidden>{% if is_en %}Low and irregular rainfall is only one part of the picture: evaporation and local site conditions matter as well.{% else %}Niedriger, unregelmäßiger Niederschlag ist nur ein Teil des Bildes: Auch Verdunstung und lokale Standortbedingungen zählen.{% endif %}</p>
+    <div class="leaf-ecosystems__links">
+     <a data-leaf-map-link href="https://www.kew.org/plants/date-palm">{% if is_en %}Date palm · cultivated in oases{% else %}Dattelpalme · in Oasen kultiviert{% endif %}</a>
+     <a data-leaf-map-link href="{% render 'leaf-localized-url', url: '/blogs/leafers-nice2know-blog/sukkulenten-erde-selber-mischen-mineralisch' %}">{% if is_en %}Guide · Growing media for succulents{% else %}Ratgeber · Substrat für Sukkulenten{% endif %} <span aria-hidden="true">↗</span></a>
+    </div>
+   </div>
+   <nav class="leaf-ecosystems__navigation" aria-label="{% if is_en %}Tour navigation{% else %}Navigation der Entdeckungstour{% endif %}">
+    <button type="button" data-leaf-prev disabled>{% if is_en %}Previous stop{% else %}Vorherige Station{% endif %}</button>
+    <a href="#NatureExplorerHabitats" data-leaf-on-globe>{% if is_en %}Show on globe{% else %}Auf dem Globus zeigen{% endif %}</a>
+    <button type="button" data-leaf-next>{% if is_en %}Next stop{% else %}Nächste Station{% endif %}</button>
+   </nav>
+   <details class="leaf-ecosystems__references">
+    <summary>{{ 'nature_explorer.sources.heading' | t }}</summary>
+    <p>{{ 'nature_explorer.sources.note' | t }}</p>
+    <ul>
+     <li><a href="https://isric.org/all-about-soil/world-soil-distribution/" rel="noopener" target="_blank">ISRIC · World soil distribution</a><p>{{ 'nature_explorer.sources.soil' | t }}</p></li>
+     <li><a href="https://www.rhs.org.uk/plants/types/houseplants/growing-guide" rel="noopener" target="_blank">RHS · How to grow houseplants</a><p>{{ 'nature_explorer.sources.houseplants' | t }}</p></li>
+    </ul>
+   </details>
+   <p class="leaf-ecosystems__source">{% if is_en %}The images show examples within each region. The links explain ecological processes and how they relate to plant care.{% else %}Die Aufnahmen zeigen Beispiele innerhalb der Regionen. Die Links vertiefen ökologische Zusammenhänge und den Bezug zur Pflanzenpflege.{% endif %}</p>
+  </div>
+ </div>
+</section>
+
