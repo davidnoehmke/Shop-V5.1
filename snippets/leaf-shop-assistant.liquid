@@ -1,6 +1,3 @@
-Warning: truncated output (original token count: 16831)
-Total output lines: 1490
-
 {% doc %}
 Renders the global LEAF shop assistant trigger and non-blocking conversation panel.
 {% enddoc %}
@@ -498,7 +495,608 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
     color: var(--muted);
     font-size: .68rem;
   }
-  .leaf-shop-assistant__ph…6831 tokens truncated…); }, 15000);
+  .leaf-shop-assistant__photo-previews {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .45rem;
+  }
+  .leaf-shop-assistant__photo-previews[hidden] { display: none; }
+  .leaf-shop-assistant__photo-preview {
+    position: relative;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+  }
+  .leaf-shop-assistant__photo-preview img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+  }
+  .leaf-shop-assistant__photo-preview button {
+    position: absolute;
+    top: .3rem;
+    right: .3rem;
+    width: 30px;
+    min-height: 30px;
+    padding: 0;
+    border: 1px solid rgb(255 255 255 / .8);
+    border-radius: 999px;
+    background: rgb(24 35 29 / .82);
+    color: #fff;
+    font-size: 1rem;
+    line-height: 1;
+  }
+  .leaf-shop-assistant__photo-privacy {
+    margin: -.1rem 0 0;
+    color: var(--muted);
+    font-size: .66rem;
+    line-height: 1.4;
+  }
+  .leaf-shop-assistant__photo-privacy[hidden] { display: none; }
+  .leaf-shop-assistant__composer { position: relative; }
+  .leaf-shop-assistant__form textarea {
+    width: 100%;
+    resize: vertical;
+    min-height: 74px;
+    max-height: 150px;
+    padding: .7rem 3.5rem .7rem .7rem;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-size: 1rem;
+    background: var(--surface);
+    color: var(--text);
+  }
+  .leaf-shop-assistant__voice {
+    position: absolute;
+    bottom: .45rem;
+    width: 42px;
+    min-height: 42px;
+    padding: 0;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--border);
+    background: var(--background);
+    color: var(--text);
+  }
+  .leaf-shop-assistant__voice {
+    right: .45rem;
+  }
+  .leaf-shop-assistant__voice[hidden] { display: none; }
+  .leaf-shop-assistant__voice svg {
+    width: 19px;
+    height: 19px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .leaf-shop-assistant__voice.is-listening { border-color: var(--accent); color: var(--accent); }
+  .leaf-shop-assistant__voice-status { min-height: 1em; margin: -.15rem 0 0; color: var(--muted); font-size: .68rem; }
+  .leaf-shop-assistant__speak { margin-top: .5rem; padding: .25rem .45rem; border: 1px solid var(--border); background: transparent; color: var(--accent); font-size: .68rem; font-weight: 760; }
+  .leaf-shop-assistant__form-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .7rem;
+  }
+  .leaf-shop-assistant__form-actions button {
+    min-height: 42px;
+    padding-inline: .85rem;
+    font-size: .76rem;
+  }
+  .leaf-shop-assistant__advisor {
+    font-size: .76rem;
+    font-weight: 800;
+  }
+  .leaf-shop-assistant__privacy {
+    margin: 0;
+    padding: 0 1.1rem 1rem;
+    color: var(--muted);
+    font-size: .67rem;
+    line-height: 1.4;
+  }
+
+  .leaf-shop-assistant :is(.leaf-shop-assistant__trigger, .leaf-shop-assistant__quick-actions, .leaf-shop-assistant__voice-stop) {
+    margin-bottom: var(--assistant-dock-offset, 0px);
+  }
+
+  @media (max-width: 749px) {
+    body:has(.ls-product__mobile-buy:not([hidden])) {
+      --assistant-dock-offset: 74px;
+    }
+  }
+
+  @media (max-width: 620px) {
+    body:has(.main-cart__mobile-checkout) {
+      --assistant-dock-offset: 78px;
+    }
+  }
+
+  @media (max-width: 700px) {
+    .leaf-shop-assistant__quick-actions { display: none; }
+    .leaf-shop-assistant__trigger {
+      right: max(.75rem, env(safe-area-inset-right));
+      top: auto;
+      bottom: max(.75rem, env(safe-area-inset-bottom));
+      transform: none;
+    }
+    .leaf-shop-assistant__voice-stop {
+      right: calc(max(.75rem, env(safe-area-inset-right)) + 64px);
+      top: auto;
+      bottom: calc(max(.75rem, env(safe-area-inset-bottom)) + 11px);
+      transform: none;
+    }
+    .leaf-shop-assistant__trigger:hover { transform: translateY(-2px); }
+    .leaf-shop-assistant__dialog {
+      inset: auto .75rem max(.75rem, env(safe-area-inset-bottom)) .75rem;
+      width: auto;
+      max-height: min(85dvh, 680px);
+      transform: none;
+    }
+    .leaf-shop-assistant__panel { grid-template-rows: auto auto auto minmax(60px, 1fr) auto auto; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .leaf-shop-assistant__trigger, .leaf-shop-assistant__label { transition: none; }
+    .leaf-shop-assistant__trigger:hover { transform: none; }
+  }
+  @media (max-width: 700px) and (prefers-reduced-motion: reduce) {
+    .leaf-shop-assistant__trigger:hover { transform: none; }
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  if (!customElements.get('leaf-shop-assistant')) {
+    customElements.define('leaf-shop-assistant', class extends HTMLElement {
+      connectedCallback() {
+        this.trigger = this.querySelector('[data-assistant-open]');
+        this.dialog = this.querySelector('[data-assistant-dialog]');
+        this.closeButton = this.querySelector('[data-assistant-close]');
+        this.minimizeButton = this.querySelector('[data-assistant-minimize]');
+        this.dragHandle = this.querySelector('[data-assistant-drag]');
+        this.form = this.querySelector('[data-assistant-form]');
+        this.input = this.querySelector('[data-assistant-input]');
+        this.submit = this.querySelector('[data-assistant-submit]');
+        this.log = this.querySelector('[data-assistant-log]');
+        this.voiceButton = this.querySelector('[data-assistant-voice]');
+        this.chatAction = this.querySelector('[data-assistant-action-chat]');
+        this.voiceAction = this.querySelector('[data-assistant-action-voice]');
+        this.photoAction = this.querySelector('[data-assistant-action-photo]');
+        this.photoButton = this.querySelector('[data-assistant-photo]');
+        this.photoInput = this.querySelector('[data-assistant-photo-input]');
+        this.photoPreviews = this.querySelector('[data-assistant-photo-previews]');
+        this.photoPrivacy = this.querySelector('[data-assistant-photo-privacy]');
+        this.photoStatus = this.querySelector('[data-assistant-photo-status]');
+        this.pendingImages = [];
+        this.photoSelectionToken = 0;
+        this.voiceStopButton = this.querySelector('[data-assistant-voice-stop]');
+        this.voiceStopButton?.addEventListener('click', () => this.stopVoice());
+        this.voiceStatus = this.querySelector('[data-assistant-voice-status]');
+        this.endpoint = this.dataset.endpoint || '';
+        this.storageKey = this.dataset.storageKey || 'leafer-assistant-session-v1';
+        this.history = this.restoreHistory();
+        this.introduce();
+
+        this.trigger?.addEventListener('click', () => this.open());
+        this.chatAction?.addEventListener('click', () => this.open());
+        this.voiceAction?.addEventListener('click', () => this.startVoiceConversation());
+        // Photo input remains disabled until explicitly re-enabled by the owner.
+
+
+        this.closeButton?.addEventListener('click', () => this.close());
+        this.minimizeButton?.addEventListener('click', () => this.close());
+        const advisor = document.getElementById('LeafAdvisor');
+        if (advisor) {
+          this.querySelectorAll('[data-assistant-advisor]').forEach((link) => {
+            link.setAttribute('href', '#LeafAdvisor');
+            link.addEventListener('click', () => {
+              if (this.dialog?.open) this.close();
+            });
+          });
+        }
+        this.setupDrag();
+        this.form?.addEventListener('submit', (event) => this.send(event, false));
+        this.setupVoice();
+        this.querySelectorAll('[data-assistant-quick]').forEach((button) => {
+          if (button.dataset.assistantQuick === 'voice' && !this.recognition && !this.realtimeSupported) button.hidden = true;
+          button.addEventListener('click', () => {
+            this.open();
+            if (button.dataset.assistantQuick === 'voice' && !this.voiceMode) this.startVoice();
+          });
+        });
+        this.restoreVisibleHistory();
+        this.voicePageLink = (event) => {
+          if (!this.voiceMode || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          const link = event.composedPath().find(node => node instanceof HTMLAnchorElement);
+          if (!link || link.download || (link.target && link.target !== '_self')) return;
+          const target = this.voiceDestination(link.href);
+          if (target && (target.pathname !== location.pathname || target.search !== location.search)) this.saveVoiceHandoff(target);
+        };
+        document.addEventListener('click', this.voicePageLink);
+        try {
+          const handoff = JSON.parse(sessionStorage.getItem('leaf-voice-handoff') || 'null');
+          sessionStorage.removeItem('leaf-voice-handoff');
+          if (handoff?.path === location.pathname + location.search && Date.now() - handoff.at < 20000) {
+            this.resumingPageVoice = true;
+            void this.startVoiceConversation().finally(() => { this.resumingPageVoice = false; });
+          }
+        } catch {}
+
+        this.querySelectorAll('[data-assistant-suggestion]').forEach((button) => {
+          button.addEventListener('click', () => {
+            if (!this.input) return;
+            this.input.value = button.dataset.assistantSuggestion || '';
+            this.input.focus();
+          });
+        });
+        this.addEventListener('keydown', (event) => {
+          if (event.key === 'Escape' && this.dialog?.open) this.close();
+        });
+      }
+
+      disconnectedCallback() {
+        document.removeEventListener('click', this.voicePageLink);
+        window.clearTimeout(this.introTimer);
+        window.clearTimeout(this.voiceStatusTimer);
+        window.clearTimeout(this.voiceRestartTimer);
+        this.stopVoice();
+        this.dragEvents?.abort();
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      }
+
+      introduce() {
+        const key = 'leaf-assistant-introduced-v1';
+        try {
+          if (sessionStorage.getItem(key)) return;
+          sessionStorage.setItem(key, '1');
+        } catch {}
+        this.classList.add('is-introducing');
+        this.introTimer = window.setTimeout(() => this.classList.remove('is-introducing'), 2600);
+      }
+
+      restoreHistory() {
+        try {
+          const parsed = JSON.parse(sessionStorage.getItem(this.storageKey) || '[]');
+          return Array.isArray(parsed)
+            ? parsed.filter((item) => item && ['user', 'assistant'].includes(item.role) && typeof item.content === 'string').slice(-8)
+            : [];
+        } catch {
+          return [];
+        }
+      }
+
+      saveHistory() {
+        try {
+          sessionStorage.setItem(this.storageKey, JSON.stringify(this.history.slice(-8)));
+        } catch {}
+      }
+
+      restoreVisibleHistory() {
+        if (!this.history.length) return;
+        this.history.slice(-4).forEach((item) => this.appendMessage(item.role, item.content, [], false));
+      }
+
+      setupDrag() {
+        if (!this.dragHandle || !this.dialog) return;
+        this.dragEvents = new AbortController();
+        const options = { signal: this.dragEvents.signal };
+        const finish = () => {
+          this.drag = null;
+          this.dragHandle.classList.remove('is-dragging');
+        };
+        this.dragHandle.addEventListener('pointerdown', (event) => {
+          if (!window.matchMedia('(min-width: 701px)').matches || event.button !== 0 || event.target.closest('button, a')) return;
+          const rect = this.dialog.getBoundingClientRect();
+          this.drag = { id: event.pointerId, x: event.clientX - rect.left, y: event.clientY - rect.top };
+          this.dragHandle.setPointerCapture(event.pointerId);
+          this.dragHandle.classList.add('is-dragging');
+          event.preventDefault();
+        }, options);
+        this.dragHandle.addEventListener('pointermove', (event) => {
+          if (!this.drag || this.drag.id !== event.pointerId) return;
+          this.positionDialog(event.clientX - this.drag.x, event.clientY - this.drag.y);
+        }, options);
+        this.dragHandle.addEventListener('pointerup', finish, options);
+        this.dragHandle.addEventListener('pointercancel', finish, options);
+        this.dragHandle.addEventListener('lostpointercapture', finish, options);
+        window.addEventListener('resize', () => {
+          finish();
+          if (!window.matchMedia('(min-width: 701px)').matches) {
+            this.dialog.classList.remove('is-positioned');
+          } else if (this.dialog.open && this.dialog.classList.contains('is-positioned')) {
+            const rect = this.dialog.getBoundingClientRect();
+            this.positionDialog(rect.left, rect.top);
+          }
+        }, options);
+      }
+
+      positionDialog(left, top) {
+        const rect = this.dialog.getBoundingClientRect();
+        const viewport = window.visualViewport;
+        const width = viewport?.width || window.innerWidth;
+        const height = viewport?.height || window.innerHeight;
+        const offsetX = viewport?.offsetLeft || 0;
+        const offsetY = viewport?.offsetTop || 0;
+        const x = Math.max(offsetX + 8, Math.min(left, offsetX + Math.max(8, width - rect.width - 8)));
+        const y = Math.max(offsetY + 8, Math.min(top, offsetY + Math.max(8, height - rect.height - 8)));
+        this.dialog.style.setProperty('--assistant-left', x + 'px');
+        this.dialog.style.setProperty('--assistant-top', y + 'px');
+        this.dialog.classList.add('is-positioned');
+      }
+
+
+      async selectPhotos(event) {
+        const token = ++this.photoSelectionToken;
+        const files = Array.from(event?.target?.files || []);
+        if (this.photoInput) this.photoInput.value = '';
+        if (!files.length) return;
+        if (files.length > 3 && this.photoStatus) this.photoStatus.textContent = this.dataset.photoTooMany || '';
+        const supported = files.slice(0, 3).filter((file) => ['image/jpeg', 'image/png', 'image/webp'].includes(file.type));
+        if (!supported.length) {
+          if (this.photoStatus) this.photoStatus.textContent = this.dataset.photoInvalid || '';
+          return;
+        }
+        this.photoButton.disabled = true;
+        try {
+          const images = [];
+          for (const file of supported) {
+            const image = await this.compressPhoto(file);
+            if (token !== this.photoSelectionToken) return;
+            if (image) images.push(image);
+          }
+          if (token !== this.photoSelectionToken) return;
+          this.pendingImages = images.slice(0, 3);
+          this.renderPhotoPreviews();
+        } catch {
+          if (token === this.photoSelectionToken && this.photoStatus) this.photoStatus.textContent = this.dataset.photoInvalid || '';
+        } finally {
+          if (token === this.photoSelectionToken && this.photoButton) this.photoButton.disabled = false;
+        }
+      }
+
+      async compressPhoto(file) {
+        if (!file || file.size > 12 * 1024 * 1024) throw new Error('invalid_image');
+        const source = window.createImageBitmap
+          ? await window.createImageBitmap(file)
+          : await new Promise((resolve, reject) => {
+              const url = URL.createObjectURL(file);
+              const image = new Image();
+              image.onload = () => { URL.revokeObjectURL(url); resolve(image); };
+              image.onerror = () => { URL.revokeObjectURL(url); reject(new Error('invalid_image')); };
+              image.src = url;
+            });
+        const sourceWidth = source.width || source.naturalWidth;
+        const sourceHeight = source.height || source.naturalHeight;
+        if (!sourceWidth || !sourceHeight) throw new Error('invalid_image');
+        let maxDimension = 1280;
+        let quality = .82;
+        let dataUrl = '';
+        for (let attempt = 0; attempt < 4; attempt += 1) {
+          const scale = Math.min(1, maxDimension / Math.max(sourceWidth, sourceHeight));
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, Math.round(sourceWidth * scale));
+          canvas.height = Math.max(1, Math.round(sourceHeight * scale));
+          const context = canvas.getContext('2d', { alpha: false });
+          if (!context) throw new Error('invalid_image');
+          context.fillStyle = '#fff';
+          context.fillRect(0, 0, canvas.width, canvas.height);
+          context.drawImage(source, 0, 0, canvas.width, canvas.height);
+          dataUrl = canvas.toDataURL('image/jpeg', quality);
+          if (dataUrl.length <= 1400000) break;
+          maxDimension = Math.round(maxDimension * .82);
+          quality = Math.max(.62, quality - .07);
+        }
+        source.close?.();
+        if (!dataUrl || dataUrl.length > 1400000) throw new Error('invalid_image');
+        return { dataUrl, name: String(file.name || 'plant-photo').slice(0, 120) };
+      }
+
+      renderPhotoPreviews() {
+        if (!this.photoPreviews) return;
+        this.photoPreviews.replaceChildren();
+        this.pendingImages.forEach((image, index) => {
+          const card = document.createElement('div');
+          card.className = 'leaf-shop-assistant__photo-preview';
+          const preview = document.createElement('img');
+          preview.src = image.dataUrl;
+          preview.alt = image.name || (this.dataset.photoSelected || '');
+          const remove = document.createElement('button');
+          remove.type = 'button';
+          remove.setAttribute('aria-label', this.dataset.photoRemove || '');
+          remove.textContent = '×';
+          remove.addEventListener('click', () => {
+            this.pendingImages.splice(index, 1);
+            this.renderPhotoPreviews();
+          });
+          card.append(preview, remove);
+          this.photoPreviews.append(card);
+        });
+        const count = this.pendingImages.length;
+        this.photoPreviews.hidden = count === 0;
+        if (this.photoPrivacy) this.photoPrivacy.hidden = count === 0;
+        if (this.photoStatus) {
+          this.photoStatus.textContent = count
+            ? count + ' ' + (count === 1 ? (this.dataset.photoSelected || '') : (this.dataset.photoSelectedPlural || ''))
+            : '';
+        }
+      }
+
+      clearPhotos() {
+        this.photoSelectionToken += 1;
+        this.pendingImages = [];
+        this.renderPhotoPreviews();
+      }
+
+      setupVoice() {
+        const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        this.realtimeSupported = Boolean(window.RTCPeerConnection && navigator.mediaDevices?.getUserMedia);
+        if (this.realtimeSupported) {
+          if (this.voiceButton) this.voiceButton.hidden = false;
+          if (this.voiceAction) this.voiceAction.hidden = false;
+        }
+        if (!this.voiceButton) return;
+        this.voiceButton.addEventListener('click', () => {
+          if (this.voiceMode) this.stopVoice();
+          else if (this.dialog?.open) this.startVoice();
+        });
+        if (!Recognition) return;
+        try { this.recognition = new Recognition(); } catch { return; }
+        this.voiceButton.hidden = false;
+        if (this.voiceAction) this.voiceAction.hidden = false;
+        this.recognition.lang = (this.dataset.locale || 'de').startsWith('de') ? 'de-DE' : 'en-US';
+        this.recognition.interimResults = true;
+        this.recognition.continuous = false;
+        this.recognition.maxAlternatives = 1;
+        this.updateVoiceButton();
+        this.recognition.addEventListener('start', () => {
+          if (!this.voiceMode || !this.voiceActive) {
+            this.recognition.abort();
+            return;
+          }
+          this.updateVoiceButton();
+          if (this.voiceStatus) this.voiceStatus.textContent = (this.dataset.voiceListeningLabel || '') + (this.voiceFallback ? ' ' + (this.dataset.voiceFallback || '') : '');
+        });
+        this.recognition.addEventListener('end', () => {
+          this.voiceActive = false;
+          this.updateVoiceButton();
+          if (!this.voiceMode && !this.voiceStatusTimer && this.voiceStatus) this.voiceStatus.textContent = '';
+          if (this.voiceMode && !this.voiceSubmitted && !this.voiceSending && !this.voiceSpeaking) {
+            window.clearTimeout(this.voiceRestartTimer);
+            this.voiceRestartTimer = window.setTimeout(() => this.resumeVoice(), 650);
+          }
+        });
+        this.recognition.addEventListener('error', (event) => {
+          if (event.error === 'no-speech') return;
+          this.voiceError();
+        });
+        this.recognition.addEventListener('result', (event) => {
+          if (!this.voiceMode || !this.voiceActive || this.voiceSubmitted || this.submit?.disabled) return;
+          let finalTranscript = '';
+          let interimTranscript = '';
+          for (let index = event.resultIndex || 0; index < event.results.length; index += 1) {
+            const result = event.results[index];
+            const transcript = result?.[0]?.transcript?.trim();
+            if (!transcript) continue;
+            if (result.isFinal) finalTranscript += (finalTranscript ? ' ' : '') + transcript;
+            else interimTranscript += (interimTranscript ? ' ' : '') + transcript;
+          }
+          const transcript = (finalTranscript || interimTranscript).trim();
+          if (transcript && this.input) this.input.value = transcript.slice(0, 1200);
+          if (finalTranscript && !this.voiceSending) {
+            this.voiceSubmitted = true;
+            this.voiceSending = true;
+            if (this.voiceStatus) this.voiceStatus.textContent = this.dataset.thinking || '';
+            this.recognition.stop();
+            const command = this.matchVoiceCommand(finalTranscript);
+            (command ? this.runBrowserVoiceCommand(command) : this.send(null, true)).finally(() => {
+              this.voiceSending = false;
+              this.resumeVoice();
+            });
+          }
+        });
+      }
+
+      updateVoiceButton() {
+        this.classList.toggle('is-voice-mode', Boolean(this.voiceMode));
+        if (this.voiceStopButton) this.voiceStopButton.hidden = !this.voiceMode || Boolean(this.dialog?.open);
+        this.voiceButton?.classList.toggle('is-listening', Boolean(this.voiceActive));
+        this.voiceButton?.setAttribute('aria-pressed', String(Boolean(this.voiceMode)));
+        const label = this.voiceMode ? this.dataset.voiceStopLabel : this.dataset.voiceLabel;
+        this.voiceButton?.setAttribute('aria-label', label || '');
+        this.voiceButton?.setAttribute('title', label || '');
+      }
+
+      startVoiceConversation() {
+        if (!this.dialog?.open) this.open(false);
+        return this.startVoice();
+      }
+
+      async startVoice() {
+        if (this.submit?.disabled || this.voiceMode) return;
+        if (this.realtimeSupported) {
+          const attemptEpoch = (this.voiceEpoch || 0) + 1;
+          try { await this.startRealtimeVoice(); return; } catch (error) {
+            if (this.voiceEpoch !== attemptEpoch) return;
+            this.stopVoice();
+            if (!this.recognition) {
+              if (this.voiceStatus) this.voiceStatus.textContent = this.dataset.voiceUnavailable || this.dataset.error || '';
+              return;
+            }
+            this.voiceFallback = true;
+          }
+        }
+        if (!this.recognition) return;
+        this.voiceFallback = true;
+        this.voiceMode = true;
+        this.updateVoiceButton();
+        const greeting = this.dataset.voiceGreeting || this.dataset.welcome;
+        if ('speechSynthesis' in window && greeting && !this.history.length && !this.resumingPageVoice) this.speak(greeting, true);
+        else this.resumeVoice();
+      }
+
+      async startRealtimeVoice() {
+        this.voiceMode = true;
+        this.voiceStarting = true;
+        const epoch = this.voiceEpoch = (this.voiceEpoch || 0) + 1;
+        this.updateVoiceButton();
+        if (this.voiceStatus) this.voiceStatus.textContent = this.dataset.voiceConnecting || '';
+        const active = () => this.voiceMode && epoch === this.voiceEpoch && this.isConnected;
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+        if (!active()) { stream.getTracks().forEach((track) => track.stop()); throw new DOMException('Stopped', 'AbortError'); }
+        this.realtimeStream = stream;
+        const peer = this.realtimePeer = new window.RTCPeerConnection();
+        const audio = this.realtimeAudio = document.createElement('audio');
+        audio.autoplay = true;
+        audio.hidden = true;
+        audio.setAttribute('playsinline', '');
+        this.append(audio);
+        peer.ontrack = (event) => {
+          if (!active()) return;
+          audio.srcObject = event.streams[0] || new MediaStream([event.track]);
+          audio.play().catch(() => { if (active()) this.voiceError(); });
+        };
+        stream.getAudioTracks().forEach((track) => peer.addTrack(track, stream));
+        const channel = this.realtimeChannel = peer.createDataChannel('oai-events');
+        this.realtimeTurn = 0;
+        this.realtimeCancelled = new Set();
+        this.realtimeCalls = new Set();
+        this.realtimePending = null;
+        channel.addEventListener('message', (event) => {
+          if (!active()) return;
+          try { this.handleRealtimeEvent(JSON.parse(event.data), epoch); } catch {}
+        });
+        channel.addEventListener('open', () => {
+          if (!active()) return;
+          this.voiceStarting = false;
+          window.clearTimeout(this.realtimeConnectTimer);
+          this.voiceActive = true;
+          this.updateVoiceButton();
+          this.realtimeListening();
+          if (!this.history.length && !this.resumingPageVoice) this.sendRealtime({ type: 'response.create', response: { instructions: 'Briefly say this greeting naturally, then wait for the user: ' + this.dataset.welcome } });
+        });
+        peer.onconnectionstatechange = () => {
+          if (active() && ['failed', 'closed'].includes(peer.connectionState)) this.voiceError();
+        };
+        const offer = await peer.createOffer();
+        if (!active()) throw new DOMException('Stopped', 'AbortError');
+        await peer.setLocalDescription(offer);
+        this.realtimeRequest = new AbortController();
+        this.realtimeConnectTimer = window.setTimeout(() => this.realtimeRequest?.abort(), 20000);
+        const response = await fetch(this.endpoint, {
+          method: 'POST', signal: this.realtimeRequest.signal,
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ action: 'voice_connect', sdp: offer.sdp, history: this.history.slice(-6), locale: this.dataset.locale || 'de', path: this.dataset.path || location.pathname })
+        });
+        const payload = await response.json();
+        if (!active()) throw new DOMException('Stopped', 'AbortError');
+        if (!response.ok || typeof payload.sdp !== 'string') throw new Error('voice_unavailable');
+        await peer.setRemoteDescription({ type: 'answer', sdp: payload.sdp });
+        // Keep the connection deadline until the data channel opens.
+        window.clearTimeout(this.realtimeConnectTimer);
+        this.realtimeConnectTimer = window.setTimeout(() => { if (active() && this.voiceStarting) this.voiceError(); }, 15000);
       }
 
       sendRealtime(event) {
