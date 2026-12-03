@@ -125,6 +125,8 @@
     "text": "LEAFerservice verbindet strukturstabile Spezialmischungen, einzeln wählbare Substratbestandteile und einen nachvollziehbaren Konfigurator. Für Monstera, Philodendron, Alocasia, Orchideen, Palmen, Kakteen, Aussaat und Stecklinge.",
     "configure": "Substrat-Konfigurator",
     "benefits": {
+      "shipping_title": "Bearbeitung: 1–4 Werktage",
+      "shipping_text": "Nach der Bearbeitung erfolgt die Übergabe an den Versanddienstleister. Versandart und voraussichtliche Transportzeit werden im Checkout angezeigt.",
       "shipping_title": "Bearbeitungszeit: 1–4 Werktage",
       "shipping_text": "Die Bearbeitungszeit gilt für verfügbare Artikel, sofern beim Produkt keine abweichende Frist angegeben ist. Die anschließende Transportzeit hängt vom Lieferland und der Versandart ab.",
       "quality_title": "Rezepturen mit System",
@@ -177,6 +179,8 @@
     "success": "Danke für deine Anmeldung."
   },
   "services": {
+    "shipping_title": "Bearbeitung: 1–4 Werktage",
+    "shipping_text": "Nach der Bearbeitung erfolgt die Übergabe an den Versanddienstleister. Versandart und voraussichtliche Transportzeit werden im Checkout angezeigt.",
     "shipping_title": "Bearbeitungszeit: 1–4 Werktage",
     "shipping_text": "Die Bearbeitungszeit gilt für verfügbare Artikel, sofern beim Produkt keine abweichende Frist angegeben ist. Die anschließende Transportzeit hängt vom Lieferland und der Versandart ab.",
     "payment_title": "Sichere Zahlung",
@@ -310,6 +314,7 @@
       "description": "Beschreibung",
       "application": "Anwendung",
       "faq": "Häufige Fragen",
+      "guides": "Ratgeber und Produktwissen",
       "function": "Hauptfunktion",
       "suitable_for": "Geeignet für",
       "water_behavior": "Wasserverhalten",
