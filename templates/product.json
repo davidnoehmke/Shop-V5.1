@@ -50,20 +50,29 @@
     },
     "1793566691bdb4dc08": {
       "type": "apps",
+      "settings": {}
+    },
+    "1796293469ea1ab450": {
+      "type": "apps",
       "blocks": {
-        "reputon_reviews_rate_us_widget_block_UEnwD6": {
-          "type": "shopify://apps/reputon-reviews/blocks/rate-us-widget-block/5ae2d5d1-9c77-4a27-aaa7-dea75a671f2a",
+        "loox_reviews_loox_rating_TNWFh3": {
+          "type": "shopify://apps/loox-reviews/blocks/loox-rating/5c3b337f-fd14-4df5-b1d6-80ec13e6e28e",
           "settings": {
-            "widget-title": "",
-            "description": "",
-            "labelTerrible": "",
-            "labelExcellent": "",
-            "positiveRating": "4"
+            "contentSize": 16,
+            "pattern": "",
+            "hideText": true,
+            "alignment": "center",
+            "layout": "",
+            "textColor": "",
+            "starColor": "",
+            "showAllReviews": true,
+            "looxOpenFloatingWidget": false,
+            "emptyRatingWidget": false
           }
         }
       },
       "block_order": [
-        "reputon_reviews_rate_us_widget_block_UEnwD6"
+        "loox_reviews_loox_rating_TNWFh3"
       ],
       "settings": {}
     }
@@ -77,6 +86,7 @@
     "seo_details",
     "cross_sell",
     "loox_reviews",
-    "1793566691bdb4dc08"
+    "1793566691bdb4dc08",
+    "1796293469ea1ab450"
   ]
 }
