@@ -75,6 +75,19 @@
         "loox_reviews_loox_rating_TNWFh3"
       ],
       "settings": {}
+    },
+    "179636639720667b34": {
+      "type": "apps",
+      "blocks": {
+        "loox_reviews_loox_reviews_stories_htfhcq": {
+          "type": "shopify://apps/loox-reviews/blocks/loox-reviews-stories/5c3b337f-fd14-4df5-b1d6-80ec13e6e28e",
+          "settings": {}
+        }
+      },
+      "block_order": [
+        "loox_reviews_loox_reviews_stories_htfhcq"
+      ],
+      "settings": {}
     }
   },
   "order": [
@@ -87,6 +100,7 @@
     "cross_sell",
     "loox_reviews",
     "1793566691bdb4dc08",
-    "1796293469ea1ab450"
+    "1796293469ea1ab450",
+    "179636639720667b34"
   ]
 }
