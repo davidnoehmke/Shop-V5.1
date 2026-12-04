@@ -54,26 +54,6 @@
     },
     "1796293469ea1ab450": {
       "type": "apps",
-      "blocks": {
-        "loox_reviews_loox_rating_TNWFh3": {
-          "type": "shopify://apps/loox-reviews/blocks/loox-rating/5c3b337f-fd14-4df5-b1d6-80ec13e6e28e",
-          "settings": {
-            "contentSize": 16,
-            "pattern": "",
-            "hideText": true,
-            "alignment": "center",
-            "layout": "",
-            "textColor": "",
-            "starColor": "",
-            "showAllReviews": true,
-            "looxOpenFloatingWidget": false,
-            "emptyRatingWidget": false
-          }
-        }
-      },
-      "block_order": [
-        "loox_reviews_loox_rating_TNWFh3"
-      ],
       "settings": {}
     }
   },
