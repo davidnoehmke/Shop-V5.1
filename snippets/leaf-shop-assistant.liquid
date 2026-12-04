@@ -108,7 +108,7 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
         <button type="button" data-assistant-suggestion="{{ 'shop_assistant.suggestion_substrate_prompt' | t | escape }}">{{ 'shop_assistant.suggestion_substrate' | t }}</button>
         <button type="button" data-assistant-suggestion="{{ 'shop_assistant.suggestion_light_prompt' | t | escape }}">{{ 'shop_assistant.suggestion_light' | t }}</button>
         <button type="button" data-assistant-suggestion="{{ 'shop_assistant.suggestion_care_prompt' | t | escape }}">{{ 'shop_assistant.suggestion_care' | t }}</button>
-        <a class="leaf-shop-assistant__suggestion-link" href="/blogs/leafers-nice2know-blog/shoplandkarte-navigation-barrierefreiheit-vorlesen">{{ 'shop_assistant.suggestion_map' | t }}</a>
+        <a class="leaf-shop-assistant__suggestion-link" href="{% render 'leaf-localized-url', url: '/blogs/leafers-nice2know-blog/shoplandkarte-navigation-barrierefreiheit-vorlesen' %}">{{ 'shop_assistant.suggestion_map' | t }}</a>
         {% if photo_portal_enabled %}
           <a class="leaf-shop-assistant__suggestion-link" href="{{ photo_portal_href | escape }}" target="_blank" rel="noopener noreferrer">{{ 'shop_assistant.photo_portal_link' | t }}</a>
         {% endif %}

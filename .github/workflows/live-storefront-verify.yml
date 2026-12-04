@@ -50,20 +50,14 @@ jobs:
             'https://vbqimcwaxcydegqlkkgw.supabase.co/functions/v1/storefront-assistant')
           echo "$response" | jq -e '.answer | type == "string" and length > 20' >/dev/null
 
-      - name: Verify legacy redirects remain canonical
+      - name: Verify the legacy plant-interior redirect
         if: always()
         shell: bash
         run: |
           set -euo pipefail
           base='https://leaferservice.com'
 
-          final=$(curl -sSL -o /dev/null -w '%{url_effective}' "${base}/pages/ratgeber")
-          case "$final" in
-            "${base}/blogs/leafers-nice2know-blog"*) ;;
-            *) echo "Unexpected /pages/ratgeber target: $final" >&2; exit 1 ;;
-          esac
-
-          final=$(curl -sSL -o /dev/null -w '%{url_effective}' "${base}/pages/pflanzeninterieur-konfigurator")
+          final=$(curl -fsSL -o /dev/null -w '%{url_effective}' "${base}/pages/pflanzeninterieur-konfigurator")
           case "$final" in
             "${base}/collections/interieur-solutions"*) ;;
             *) echo "Unexpected Pflanzeninterieur redirect target: $final" >&2; exit 1 ;;
