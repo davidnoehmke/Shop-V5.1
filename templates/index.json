@@ -119,6 +119,37 @@
         "link_label_en": "Explore all gift sets"
       }
     },
+    "1796347726f7fb4517": {
+      "type": "apps",
+      "blocks": {
+        "loox_reviews_loox_testimonial_carousel_section_VyARgk": {
+          "type": "shopify://apps/loox-reviews/blocks/loox-testimonial-carousel-section/5c3b337f-fd14-4df5-b1d6-80ec13e6e28e",
+          "settings": {
+            "maxWidth": 1100,
+            "desktopFontSize": 32,
+            "mobileFontSize": 20,
+            "maxNumberOfCharacters": 100,
+            "quoteMarkIcon": "style-1",
+            "reviewerNameColor": "#000000",
+            "textColor": "#000000",
+            "starsColor": "",
+            "quotesIconColor": "#eaeaea",
+            "arrows_iconColor": "#000000",
+            "arrows_hideOnMobile": true,
+            "pagination_active": true,
+            "pagination_selectedDotColor": "#000000",
+            "pagination_dotColor": "#000000",
+            "autoplay_active": false,
+            "autoplay_duration": 2,
+            "productIds": ""
+          }
+        }
+      },
+      "block_order": [
+        "loox_reviews_loox_testimonial_carousel_section_VyARgk"
+      ],
+      "settings": {}
+    },
     "leaf_worlds": {
       "type": "leaf-botanical-room",
       "blocks": {
@@ -327,48 +358,17 @@
         "heading": "Pflanzenpflege im Zusammenhang verstehen",
         "text": "<p>Substrat, Gefäß, Licht und Wissen gehören zusammen. Entdecke passende Produktwelten und informiere dich, wie die Bereiche zusammenspielen.</p>"
       }
-    },
-    "1796347726f7fb4517": {
-      "type": "apps",
-      "blocks": {
-        "loox_reviews_loox_testimonial_carousel_section_VyARgk": {
-          "type": "shopify://apps/loox-reviews/blocks/loox-testimonial-carousel-section/5c3b337f-fd14-4df5-b1d6-80ec13e6e28e",
-          "settings": {
-            "maxWidth": 1100,
-            "desktopFontSize": 32,
-            "mobileFontSize": 20,
-            "maxNumberOfCharacters": 100,
-            "quoteMarkIcon": "style-1",
-            "reviewerNameColor": "#000000",
-            "textColor": "#000000",
-            "starsColor": "",
-            "quotesIconColor": "#eaeaea",
-            "arrows_iconColor": "#000000",
-            "arrows_hideOnMobile": true,
-            "pagination_active": true,
-            "pagination_selectedDotColor": "#000000",
-            "pagination_dotColor": "#000000",
-            "autoplay_active": false,
-            "autoplay_duration": 2,
-            "productIds": ""
-          }
-        }
-      },
-      "block_order": [
-        "loox_reviews_loox_testimonial_carousel_section_VyARgk"
-      ],
-      "settings": {}
     }
   },
   "order": [
     "leaf_conversion",
     "leaf_christmas_2026",
+    "1796347726f7fb4517",
     "leaf_worlds",
     "leaf_led_finder",
     "leaf_soil_globe",
     "trust",
     "home_guides",
-    "home_positioning_HgRGfq",
-    "1796347726f7fb4517"
+    "home_positioning_HgRGfq"
   ]
 }
