@@ -110,8 +110,9 @@
     },
     "leaf_christmas_2026": {
       "type": "leaf-christmas",
+      "disabled": true,
       "settings": {
-        "collection": "christmas-specials-weihnachtsgeschenke-fur-pflanzenliebhaber",
+        "collection": "romberg-anzucht-pflanzenvermehrung",
         "heading_de": "Verschenke Wachstum – Christmas Specials",
         "heading_en": "Give the gift of growth – Christmas specials",
         "link_label_de": "Alle Geschenksets entdecken",
