@@ -1,6 +1,6 @@
 'use strict';
 const fs = require('node:fs');
-const {createRequester, findings} = require('./live-links.cjs');
+const {createRequester, findings, links} = require('./live-links.cjs');
 const origin = 'https://leaferservice.com';
 const routes = [
   '/', '/collections/pflanzenbeleuchtung', '/collections/pflanzsubstrate-mischungen',
@@ -8,7 +8,7 @@ const routes = [
   '/collections/substrate-verbesserer', '/collections/interieur-solutions',
   '/collections/zimmerpflanzen-1', '/collections/anzucht-aussaat',
   '/collections/pflanzgefasse', '/collections/pflanzenpflege-werkzeuge',
-  '/blogs/leafers-nice2know-blog', '/pages/individuelles-substrat',
+  '/blogs/leafers-nice2know-blog', '/pages/ratgeber', '/pages/individuelles-substrat',
   '/products/leafer-alocasia-mix'
 ];
 function inspect(path, response) {
@@ -21,6 +21,13 @@ function inspect(path, response) {
   if (path === '/' || path === '/en/') {
     if (!/<leaf-guided-advisor\b/.test(visible)) issues.push('Shared advisor missing');
     if (!/data-leaf-shop-assistant\b/.test(visible)) issues.push('Assistant interface missing');
+  }
+  if (path.endsWith('/pages/ratgeber')) {
+    const section = /<section\b[^>]*\bclass="home-guides"[^>]*>[\s\S]*?<\/section>/i.exec(visible)?.[0] || '';
+    const blogPath = `${locale === 'en' ? '/en' : ''}/blogs/leafers-nice2know-blog`;
+    if (new URL(response.url).pathname !== path || !links(section, response.url).includes(blogPath)) {
+      issues.push('Guide page or its localized blog link missing');
+    }
   }
   if (path.endsWith('/products/leafer-alocasia-mix') && !/leaf-ingredient-info/.test(visible)) issues.push('Product ingredient information missing');
   if (path.endsWith('/collections/pflanzsubstrate-mischungen') && !/class="mix-highlight"/.test(visible)) issues.push('Ready-made mix highlights not delivered');

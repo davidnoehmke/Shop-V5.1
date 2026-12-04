@@ -20,3 +20,15 @@ test('translated route must retain its locale, render main content, and contain 
  assert.ok(issues.includes('Expected document language en, received de'));
  assert.ok(issues.includes('Main content or primary heading missing'));
 });
+test('guide landing pages render directly and link to the blog in the same locale', () => {
+  const blogPath = '/blogs/leafers-nice2know-blog';
+  for (const [prefix, lang] of [['', 'de'], ['/en', 'en']]) {
+    const path = `${prefix}/pages/ratgeber`;
+    const target = `${prefix}${blogPath}`;
+    const html = `<html lang="${lang}"><main><h1>Guide</h1><section class="home-guides"><a href="${target}">Blog</a></section></main></html>`;
+    assert.deepEqual(inspect(path, response(path, html)), []);
+    assert.deepEqual(inspect(path, response(target, html)), ['Guide page or its localized blog link missing']);
+    assert.deepEqual(inspect(path, response(path, html.replace(target, '/pages/elsewhere'))), ['Guide page or its localized blog link missing']);
+  }
+  assert.ok(routes.includes('/pages/ratgeber'));
+});
