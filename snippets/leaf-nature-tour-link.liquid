@@ -1,0 +1,19 @@
+{%- liquid
+  case resource_handle
+    when 'monstera-deliciosa-fensterblatt', 'rankhilfe-monstera-efeutute-kokosstab-moosstab-gitter'
+      assign habitat = 'mittelamerika'
+      assign place = 'Petén'
+    when 'leafers-substrate-nice2know'
+      assign habitat = 'boreal'
+      assign place = 'Åland'
+    when 'sukkulenten-erde-selber-mischen-mineralisch'
+      assign habitat = 'sahara'
+      assign place = 'Sahara'
+  endcase
+-%}
+{%- if habitat != blank -%}
+  {%- capture tour_path -%}/pages/nature-explorer?habitat={{ habitat }}#NatureExplorerHabitats{%- endcapture -%}
+  <p><a href="{% render 'leaf-localized-url', url: tour_path %}">
+    {% if request.locale.iso_code contains 'en' %}Explore {{ place | escape }} on the globe{% else %}{{ place | escape }} auf dem Globus erkunden{% endif %}
+  </a></p>
+{%- endif -%}

@@ -1,58 +1,18 @@
-import {Image, Money} from '@shopify/hydrogen';
-import {Link, useLoaderData} from 'react-router';
-import type {CurrencyCode} from '@shopify/hydrogen/storefront-api-types';
+import {useLoaderData} from 'react-router';
 import type {Route} from './+types/_index';
-import {LeafAtrium} from '~/components/LeafAtrium';
+import {LeafEntryGateway} from '~/components/LeafEntryGateway';
+import {loadEntryHomepage} from '~/lib/entry-home.server';
+import entryStyles from '~/styles/entry-gateway.css?url';
 
-type HomepageImage = {
-  id: string;
-  url: string;
-  altText: string | null;
-  width: number | null;
-  height: number | null;
-};
-
-type HomepageMoney = {
-  amount: string;
-  currencyCode: CurrencyCode;
-};
-
-type HomepageProduct = {
-  id: string;
-  title: string;
-  handle: string;
-  vendor: string;
-  featuredImage?: HomepageImage | null;
-  priceRange: {minVariantPrice: HomepageMoney};
-};
-
-type HomepageQuery = {
-  collection: {
-    id: string;
-    title: string;
-    description: string;
-    image?: HomepageImage | null;
-    products: {nodes: HomepageProduct[]};
-  } | null;
-};
-
+// Keep the established home URL and metadata. This PR changes the entry UX only.
 export const meta: Route.MetaFunction = () => [
   {title: 'Substrate, Pflanzenlicht & Beratung | LEAFerservice'},
-  {
-    name: 'description',
-    content:
-      'LEAFerservice verbindet eigene Substratmischungen, einen Substrat-Konfigurator, Pflanzenlicht, Bewässerung und Pflanzenwissen mit dem KI-Assistenten LEAF.',
-  },
+  {name: 'description', content: 'LEAFerservice verbindet eigene Substratmischungen, einen Substrat-Konfigurator, Pflanzenlicht, Bew\u00e4sserung und Pflanzenwissen mit dem KI-Assistenten LEAF.'},
 ];
+export const links: Route.LinksFunction = () => [{rel: 'stylesheet', href: entryStyles}];
 
 export async function loader({context}: Route.LoaderArgs) {
-  const homepage = await context.storefront.query<HomepageQuery>(HOMEPAGE_QUERY, {
-    cache: context.storefront.CacheShort(),
-  });
-
-  return {
-    substrateCollection: homepage.collection,
-  };
+  return loadEntryHomepage(context);
 }
 
 export default function Homepage() {
@@ -229,26 +189,6 @@ export default function Homepage() {
       </aside>
     </main>
   );
+  const {substrateCollection, stories, heroImage} = useLoaderData<typeof loader>();
+  return <LeafEntryGateway locale="de" heroImage={heroImage} stories={stories} products={substrateCollection?.products.nodes ?? []} />;
 }
-
-const HOMEPAGE_QUERY = `#graphql
-  query LeafHomepage($country: CountryCode, $language: LanguageCode)
-  @inContext(country: $country, language: $language) {
-    collection(handle: "substratwelt-pflanzsubstrate-mischungen-zusatze") {
-      id
-      title
-      description
-      image { id url altText width height }
-      products(first: 6) {
-        nodes {
-          id
-          title
-          handle
-          vendor
-          featuredImage { id url altText width height }
-          priceRange { minVariantPrice { amount currencyCode } }
-        }
-      }
-    }
-  }
-` as const;

@@ -3,6 +3,7 @@ Renders the shared LEAF advisor. Supabase supplies all options, selection valida
 @param {collection} [collection] - Current collection in collection mode.
 @param {string} section_id - Parent section id for anchor targets.
 @param [world_blocks] - Homepage collection blocks used as product worlds.
+@param {string} [products_anchor] - Prefix for the homepage product grid anchor.
 @param {boolean} [home_mode] - Enables product-world selection across the supplied blocks.
 {% enddoc %}
 
@@ -17,8 +18,10 @@ Renders the shared LEAF advisor. Supabase supplies all options, selection valida
 
   if advisor_home_mode
     assign advisor_collection_handle = ''
-    assign advisor_skip_href = '#HomeJourneyGrid-' | append: section_id
-    assign advisor_all_href = routes.collections_url | append: '/all'
+    assign advisor_skip_href = products_anchor | default: 'HomeJourneyGrid-' | prepend: '#' | append: section_id
+    capture advisor_all_href
+      render 'leaf-localized-url', url: routes.all_products_collection_url
+    endcapture
   else
     assign advisor_skip_href = '#CollectionProducts-' | append: section_id
     assign advisor_all_href = advisor_skip_href
@@ -27,6 +30,7 @@ Renders the shared LEAF advisor. Supabase supplies all options, selection valida
 
 <leaf-guided-advisor
   id="LeafAdvisor"
+  tabindex="-1"
   class="leaf-advisor"
   data-storage-key="leaf-guided-advisor-v2"
   data-home-mode="{% if advisor_home_mode %}true{% else %}false{% endif %}"
@@ -254,6 +258,7 @@ if (!customElements.get('leaf-guided-advisor')) {
         title: node.dataset.title || '',
         url: node.dataset.url || '',
         price: node.dataset.price || '',
+        unitPrice: node.dataset.unitPrice || '',
         priceSort: Number(node.dataset.priceSort || 0),
         image: node.dataset.image || '',
         imageAlt: node.dataset.imageAlt || node.dataset.title || '',
@@ -626,7 +631,7 @@ if (!customElements.get('leaf-guided-advisor')) {
         title.textContent = item.row.title;
         const meta = document.createElement('span');
         const match = selectionCount ? String(item.matched) + '/' + String(selectionCount) + ' ' + (this.dataset.matchLabel || '') : '';
-        meta.textContent = [match, item.row.price].filter(Boolean).join(' · ');
+        meta.textContent = [match, item.row.price, item.row.unitPrice].filter(Boolean).join(' · ');
         copyNode.append(title, meta);
 
         const link = document.createElement('a');
