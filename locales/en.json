@@ -322,6 +322,9 @@
       "variant_check": "Variant details are verified before purchase.",
       "manufacturer_information": "Open manufacturer information",
       "howto_name": "How to use {{ product }}",
+      "details_eyebrow": "Product knowledge",
+      "details_heading": "Features and use",
+      "guides": "Guides and product knowledge"
       "guides": "Related guides",
       "details_eyebrow": "KNOWLEDGE FOR YOUR CHOICE",
       "details_heading": "Product details and use"
