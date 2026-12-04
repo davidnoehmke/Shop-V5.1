@@ -1,12 +1,35 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "sections": {
+    "breadcrumbs": {
+      "type": "leaf-breadcrumbs",
+      "settings": {}
+    },
     "main": {
       "type": "leaferservice-product",
-      "blocks": {},
-      "block_order": [],
       "settings": {
         "show_vendor": true
       }
+    },
+    "decision": {
+      "type": "leaf-product-decision",
+      "settings": {}
+    },
+    "component_signature": {
+      "type": "leaf-component-signature",
+      "settings": {}
+    },
+    "recipe": {
+      "type": "product-recipe",
+      "settings": {}
     },
     "seo_details": {
       "type": "product-seo-details",
@@ -14,42 +37,44 @@
     },
     "cross_sell": {
       "type": "product-cross-sell",
-      "settings": {}
-    },
-    "breadcrumbs": {
-      "type": "leaf-breadcrumbs",
-      "settings": {}
-    },
-    "decision": {
-      "type": "leaf-product-decision",
-      "settings": {}
-    },
-    "recipe": {
-      "type": "product-recipe",
-      "settings": {}
-    },
-    "component_signature": {
-      "type": "leaf-component-signature",
-      "settings": {}
+      "settings": {
+        "heading": "",
+        "collection": "",
+        "limit": 4
+      }
     },
     "loox_reviews": {
       "type": "apps",
+      "disabled": true,
+      "settings": {}
+    },
+    "1793566691bdb4dc08": {
+      "type": "apps",
+      "settings": {}
+    },
+    "1796293469ea1ab450": {
+      "type": "apps",
       "blocks": {
-        "loox_product_reviews": {
-          "type": "shopify://apps/loox-reviews/blocks/loox-dynamic-section/5c3b337f-fd14-4df5-b1d6-80ec13e6e28e",
+        "loox_reviews_loox_rating_TNWFh3": {
+          "type": "shopify://apps/loox-reviews/blocks/loox-rating/5c3b337f-fd14-4df5-b1d6-80ec13e6e28e",
           "settings": {
-            "only_photos": false,
-            "aggregated": false,
-            "hide_thumbnails": false,
-            "maxwidth": 1280
+            "contentSize": 16,
+            "pattern": "",
+            "hideText": true,
+            "alignment": "center",
+            "layout": "",
+            "textColor": "",
+            "starColor": "",
+            "showAllReviews": true,
+            "looxOpenFloatingWidget": false,
+            "emptyRatingWidget": false
           }
         }
       },
       "block_order": [
-        "loox_product_reviews"
+        "loox_reviews_loox_rating_TNWFh3"
       ],
-      "settings": {},
-      "disabled": true
+      "settings": {}
     }
   },
   "order": [
@@ -60,6 +85,8 @@
     "recipe",
     "seo_details",
     "cross_sell",
-    "loox_reviews"
+    "loox_reviews",
+    "1793566691bdb4dc08",
+    "1796293469ea1ab450"
   ]
 }

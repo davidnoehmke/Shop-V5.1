@@ -1,7 +1,25 @@
 <!doctype html>
 <html lang="{{ request.locale.iso_code }}">
   <head>
+{% assign leaf_emits_native_title = false %}
+{% assign leaf_emits_native_description = false %}
 {% include 'booster-seo' %}
+{% if request.page_type == 'page' and template.suffix == 'grow-calendar' %}
+  {% assign leaf_emits_native_title = true %}
+  {% assign leaf_emits_native_description = true %}
+{% else %}
+  {% include 'booster-seo' %}
+{% endif %}
+{% if request.page_type == 'page' %}
+  {% case template.suffix %}
+    {% when 'grow-calendar', 'nature-explorer' %}
+      {% assign leaf_emits_native_title = true %}
+      {% assign leaf_emits_native_description = true %}
+  {% endcase %}
+{% endif %}
+{% unless leaf_emits_native_title %}
+  {% include 'booster-seo' %}
+{% endunless %}
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="theme-color" content="{{ settings.accent_color }}">
@@ -52,11 +70,25 @@
         endif
       endif
 
+      if request.page_type == 'page' and template.suffix == 'nature-explorer'
+        assign seo_page_title = 'nature_explorer.seo.title' | t
+        assign seo_page_description = 'nature_explorer.seo.description' | t
+      endif
+
       assign seo_page_title_downcase = seo_page_title | downcase
     %}
 
     {% comment %}<title>{{ seo_page_title }}{% unless seo_page_title_downcase contains 'leaferservice' %} · {{ shop.name }}{% endunless %}</title>{% endcomment %}
     {% if seo_page_description != blank %}{% comment %}<meta name="description" content="{{ seo_page_description | escape }}">{% endcomment %}{% endif %}
+    {% if request.page_type == 'page' and template.suffix == 'grow-calendar' %}
+      <title>{{ seo_page_title | escape }}{% unless seo_page_title_downcase contains 'leaferservice' %} · {{ shop.name | escape }}{% endunless %}</title>
+      {% if seo_page_description != blank %}<meta name="description" content="{{ seo_page_description | escape }}">{% endif %}
+    {% if leaf_emits_native_title %}
+      <title>{{ seo_page_title | escape }}{% unless seo_page_title_downcase contains 'leaferservice' %} · {{ shop.name | escape }}{% endunless %}</title>
+    {% endif %}
+    {% if leaf_emits_native_description and seo_page_description != blank %}
+      <meta name="description" content="{{ seo_page_description | escape }}">
+    {% endif %}
     {% render 'seo-meta', seo_title: seo_page_title, seo_description: seo_page_description %}
     {% render 'structured-content-seo', seo_title: seo_page_title, seo_description: seo_page_description %}
 
@@ -131,10 +163,21 @@
     {{ 'leaf-home-refresh.css' | asset_url | stylesheet_tag }}
     {{ 'leaferservice-level-up.css' | asset_url | stylesheet_tag }}
     {{ 'leaf-premium-facelift.css' | asset_url | stylesheet_tag }}
+    {{ 'leaf-enterprise-v63.css' | asset_url | stylesheet_tag }}
     <style>
       :root { --background: {{ settings.background_color }}; --surface: {{ settings.surface_color }}; --text: {{ settings.text_color }}; --muted: {{ settings.muted_color }}; --accent: {{ settings.accent_color }}; --accent-soft: {{ settings.accent_soft_color }}; --border: color-mix(in srgb, var(--text), transparent 86%); --page-width: 1240px; --radius: 0px; --radius-large: 0px; --heading-font: "Helvetica Neue", Helvetica, Arial, sans-serif; --shadow-soft: 0 18px 50px color-mix(in srgb, var(--text), transparent 90%); --ease-out: cubic-bezier(.16, 1, .3, 1); --space-section: clamp(3.5rem, 7vw, 7rem); interpolate-size: allow-keywords; }
       *, *::before, *::after { box-sizing: border-box; }
-      html { scroll-behavior: smooth; }
+      html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
+      /* Native same-origin page transitions: progressive enhancement, no JS navigation interception. */
+      @view-transition { navigation: auto; }
+      @keyframes leaf-page-enter { from { opacity: .84; } to { opacity: 1; } }
+      @keyframes leaf-page-exit { from { opacity: 1; } to { opacity: .96; } }
+      ::view-transition-old(root) { animation: 110ms ease-out both leaf-page-exit; }
+      ::view-transition-new(root) { animation: 190ms ease-out both leaf-page-enter; }
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .01ms; }
+      }
       body { margin: 0; background: var(--background); color: var(--text); font-family: "Helvetica Neue", Helvetica, Arial, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 15px; line-height: 1.55; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
       body, a, button, input, select { color: var(--text); }
       img, svg { display: block; max-width: 100%; }
@@ -165,6 +208,7 @@
     </style>
     {{ 'leaf-compact-content.css' | asset_url | stylesheet_tag }}
     {{ 'leaf-v7-custom-theme.css' | asset_url | stylesheet_tag }}
+    {{ 'leaf-vercel-feel.css' | asset_url | stylesheet_tag }}
   </head>
   <body class="template-{{ request.page_type | handle }}">
     <a class="skip-link" href="#MainContent">{{ 'accessibility.skip_to_content' | t }}</a>
@@ -192,8 +236,14 @@
     {% render 'leaf-shop-assistant' %}
     {% sections 'footer-group' %}
     <script src="{{ 'cart-forms.js' | asset_url }}" defer></script>
+    {% if request.page_type == 'index' %}
     <script src="{{ 'leaf-home-motion.js' | asset_url }}" defer></script>
+    <script src="{{ 'leaf-conversion-events.js' | asset_url }}" defer></script>
+    {% if request.page_type == 'index' %}
+      <script src="{{ 'leaf-home-motion.js' | asset_url }}" defer></script>
+    {% endif %}
     <script src="{{ 'leaferservice-level-up.js' | asset_url }}" defer></script>
+    <script src="{{ 'leaf-enterprise-v63.js' | asset_url }}" defer></script>
     <script>
       (() => {
         const marker = 'EMPTY DOM REMOVE PROTECTOR';
@@ -222,20 +272,6 @@
         else start();
       })();
     </script>
-    <script>
-      (() => {
-        const sentinel = 'EMPTY DOM REMOVE PROTECTOR';
-        const clean = (root = document.body) => {
-          const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-          const stale = [];
-          while (walker.nextNode()) {
-            if (walker.currentNode.nodeValue?.trim() === sentinel) stale.push(walker.currentNode);
-          }
-          stale.forEach((node) => node.remove());
-        };
-        clean();
-        new MutationObserver(() => clean()).observe(document.body, { childList: true, subtree: true });
-      })();
-    </script>
   </body>
 </html>
+
