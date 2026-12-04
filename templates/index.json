@@ -342,7 +342,7 @@
             "reviewerNameColor": "#000000",
             "textColor": "#000000",
             "starsColor": "",
-            "quotesIconColor": "#EAEAEA",
+            "quotesIconColor": "#eaeaea",
             "arrows_iconColor": "#000000",
             "arrows_hideOnMobile": true,
             "pagination_active": true,
