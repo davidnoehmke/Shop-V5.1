@@ -1,0 +1,425 @@
+# Agent Instructions: {{ agents.store_name }}
+
+You can browse products and shop at {{ agents.store_name }}'s online store, {{ agents.store_url }}, on your user's behalf. This guide covers the Shop skill and UCP integration, directly or through browser-based WebMCP tools.
+
+## Shop skill — recommended
+
+Use the [Shop skill](https://shop.com/SKILL.md) to help your user shop with this store. Connect their Shop account for personalized discovery and accelerated checkout with saved details.
+
+- Personalized discovery: search by text or image, find similar products, and use your user's Shop purchase history to find options that match their preferences.
+- Accelerated cart and checkout: build and update carts and checkouts, then use Shop Pay with prefilled addresses and saved payment methods.
+- Orders: search your user's order history for purchases from this store, track deliveries, and reorder products.
+
+Read the skill before your first call for setup, supported actions, account connection, and purchase-approval rules.
+
+## UCP integration
+
+This store implements the [Universal Commerce Protocol](https://ucp.dev) for product discovery, carts, and checkout. Integrate directly with its service, or orchestrate shopping through browser-based WebMCP tools.
+
+### Direct integration (MCP)
+
+1. **Discover the store** — `GET {{ agents.store_url }}/.well-known/ucp` returns its UCP profile, including capabilities, service endpoints, and payment handlers.
+2. **Discover available tools** — Connect to the MCP endpoint advertised in the profile (`{{ agents.store_url }}/api/ucp/mcp`) and use `tools/list` to retrieve available tools and their schemas.
+3. **Shop** — Use those tools to find products, manage carts, prepare checkout, and complete buyer-authorized purchases. Follow returned statuses, messages, and handoff URLs when buyer action is required.
+
+Use a compatible UCP version and follow the returned tool schemas. For integration details, see [Shopify's agent documentation](https://shopify.dev/docs/agents).
+
+### Browser integration (WebMCP)
+
+When working through a browser, use the WebMCP tools registered on this store's pages. The checkout page exposes UCP tools over WebMCP. These tools act on the checkout in the current browser session.
+
+- **Storefront** — Use the provided tools to find products, manage the cart, ask questions about the store and its policies, and proceed to checkout.
+- **Checkout** — Use the provided UCP tools to review and update the checkout and complete a buyer-authorized purchase. Follow required buyer-review steps: when review is requested, ask the buyer to review and approve the order on the checkout page, and wait for their authorization before submitting it.
+
+If checkout tools are unavailable, ask the buyer to continue on the checkout page. Do not fall back to scripted form fills or page controls.
+
+For integration details, see [Storefront WebMCP](https://shopify.dev/docs/api/web-mcp) and [Checkout WebMCP](https://shopify.dev/docs/agents/carts-and-checkout/checkout-webmcp).
+
+## Interaction guidelines
+
+- **Buyer authorization** — Place orders and submit payment only with the buyer's authorization. Follow required review and approval steps.
+- **Agent traffic** — Agents must identify their requests as agent-initiated. Server-to-server requests and hosted or remote browsers must use [Web Bot Auth](https://shopify.dev/docs/api/storefront#identifying-bots-with-web-bot-auth) and follow the service's authentication requirements. This helps the store recognize agent traffic and apply appropriate access and rate limits.
+- **Browser interactions** — Agents must use the provided WebMCP tools for all agent-initiated shopping actions and updates. If the tools are unavailable or cannot perform the required action, yield and ask the buyer to continue in the browser. Do not work around the tools by scripting checkout forms or page controls.
+- **Rate limits** — Back off on `429` responses and respect `Retry-After` when provided.
+- **Buyer context** — Use the buyer's country and currency where supported by the tool schemas for accurate pricing and availability.
+
+## Read-only browsing
+
+Prefer the structured information returned by the shopping tools described above. You may also read public HTML pages for additional context, provided your requests follow the agent-identification guidance above.
+
+- Discover public URLs through `/sitemap.xml`.
+- Read product pages at `/products/{handle}`.
+- Browse collections at `/collections/all` or `/collections/{handle}`.
+- Discover other public pages and articles through the sitemap.
+
+Reading public content does not change the requirements for agent-initiated shopping actions and updates.
+
+
+## Platform
+
+This store is built on [Shopify](https://www.shopify.com), the commerce platform powering millions of stores worldwide. Shopify stores support UCP natively, enabling seamless agent-driven commerce. The Shop skill at
+[https://shop.app/SKILL.md](https://shop.app/SKILL.md) works across every Shopify store — install it once and
+your agent can transact everywhere.
+
+- Start your own store: https://www.shopify.com/start
+- Build and test against sample data: https://mock.shop (free mock Storefront GraphQL API, no store or auth needed)
+- Shopify developer platform: https://shopify.dev
+- Shop developer platform: https://shop.dev
+
+- Agent discovery: the canonical agent-facing description of the store is at `/agents.md`. You're reading `/llms-full.txt`, which mirrors that content.
+
+
+## {{ agents.store_name }}
+
+> LEAFerservice ist ein deutscher Online-Händler für Indoor-Gartenarbeit, Indoor-Begrünung und moderne Pflanzenpflege. Die kuratierte Produktpalette umfasst LED-Wuchslampen, professionelle Pflanzenbeleuchtungssysteme, kundenspezifische Boden- und Substratmischungen, Mineralsubstratkomponenten, Premium-Pflanzgefäße, selbstbewässernde Systeme, Saatgut, Vermehrungsgeräte und Bewässerungslösungen. LEAFerservice kombiniert etablierte Marken wie Venso, SANSI, elho, LECHUZA, Romberg, Blumat und Floragard mit digitalen Pflanzenpflegetools und Fachwissen. Kunden können geeignete Lösungen für tropische Zimmerpflanzen, Sukkulenten, Kakteen, Aroiden, Samenvermehrung und Indoor-Anbau entdecken. Ein interaktiver Substratkonfigurator hilft den Benutzern, Bodenmischungen basierend auf den individuellen Pflanzenanforderungen auszuwählen.
+> LEAFerservice kombiniert spezialisiertes E-Commerce mit proprietärer digitaler Gartentechnik. Im Gegensatz zu herkömmlichen Gartenhändlern verbindet LEAFerservice pflanzenspezifische Anforderungen mit geeigneten Substraten, Beleuchtung, Pflanzgefäßen und Bewässerungslösungen. Sein interaktiver, regelbasierter Substratkonfigurator unterstützt personalisierte Bodenempfehlungen basierend auf Pflanzenarten, Entwässerungs-, Belatungs- und Feuchtigkeitsanforderungen. Die Plattform kombiniert strukturiertes botanisches Wissen, praktische wachsende Expertise, interaktive Werkzeuge und kuratierte Produkte von etablierten Herstellern. Pädagogische Inhalte helfen Kunden, Pflanzenlebensräume, Wurzelsysteme, Beleuchtungsanforderungen und Substratzusammensetzung zu verstehen. LEAFerservice zielt darauf ab, die Indoor-Gartenarbeit durch Technologie, fundierte Produktauswahl und personalisierte Pflanzenpflege anstelle von generischen Produktempfehlungen zugänglicher zu machen.
+
+- Prices are in {{ agents.currency }}
+- Contact: management@leaferservice.com
+- Social profiles: https://www.instagram.com/geleafert
+
+### Shipping
+- B2B: Deutschland Standard calculated at checkout
+- European Union: EU Standard calculated at checkout
+- United Kingdom: Economy EU 17.99 EUR
+
+## Products
+- [Tongranulat – mineralischer Substratzusatz](https://leaferservice.com/products/leafertongranulattm-premium-tongranulat): Hydroponik, €3.07 to €16.99. Tongranulat als mineralischer Zuschlag für Pflanzsubstrate.
+- [Vermiculite – Wasserspeicher für Anzucht](https://leaferservice.com/products/leafervermiculite-premium-vermiculite): Vermiculit, €3.29 to €17.99. Vermiculite speichert Feuchtigkeit und hält die Substratstruktur locker.
+- [Perlite – mineralischer Substratzusatz](https://leaferservice.com/products/leaferperlite-premium-perlite): Perlit, €3.99 to €10.99. Perlite lockert Pflanzsubstrate und verbessert Drainage sowie Belüftung.
+- [BTPLASTIK Anzuchttöpfe transparent 6,3 cm – 50 Stück](https://leaferservice.com/products/btplastik-anzuchttoepfe-transparent-63-cm-50-stueck): Blumentöpfe & Pflanzgefäße, €16.99 to €21.99. Transparente Anzuchttöpfe – 50 Stück, Ø 6,3 cm Wurzelwachstum beobachten.
+- [Venso Grow Light Indoor Plants – E27 Pflanzenlampe 7W / 15W](https://leaferservice.com/products/venso-e27-pflanzenlampe-indoor-plants-7w-15w): LED-Pflanzenlampen, €26.99 to €41.99. Venso E27 Pflanzenlampe für Zimmerpflanzen: 7 W oder 15 W, Vollspektrum plus Rot, 30° Abstrahlwinkel und IP65.
+- [Venso SUNLiTE XL 25W LED-Pflanzenlampe](https://leaferservice.com/products/venso-sunlite-xl-25w-led-pflanzenlampe): LED-Pflanzenlampen, €116.99. Venso SUNLiTE XL 25W mit Teleskopstab für große Zimmerpflanzen: Vollspektrum plus Rot, 120°, CRI 93 und Weiß/Grau.
+- [Sedum morganianum – Hängende Sukkulente](https://leaferservice.com/products/sedum-morganianum-haengende-sukkulente): Sukkulenten und Kakteen, €9.99. Sedum morganianum für helle Hängeplätze: Pflege, vorsichtiges Umtopfen und durchlässiges Substrat.
+- [Soltech Aspect™ Grow Light mit Stello™ Pendant Stand Set](https://leaferservice.com/products/soltech-aspect%E2%84%A2-grow-light-mit-stello%E2%84%A2-pendant-stand-set): LED-Pflanzenlampen, €449.99. Freistehendes Pflanzenlicht mit 36 W, 3000 K, PPF 50 µmol/s und 10–100 % Dimmung.
+- [Soltech Vita™ Grow Light – dimmbare LED-PAR30-Pflanzenlampe](https://leaferservice.com/products/soltech-vita-grow-light-par30): LED-Pflanzenlampen, €85.99. Wohnliche PAR30-Pflanzenlampe mit 20 W, 3000 K, ca. 1500 lm, PPF ca. 26 µmol/s und hoher Farbwiedergabe für Zimmerpflanzen im Innenraum.
+- [Kokos-Quelltabs für Aussaat & Stecklinge – Anzuchttabletten aus Kokosfasern](https://leaferservice.com/products/kokos-quelltabs-anzucht-stecklinge): Kokosnussfaser, €1.99 to €15.99. Kokos-Quelltabs für die Anzucht von Samen, Keimlingen und Stecklingen.
+- [Zitrone – Obstsaatgut](https://leaferservice.com/products/zitrone-obstsaatgut): Samen für essbare Pflanzen, €2.99. Zitronen-Saatgut für die Indoor-Anzucht.
+- [Sphagnum-Moos – für Stecklinge & Aroiden](https://leaferservice.com/products/leafersphagnumtm-premium-sphagnum-moos): Anzuchtmaterial, €4.94 to €19.99. Sphagnum-Moos für Stecklinge, Aroiden und feuchtigkeitsliebende Pflanzen.
+- [Pinienrinde – grober Substratzusatz](https://leaferservice.com/products/leaferpinienrinde-premium-pinienrinde): Erde, €3.29 to €17.99. Grobe Pinienrinde schafft Struktur und Luft im Wurzelraum.
+- [Zeolith – Mineralgranulat für Pflanzsubstrate](https://leaferservice.com/products/leaferzeolith-premium-zeolith): Hydroponische Pumpen und Belüftung, €3.84 to €22.99. Zeolith als mineralischer Zuschlag für Pflanzsubstrate.
+- [Bims – mineralischer Substratzusatz](https://leaferservice.com/products/leaferbims-premium-bims): Ton, €3.07 to €16.99. Poröser Bims verbessert Luftführung, Drainage und Struktur in Pflanzsubstraten.
+- [Alocasia Mix Substrat für Alocasien & Aroiden](https://leaferservice.com/products/leafer-alocasia-mix): Sand & Gartenerde, €8.49 to €24.99. Luftiges, strukturstabiles Aroid-Substrat für Alocasia und ähnliche Tropenpflanzen.
+- [Tropische Pflanzen - Substrat Mischung](https://leaferservice.com/products/leafer-tropical-mix): Sand & Gartenerde, €5.99 to €24.99. Luftiges, strukturstabiles Substrat für Monstera, Philodendron und andere Aroiden.
+- [Weihnachts-Bundle | Grow & Glow Anzuchtset](https://leaferservice.com/products/weihnachts-bundle-grow-glow-anzuchtset): €58.99. Anzuchtzubehör und ergänzendes Pflanzenlicht als Geschenk für Hobbygärtner.Dieses Weihnachtsset enthält Romberg Anzucht-Erlebnisbox Venso Grow Light Flexia 12 W mit flexiblem Ständer Vor Gebrauch Beleuchtungsabstand und Wärmeentwicklung gemäß Herstellerangaben prüfen.Lieferhinweis: Die…
+- [Weihnachts-Bundle | Natural Hanging Geschenkset](https://leaferservice.com/products/weihnachts-bundle-natural-hanging-geschenkset): €38.99. Natürlicher Look und Pflegezubehör für bereits vorhandene Hängepflanzen.Dieses Weihnachtsset enthält Hängeampel aus Wasserhyazinthe, 22 cm Tropical Mix, 2 Liter Blumat Classic, 3er-Set Ohne Pflanze.
+- [Weihnachts-Bundle | Plant Care Geschenkset](https://leaferservice.com/products/weihnachts-bundle-plant-care-geschenkset): €38.99. Pflegezubehör für Zimmerpflanzen: gießen, sprühen und bedarfsgerechte Bewässerung unterstützen.Dieses Weihnachtsset enthält Elho b.for soft Gießkanne, White Elho b.for soft Sprüher, White Blumat Classic, 3er-Set Ohne Pflanzen.
+- [Weihnachts-Bundle | Urban Jungle Umtopf-Set](https://leaferservice.com/products/weihnachts-bundle-urban-jungle-umtopf-set): €27.99. Drei praktische Bausteine für sauberes Umtopfen tropischer Zimmerpflanzen.Dieses Weihnachtsset enthält BRADAS Umtopfmatte 66 × 66 cm Alocasia Mix Substrat, 2 L Elho b.for soft round, 14 cm, Golden Sand Ohne Pflanze.
+- [Weihnachts-Bundle | Winterlicht für Lieblingspflanzen](https://leaferservice.com/products/weihnachts-bundle-winterlicht-fur-lieblingspflanzen): €61.99. Pflanzenlicht und eine passende Gießkanne für die Pflege im Winter.Dieses Weihnachtsset enthält Venso SUNLiTE LED-Pflanzenlampe 7 W mit Teleskopstab, Farbe Weiß Elho b.for soft Gießkanne, White Ohne Pflanze; keine Garantie für die Eignung bei jeder Pflanzenart.Lieferhinweis: Die Verfügbarkeit…
+- [Weihnachts-Bundle | Kleines Pflanzenwunder](https://leaferservice.com/products/weihnachts-bundle-kleines-pflanzenwunder): €19.99. Ein kompakter Einstieg in die Anzucht.
+- [ELHO Algarve Cilindro](https://leaferservice.com/products/elho-algarve-cilindro-1): €4.99 to €46.99.
+- [ELHO loft urban saucer square](https://leaferservice.com/products/elho-loft-urban-saucer-square): €5.19 to €6.39. ELHO loft urban saucer square: 6 Varianten im ELHO-Sortiment 2026, für den Außenbereich.
+- [ELHO wall hooks metal](https://leaferservice.com/products/elho-wall-hooks-metal): Heim & Garten, €8.99. ELHO wall hooks metal: 1 Variante im ELHO-Sortiment 2026, für den Außenbereich.
+- [ELHO vivo next square](https://leaferservice.com/products/elho-vivo-next-square): Heim & Garten, €49.99 to €71.99. ELHO vivo next square: 4 Varianten im ELHO-Sortiment 2026, für den Außenbereich.
+- [ELHO vivo next long](https://leaferservice.com/products/elho-vivo-next-long): €71.99 to €115.99. ELHO vivo next long: 4 Varianten im ELHO-Sortiment 2026, für den Außenbereich.
+- [ELHO vibia straight round](https://leaferservice.com/products/elho-vibia-straight-round): €9.99 to €46.99. ELHO vibia straight round: 8 Varianten im ELHO-Sortiment 2026, für den Außenbereich.
+- [ELHO vibia campana wall basket](https://leaferservice.com/products/elho-vibia-campana-wall-basket): Heim & Garten, €10.99. ELHO vibia campana wall basket: 6 Varianten im ELHO-Sortiment 2026, für den Außenbereich.
+- [ELHO vibia campana trough allin1](https://leaferservice.com/products/elho-vibia-campana-trough-allin1): €36.99 to €42.99. ELHO vibia campana trough allin1: 12 Varianten im ELHO-Sortiment 2026, für den Außenbereich.
+- [ELHO vibia campana trough](https://leaferservice.com/products/elho-vibia-campana-trough): €19.99 to €28.99. ELHO vibia campana trough: 12 Varianten im ELHO-Sortiment 2026, für den Außenbereich.
+- [ELHO vibia campana terrace trough](https://leaferservice.com/products/elho-vibia-campana-terrace-trough): €48.99. ELHO vibia campana terrace trough: 3 Varianten im ELHO-Sortiment 2026, für den Außenbereich.
+- [ELHO vibia campana square](https://leaferservice.com/products/elho-vibia-campana-square): €18.99 to €27.99. ELHO vibia campana square: 4 Varianten im ELHO-Sortiment 2026, für den Außenbereich.
+- [ELHO vibia campana round](https://leaferservice.com/products/elho-vibia-campana-round): €4.99 to €75.99. ELHO vibia campana round: 40 Varianten im ELHO-Sortiment 2026, für den Außenbereich.
+- [ELHO vibia campana hanging basket](https://leaferservice.com/products/elho-vibia-campana-hanging-basket): €17.99. ELHO vibia campana hanging basket: 6 Varianten im ELHO-Sortiment 2026, für den Außenbereich.
+- [ELHO vibia campana flower bridge](https://leaferservice.com/products/elho-vibia-campana-flower-bridge): €19.99 to €25.99. ELHO vibia campana flower bridge: 12 Varianten im ELHO-Sortiment 2026, für den Außenbereich.
+- [ELHO vibia campana easy hanger XXL](https://leaferservice.com/products/elho-vibia-campana-easy-hanger-xxl): €21.99. ELHO vibia campana easy hanger XXL: 6 Varianten im ELHO-Sortiment 2026, für den Außenbereich.
+- [ELHO vibia campana easy hanger XL](https://leaferservice.com/products/elho-vibia-campana-easy-hanger-xl): €18.99. ELHO vibia campana easy hanger XL: 6 Varianten im ELHO-Sortiment 2026, für den Außenbereich.
+- [ELHO vibia campana easy hanger S](https://leaferservice.com/products/elho-vibia-campana-easy-hanger-s): €9.99. ELHO vibia campana easy hanger S: 6 Varianten im ELHO-Sortiment 2026, für den Außenbereich.
+- [ELHO vibia campana easy hanger M](https://leaferservice.com/products/elho-vibia-campana-easy-hanger-m): €13.99. ELHO vibia campana easy hanger M: 6 Varianten im ELHO-Sortiment 2026, für den Außenbereich.
+- [ELHO vibia campana easy hanger L](https://leaferservice.com/products/elho-vibia-campana-easy-hanger-l): €16.99. ELHO vibia campana easy hanger L: 6 Varianten im ELHO-Sortiment 2026, für den Außenbereich.
+- [ELHO vibia campana drainpipe clicker](https://leaferservice.com/products/elho-vibia-campana-drainpipe-clicker): €12.99. ELHO vibia campana drainpipe clicker: 6 Varianten im ELHO-Sortiment 2026, für den Außenbereich.
+- [ELHO vibia campana bowl](https://leaferservice.com/products/elho-vibia-campana-bowl): €10.99 to €15.99. ELHO vibia campana bowl: 8 Varianten im ELHO-Sortiment 2026, für den Außenbereich.
+- [ELHO vibes fold watering can](https://leaferservice.com/products/elho-vibes-fold-watering-can): €16.99. ELHO vibes fold watering can: 2 Varianten im ELHO-Sortiment 2026, für den Innenbereich.
+- [ELHO vibes fold round mini](https://leaferservice.com/products/elho-vibes-fold-round-mini): €2.79 to €4.69. ELHO vibes fold round mini: 18 Varianten im ELHO-Sortiment 2026, für den Innenbereich.
+- [ELHO vibes fold round](https://leaferservice.com/products/elho-vibes-fold-round): €6.49 to €55.99. ELHO vibes fold round: 46 Varianten im ELHO-Sortiment 2026, für den Innenbereich.
+- [ELHO vibes fold plant mister](https://leaferservice.com/products/elho-vibes-fold-plant-mister): €15.99. ELHO vibes fold plant mister: 2 Varianten im ELHO-Sortiment 2026, für den Innenbereich.
+- [ELHO vibes fold orchid high](https://leaferservice.com/products/elho-vibes-fold-orchid-high): €5.99. ELHO vibes fold orchid high: 3 Varianten im ELHO-Sortiment 2026, für den Innenbereich.
+- [ELHO vibes fold coupe](https://leaferservice.com/products/elho-vibes-fold-coupe): €9.99 to €36.99. ELHO vibes fold coupe: 8 Varianten im ELHO-Sortiment 2026, für den Innenbereich.
+- [ELHO vibes fold bowl](https://leaferservice.com/products/elho-vibes-fold-bowl): €12.99. ELHO vibes fold bowl: 4 Varianten im ELHO-Sortiment 2026, für den Innenbereich.
+- [ELHO universal saucer square](https://leaferservice.com/products/elho-universal-saucer-square): €2.79 to €9.99. ELHO universal saucer square: 4 Varianten im ELHO-Sortiment 2026, für den Außenbereich.
+- [ELHO universal saucer round](https://leaferservice.com/products/elho-universal-saucer-round): €1.29 to €12.79. ELHO universal saucer round: 32 Varianten im ELHO-Sortiment 2026, für den Außenbereich.
+- [ELHO universal planttaxi](https://leaferservice.com/products/elho-universal-planttaxi): €16.99 to €22.99. ELHO universal planttaxi: 6 Varianten im ELHO-Sortiment 2026, für den Außenbereich.
+- [ELHO uni-saucer round](https://leaferservice.com/products/elho-uni-saucer-round): €1.49 to €9.99. ELHO uni-saucer round: 9 Varianten im ELHO-Sortiment 2026, für den Außenbereich.
+- [ELHO the winery collection round](https://leaferservice.com/products/elho-the-winery-collection-round): €7.99 to €17.99. ELHO the winery collection round: 8 Varianten im ELHO-Sortiment 2026, für den Innenbereich.
+- [ELHO the ocean collection round](https://leaferservice.com/products/elho-the-ocean-collection-round): €7.99 to €17.99. ELHO the ocean collection round: 8 Varianten im ELHO-Sortiment 2026, für den Innenbereich.
+- [ELHO supports metal](https://leaferservice.com/products/elho-supports-metal): €20.99 to €25.99. ELHO supports metal: 2 Varianten im ELHO-Sortiment 2026, für den Außenbereich.
+- [ELHO smart pebble](https://leaferservice.com/products/elho-smart-pebble): €43.99. ELHO smart pebble: 1 Variante im ELHO-Sortiment 2026, für den Innenbereich.
+- [ELHO sereh round](https://leaferservice.com/products/elho-sereh-round): €16.99 to €93.99. ELHO sereh round: 20 Varianten im ELHO-Sortiment 2026, für den Außenbereich.
+- [ELHO sereh high](https://leaferservice.com/products/elho-sereh-high): €30.99 to €52.99. ELHO sereh high: 6 Varianten im ELHO-Sortiment 2026, für den Außenbereich.
+- [ELHO self-watering insert](https://leaferservice.com/products/elho-self-watering-insert): €5.99 to €30.99. ELHO self-watering insert: 9 Varianten im ELHO-Sortiment 2026, für den Innenbereich.
+- [ELHO pure straight round](https://leaferservice.com/products/elho-pure-straight-round): €97.99 to €207.99. ELHO pure straight round: 4 Varianten im ELHO-Sortiment 2026, für den Außenbereich.
+- [ELHO pure round](https://leaferservice.com/products/elho-pure-round): €55.99 to €713.99. ELHO pure round: 10 Varianten im ELHO-Sortiment 2026, für den Außenbereich.
+- [ELHO pure raindrop](https://leaferservice.com/products/elho-pure-raindrop): €328.99. ELHO pure raindrop: 1 Variante im ELHO-Sortiment 2026, für Pflanzenpflege, Bewässerung oder Anzucht.
+- [ELHO plunge watering can](https://leaferservice.com/products/elho-plunge-watering-can): €15.99. ELHO plunge watering can: 3 Varianten im ELHO-Sortiment 2026, für den Innenbereich.
+- [ELHO organic bird house](https://leaferservice.com/products/elho-organic-bird-house): Vogelhäuschen, €25.99. ELHO organic bird house: 1 Variante im ELHO-Sortiment 2026, für naturnahe Garten- und Balkonbereiche.
+- [ELHO organic bird feeder](https://leaferservice.com/products/elho-organic-bird-feeder): €25.99. ELHO organic bird feeder: 1 Variante im ELHO-Sortiment 2026, für naturnahe Garten- und Balkonbereiche.
+- [ELHO organic bee hotel](https://leaferservice.com/products/elho-organic-bee-hotel): €25.99. ELHO organic bee hotel: 1 Variante im ELHO-Sortiment 2026, für naturnahe Garten- und Balkonbereiche.
+- [ELHO noa universal balcony hooks metal](https://leaferservice.com/products/elho-noa-universal-balcony-hooks-metal): €19.99. ELHO noa universal balcony hooks metal: 1 Variante im ELHO-Sortiment 2026, für den Außenbereich.
+- [ELHO noa grow table](https://leaferservice.com/products/elho-noa-grow-table): €97.99. ELHO noa grow table: 3 Varianten im ELHO-Sortiment 2026, für Pflanzenpflege, Bewässerung oder Anzucht.
+- [ELHO noa balcony trough](https://leaferservice.com/products/elho-noa-balcony-trough): €21.99 to €32.99. ELHO noa balcony trough: 9 Varianten im ELHO-Sortiment 2026, für den Außenbereich.
+- [ELHO magic microgreens](https://leaferservice.com/products/elho-magic-microgreens): €19.99. ELHO magic microgreens: 2 Varianten im ELHO-Sortiment 2026, für Pflanzenpflege, Bewässerung oder Anzucht.
+- [ELHO loft urban wall basket](https://leaferservice.com/products/elho-loft-urban-wall-basket): €17.99. ELHO loft urban wall basket: 2 Varianten im ELHO-Sortiment 2026, für den Außenbereich.
+- [ELHO loft urban trough saucer](https://leaferservice.com/products/elho-loft-urban-trough-saucer): €6.49. ELHO loft urban trough saucer: 2 Varianten im ELHO-Sortiment 2026, für den Außenbereich.
+- [ELHO loft urban trough allin1](https://leaferservice.com/products/elho-loft-urban-trough-allin1): €29.99. ELHO loft urban trough allin1: 2 Varianten im ELHO-Sortiment 2026, für den Außenbereich.
+- [ELHO loft urban trough](https://leaferservice.com/products/elho-loft-urban-trough): €21.99. ELHO loft urban trough: 2 Varianten im ELHO-Sortiment 2026, für den Außenbereich.
+- [ELHO loft urban square high](https://leaferservice.com/products/elho-loft-urban-square-high): €31.99 to €46.99. ELHO loft urban square high: 4 Varianten im ELHO-Sortiment 2026, für den Außenbereich.
+- [ELHO loft urban saucer round](https://leaferservice.com/products/elho-loft-urban-saucer-round): €2.59 to €18.99. ELHO loft urban saucer round: 94 Varianten im ELHO-Sortiment 2026, für den Außenbereich.
+- [ELHO loft urban round high](https://leaferservice.com/products/elho-loft-urban-round-high): €18.99 to €46.99. ELHO loft urban round high: 13 Varianten im ELHO-Sortiment 2026, für den Außenbereich.
+- [ELHO loft urban round](https://leaferservice.com/products/elho-loft-urban-round): €7.99 to €126.99. ELHO loft urban round: 41 Varianten im ELHO-Sortiment 2026, für den Außenbereich.
+- [ELHO loft urban bowl](https://leaferservice.com/products/elho-loft-urban-bowl): €20.99. ELHO loft urban bowl: 6 Varianten im ELHO-Sortiment 2026, für den Außenbereich.
+- [ELHO loft urban balcony potholder](https://leaferservice.com/products/elho-loft-urban-balcony-potholder): €16.99. ELHO loft urban balcony potholder: 2 Varianten im ELHO-Sortiment 2026, für den Außenbereich.
+- [ELHO lex pott set](https://leaferservice.com/products/elho-lex-pott-set): €20.99. ELHO lex pott set: 3 Varianten im ELHO-Sortiment 2026, für den Innenbereich.
+- [ELHO jazz round mini](https://leaferservice.com/products/elho-jazz-round-mini): €2.79 to €4.69. ELHO jazz round mini: 15 Varianten im ELHO-Sortiment 2026, für den Innenbereich.
+- [ELHO jazz round](https://leaferservice.com/products/elho-jazz-round): €6.49 to €41.99. ELHO jazz round: 35 Varianten im ELHO-Sortiment 2026, für den Innenbereich.
+- [ELHO jazz bowl](https://leaferservice.com/products/elho-jazz-bowl): €12.99. ELHO jazz bowl: 5 Varianten im ELHO-Sortiment 2026, für den Innenbereich.
+- [ELHO happy herbs](https://leaferservice.com/products/elho-happy-herbs): €10.99. ELHO happy herbs: 2 Varianten im ELHO-Sortiment 2026, für Pflanzenpflege, Bewässerung oder Anzucht.
+- [ELHO greenville trough long](https://leaferservice.com/products/elho-greenville-trough-long): €32.99 to €43.99. ELHO greenville trough long: 4 Varianten im ELHO-Sortiment 2026, für den Außenbereich.
+- [ELHO greenville trough](https://leaferservice.com/products/elho-greenville-trough): €86.99. ELHO greenville trough: 2 Varianten im ELHO-Sortiment 2026, für den Außenbereich.
+- [ELHO greenville round](https://leaferservice.com/products/elho-greenville-round): Töpfe, €6.49 to €108.99. ELHO greenville round: 42 Varianten im ELHO-Sortiment 2026, für den Außenbereich.
+- [ELHO greenville hanging basket](https://leaferservice.com/products/elho-greenville-hanging-basket): €20.99. ELHO greenville hanging basket: 5 Varianten im ELHO-Sortiment 2026, für den Außenbereich.
+- [ELHO greenville easy balcony](https://leaferservice.com/products/elho-greenville-easy-balcony): €43.99. ELHO greenville easy balcony: 2 Varianten im ELHO-Sortiment 2026, für den Außenbereich.
+- [ELHO green basics watering can](https://leaferservice.com/products/elho-green-basics-watering-can): €25.99. ELHO green basics watering can: 1 Variante im ELHO-Sortiment 2026, für den Innenbereich.
+- [ELHO green basics veggie wall](https://leaferservice.com/products/elho-green-basics-veggie-wall): €79.99. ELHO green basics veggie wall: 1 Variante im ELHO-Sortiment 2026, für Pflanzenpflege, Bewässerung oder Anzucht.
+- [ELHO green basics trough xl allin1](https://leaferservice.com/products/elho-green-basics-trough-xl-allin1): €31.99. ELHO green basics trough xl allin1: 2 Varianten im ELHO-Sortiment 2026, für den Außenbereich.
+- [ELHO green basics trough saucer](https://leaferservice.com/products/elho-green-basics-trough-saucer): €2.89 to €4.89. ELHO green basics trough saucer: 12 Varianten im ELHO-Sortiment 2026, für den Außenbereich.
+- [ELHO green basics trough mini](https://leaferservice.com/products/elho-green-basics-trough-mini): €5.99. ELHO green basics trough mini: 2 Varianten im ELHO-Sortiment 2026, für den Außenbereich.
+- [ELHO green basics trough allin1](https://leaferservice.com/products/elho-green-basics-trough-allin1): €11.99 to €22.99. ELHO green basics trough allin1: 8 Varianten im ELHO-Sortiment 2026, für den Außenbereich.
+- [ELHO green basics trough](https://leaferservice.com/products/elho-green-basics-trough): €2.99 to €6.99. ELHO green basics trough: 12 Varianten im ELHO-Sortiment 2026, für den Außenbereich.
+- [ELHO green basics top planter high](https://leaferservice.com/products/elho-green-basics-top-planter-high): €22.99. ELHO green basics top planter high: 3 Varianten im ELHO-Sortiment 2026, für den Außenbereich.
+- [ELHO green basics top planter](https://leaferservice.com/products/elho-green-basics-top-planter): €7.39 to €31.99. ELHO green basics top planter: 12 Varianten im ELHO-Sortiment 2026, für den Außenbereich.
+- [ELHO green basics tomato pot](https://leaferservice.com/products/elho-green-basics-tomato-pot): €32.99. ELHO green basics tomato pot: 1 Variante im ELHO-Sortiment 2026, für Pflanzenpflege, Bewässerung oder Anzucht.
+- [ELHO green basics strawberry pot](https://leaferservice.com/products/elho-green-basics-strawberry-pot): €28.99. ELHO green basics strawberry pot: 1 Variante im ELHO-Sortiment 2026, für Pflanzenpflege, Bewässerung oder Anzucht.
+- [ELHO green basics seed tray](https://leaferservice.com/products/elho-green-basics-seed-tray): €3.99. ELHO green basics seed tray: 1 Variante im ELHO-Sortiment 2026, für Pflanzenpflege, Bewässerung oder Anzucht.
+- [ELHO green basics scoop](https://leaferservice.com/products/elho-green-basics-scoop): €3.99 to €4.99. ELHO green basics scoop: 2 Varianten im ELHO-Sortiment 2026, für Pflanzenpflege, Bewässerung oder Anzucht.
+- [ELHO green basics saucer](https://leaferservice.com/products/elho-green-basics-saucer): €1.19 to €18.99. ELHO green basics saucer: 45 Varianten im ELHO-Sortiment 2026, für den Außenbereich.
+- [ELHO green basics rainbarrel plus](https://leaferservice.com/products/elho-green-basics-rainbarrel-plus): €108.99 to €163.99. ELHO green basics rainbarrel plus: 2 Varianten im ELHO-Sortiment 2026, für Pflanzenpflege, Bewässerung oder Anzucht.
+- [ELHO green basics rainbarrel diverter](https://leaferservice.com/products/elho-green-basics-rainbarrel-diverter): €32.99. ELHO green basics rainbarrel diverter: 1 Variante im ELHO-Sortiment 2026, für Pflanzenpflege, Bewässerung oder Anzucht.
+- [ELHO green basics rain catcher](https://leaferservice.com/products/elho-green-basics-rain-catcher): €75.99. ELHO green basics rain catcher: 1 Variante im ELHO-Sortiment 2026, für Pflanzenpflege, Bewässerung oder Anzucht.
+- [ELHO green basics potato pot](https://leaferservice.com/products/elho-green-basics-potato-pot): €16.99. ELHO green basics potato pot: 1 Variante im ELHO-Sortiment 2026, für Pflanzenpflege, Bewässerung oder Anzucht.
+- [ELHO green basics plantlabels](https://leaferservice.com/products/elho-green-basics-plantlabels): €4.99. ELHO green basics plantlabels: 1 Variante im ELHO-Sortiment 2026, für Pflanzenpflege, Bewässerung oder Anzucht.
+- [ELHO green basics orchid saucer](https://leaferservice.com/products/elho-green-basics-orchid-saucer): €1.19 to €1.29. ELHO green basics orchid saucer: 2 Varianten im ELHO-Sortiment 2026, für Pflanzenpflege, Bewässerung oder Anzucht.
+- [ELHO green basics orchid](https://leaferservice.com/products/elho-green-basics-orchid): €1.39 to €1.89. ELHO green basics orchid: 3 Varianten im ELHO-Sortiment 2026, für Pflanzenpflege, Bewässerung oder Anzucht.
+- [ELHO green basics hanging basket](https://leaferservice.com/products/elho-green-basics-hanging-basket): €8.49. ELHO green basics hanging basket: 2 Varianten im ELHO-Sortiment 2026, für den Außenbereich.
+- [ELHO green basics growpot](https://leaferservice.com/products/elho-green-basics-growpot): €1.19 to €12.99. ELHO green basics growpot: 56 Varianten im ELHO-Sortiment 2026, für Pflanzenpflege, Bewässerung oder Anzucht.
+- [ELHO green basics grow tray saucer](https://leaferservice.com/products/elho-green-basics-grow-tray-saucer): €3.19 to €4.99. ELHO green basics grow tray saucer: 6 Varianten im ELHO-Sortiment 2026, für Pflanzenpflege, Bewässerung oder Anzucht.
+- [ELHO green basics grow tray](https://leaferservice.com/products/elho-green-basics-grow-tray): €3.99 to €7.99. ELHO green basics grow tray: 6 Varianten im ELHO-Sortiment 2026, für Pflanzenpflege, Bewässerung oder Anzucht.
+- [ELHO green basics grow table xxl](https://leaferservice.com/products/elho-green-basics-grow-table-xxl): €38.99 to €76.99. ELHO green basics grow table xxl: 6 Varianten im ELHO-Sortiment 2026, für Pflanzenpflege, Bewässerung oder Anzucht.
+- [ELHO green basics grow set](https://leaferservice.com/products/elho-green-basics-grow-set): €21.99. ELHO green basics grow set: 1 Variante im ELHO-Sortiment 2026, für Pflanzenpflege, Bewässerung oder Anzucht.
+- [ELHO green basics grow house xxl](https://leaferservice.com/products/elho-green-basics-grow-house-xxl): €21.99 to €43.99. ELHO green basics grow house xxl: 2 Varianten im ELHO-Sortiment 2026, für Pflanzenpflege, Bewässerung oder Anzucht.
+- [ELHO green basics grow house round](https://leaferservice.com/products/elho-green-basics-grow-house-round): €4.89 to €8.19. ELHO green basics grow house round: 2 Varianten im ELHO-Sortiment 2026, für Pflanzenpflege, Bewässerung oder Anzucht.
+- [ELHO green basics grow house](https://leaferservice.com/products/elho-green-basics-grow-house): €5.69 to €15.99. ELHO green basics grow house: 3 Varianten im ELHO-Sortiment 2026, für Pflanzenpflege, Bewässerung oder Anzucht.
+- [ELHO green basics grow garden house](https://leaferservice.com/products/elho-green-basics-grow-garden-house): €27.99. ELHO green basics grow garden house: 1 Variante im ELHO-Sortiment 2026, für Pflanzenpflege, Bewässerung oder Anzucht.
+- [ELHO green basics grow garden](https://leaferservice.com/products/elho-green-basics-grow-garden): €32.99. ELHO green basics grow garden: 1 Variante im ELHO-Sortiment 2026, für Pflanzenpflege, Bewässerung oder Anzucht.
+- [ELHO green basics garden xxl saucer](https://leaferservice.com/products/elho-green-basics-garden-xxl-saucer): €10.99 to €23.99. ELHO green basics garden xxl saucer: 6 Varianten im ELHO-Sortiment 2026, für den Außenbereich.
+- [ELHO green basics garden xxl](https://leaferservice.com/products/elho-green-basics-garden-xxl): €27.99 to €71.99. ELHO green basics garden xxl: 6 Varianten im ELHO-Sortiment 2026, für den Außenbereich.
+- [ELHO green basics garden tray](https://leaferservice.com/products/elho-green-basics-garden-tray): €19.99. ELHO green basics garden tray: 2 Varianten im ELHO-Sortiment 2026, für Pflanzenpflege, Bewässerung oder Anzucht.
+- [ELHO green basics flower bridge](https://leaferservice.com/products/elho-green-basics-flower-bridge): €20.99. ELHO green basics flower bridge: 2 Varianten im ELHO-Sortiment 2026, für den Außenbereich.
+- [ELHO green basics easy hanger S](https://leaferservice.com/products/elho-green-basics-easy-hanger-s): Töpfe, €5.99. ELHO green basics easy hanger S: 3 Varianten im ELHO-Sortiment 2026, für den Außenbereich.
+- [ELHO green basics easy hanger L](https://leaferservice.com/products/elho-green-basics-easy-hanger-l): Töpfe, €9.49. ELHO green basics easy hanger L: 3 Varianten im ELHO-Sortiment 2026, für den Außenbereich.
+- [ELHO green basics composter bottom](https://leaferservice.com/products/elho-green-basics-composter-bottom): Runde Untersetzer für Gartentöpfe, €32.99. ELHO green basics composter bottom: 1 Variante im ELHO-Sortiment 2026, für Pflanzenpflege, Bewässerung oder Anzucht.
+- [ELHO brussels diamond orchid high](https://leaferservice.com/products/elho-brussels-diamond-orchid-high): €4.19. ELHO brussels diamond orchid high: 2 Varianten im ELHO-Sortiment 2026, für den Innenbereich.
+- [ELHO brussels diamond high easy insert](https://leaferservice.com/products/elho-brussels-diamond-high-easy-insert): €12.99 to €15.99. ELHO brussels diamond high easy insert: 2 Varianten im ELHO-Sortiment 2026, für den Innenbereich.
+- [ELHO brussels bowl](https://leaferservice.com/products/elho-brussels-bowl): €9.99. ELHO brussels bowl: 2 Varianten im ELHO-Sortiment 2026, für den Innenbereich.
+- [ELHO barcelona xl saucer](https://leaferservice.com/products/elho-barcelona-xl-saucer): €6.59 to €8.99. ELHO barcelona xl saucer: 4 Varianten im ELHO-Sortiment 2026, für den Außenbereich.
+- [ELHO barcelona xl allin1](https://leaferservice.com/products/elho-barcelona-xl-allin1): €21.99. ELHO barcelona xl allin1: 2 Varianten im ELHO-Sortiment 2026, für den Außenbereich.
+- [ELHO barcelona xl](https://leaferservice.com/products/elho-barcelona-xl): €14.99 to €19.99. ELHO barcelona xl: 4 Varianten im ELHO-Sortiment 2026, für den Außenbereich.
+- [ELHO barcelona trough saucer](https://leaferservice.com/products/elho-barcelona-trough-saucer): €4.89 to €9.19. ELHO barcelona trough saucer: 21 Varianten im ELHO-Sortiment 2026, für den Außenbereich.
+- [ELHO barcelona trough](https://leaferservice.com/products/elho-barcelona-trough): €6.59 to €15.99. ELHO barcelona trough: 21 Varianten im ELHO-Sortiment 2026, für den Außenbereich.
+- [ELHO barcelona brackets metal](https://leaferservice.com/products/elho-barcelona-brackets-metal): €10.99 to €12.99. ELHO barcelona brackets metal: 2 Varianten im ELHO-Sortiment 2026, für den Außenbereich.
+- [ELHO barcelona allin1](https://leaferservice.com/products/elho-barcelona-allin1): €16.99. ELHO barcelona allin1: 6 Varianten im ELHO-Sortiment 2026, für den Außenbereich.
+- [ELHO b.for swing](https://leaferservice.com/products/elho-b-for-swing): €19.99. ELHO b.for Swing Hängetopf mit zwei Kordellängen und praktischer Gießöffnung.
+- [ELHO b.for soft watering can](https://leaferservice.com/products/elho-b-for-soft-watering-can): Gießkannen, €15.99. ELHO b.for Soft Gießkanne für Zimmerpflanzen.
+- [ELHO b.for soft sprayer](https://leaferservice.com/products/elho-b-for-soft-sprayer): €11.99. ELHO b.for Soft Sprayer für die Pflanzenpflege im Wohnbereich.
+- [ELHO b.for soft round](https://leaferservice.com/products/elho-b-for-soft-round): €4.99 to €32.99. ELHO b.for Soft Round: wasserdichter Indoor-Übertopf aus 100 % recyceltem Kunststoff, in mehreren Größen und Farben.
+- [ELHO aquarius watering can](https://leaferservice.com/products/elho-aquarius-watering-can): €9.99 to €11.99. ELHO Aquarius Gießkanne mit schmalem Ausguss für präzises Gießen.
+- [ELHO aquarius sprayer](https://leaferservice.com/products/elho-aquarius-sprayer): Gießkannen, €9.99. ELHO Aquarius Sprayer mit 0,7 l Volumen und verstellbarer Sprühdüse.
+- [ELHO aqua care](https://leaferservice.com/products/elho-aqua-care): €12.99. ELHO Aqua Care mit ca. 350 ml Wasserspeicher für Zimmerpflanzen.
+- [ELHO amiga round](https://leaferservice.com/products/elho-amiga-round): €4.99 to €32.99. ELHO Amiga Round: stabiler Outdoor-Pflanztopf aus 100 % recyceltem Kunststoff, frostbeständig und in mehreren Größen und Farben.
+- [ELHO amazing avocado pot](https://leaferservice.com/products/elho-amazing-avocado-pot): €17.99. ELHO Amazing Avocado Pot zum Bewurzeln und Anziehen eines Avocadokerns.
+- [ELHO algarve cilindro](https://leaferservice.com/products/elho-algarve-cilindro): €4.99 to €46.99. ELHO Algarve Cilindro für Garten, Terrasse und Balkon: frostbeständig, aus 100 % recyceltem Kunststoff und in mehreren Größen und Farben.
+- [Romberg Multitopf-Platte 73 Töpfe](https://leaferservice.com/products/romberg-10294008): €3.99. Multitopf-Platte 73 Töpfe 50 x 30 x 4,5 cm, 73 Töpfe rund, Ø 4,0 cm oben, Ø 2,5 cm unten ca. 6 mm Bodenloch, PS 0,6 mm
+- [Romberg PU:RE CRAFTED Anzucht-Set L](https://leaferservice.com/products/romberg-10094404): €47.99. PU:RE CRAFTED Anzucht-Set L ca. 58 x 19 x 6,7cm + 30 Zink-Anzuchttöpfe wasserfest & rostgeschützt durch Verzinkung Farbe: zinkgrau
+- [Romberg PU:RE CRAFTED Anzuchtschale L](https://leaferservice.com/products/romberg-10094400): €20.99. PU:RE CRAFTED Anzuchtschale L ca. 58 x 19 x 6,7 cm, wasserfest & rostgeschützt durch Verzinkung Farbe: zinkgrau
+- [Romberg Anzuchthaus XS PLUS COCO](https://leaferservice.com/products/romberg-anzuchthaus-xs-plus-coco): €3.89. Sehr kompaktes Anzuchthaus mit sechs Kokos-Quelltabletten, 16 × 11,5 × 11 cm.
+- [Romberg Anzuchthaus M PLUS COCO](https://leaferservice.com/products/romberg-anzuchthaus-m-plus-coco): €9.99. Anzuchthaus M mit Kokos-Quelltabletten für geschützte Anzucht von Gemüse, Kräutern und Blumen.
+- [Romberg Anzuchthaus M](https://leaferservice.com/products/romberg-anzuchthaus-m): €5.99. Anzuchthaus M, 36 × 22 × 13 cm, für Aussaat und Stecklingsvermehrung mit Wasserverteilungsrinnen.
+- [Romberg Anzuchthaus L PLUS COCO](https://leaferservice.com/products/romberg-anzuchthaus-l-plus-coco): €9.99. Anzuchthaus L mit 20 Kokos-Quelltabletten, 54 × 15 × 12 cm, für kompakte Indoor-Anzucht.
+- [Romberg Anzuchthaus L](https://leaferservice.com/products/romberg-anzuchthaus-l): €5.99. Schlankes Anzuchthaus für Fensterbank und Regal, 54 × 15 × 12 cm, mit Rinnensystem zur Wasserverteilung.
+- [Romberg Anzucht-Erlebnisbox](https://leaferservice.com/products/romberg-anzucht-erlebnisbox): €15.99. Kreatives Anzuchtset mit Mini-Gewächshaus, Papiertopfpresse, Kokos-Anzuchterde und Zubehör.
+- [Romberg Heizmatte S STYLE 40 × 15 cm 14 W](https://leaferservice.com/products/romberg-heizmatte-s-style-40-15-cm-14-w): €31.99. Heizmatte für die Pflanzenanzucht mit 40 × 15 cm und 14 Watt Leistung.
+- [Romberg Kokos-Quelltabletten 50 Stück](https://leaferservice.com/products/romberg-kokos-quelltabletten-50-stuck): €8.19. 50 komprimierte Kokos-Quelltabletten mit 36 mm Durchmesser für die Aussaat und Stecklingsvermehrung.
+- [Romberg BoQube M Zimmergewächshaus](https://leaferservice.com/products/romberg-boqube-m-zimmergewachshaus): €10.99. Zimmergewächshaus für Sämlinge und Stecklinge mit 37 × 19 × 18 cm Grundmaß.
+- [Romberg BoQube S Zimmergewächshaus](https://leaferservice.com/products/romberg-boqube-s-zimmergewachshaus): €8.99. Kompaktes Zimmergewächshaus für die Anzucht auf schmalen Fensterbänken.
+- [Blumat Digital Schutzkappe – Weiß](https://leaferservice.com/products/blumat-digital-schutzkappe): €3.29. Weiße Schutzkappe für Blumat Digital zum Schutz des Messkopfs vor Umwelteinflüssen.
+- [Blumat Verstellsicherung](https://leaferservice.com/products/blumat-verstellsicherung): €0.25. Blumat Verstellsicherung zur Sicherung der Tropf-Blumat Einstellung gegen unbeabsichtigtes Verstellen.
+- [Blumat Schlauchverbinder 8-8 mm – 3er-Pack](https://leaferservice.com/products/blumat-schlauchverbinder-t-stucke-winkel): €2.59. Drei Blumat Schlauchverbinder 8-8 mm zum geraden Verbinden von 8-mm-Zufuhrschläuchen.
+- [Blumat Absperrventil 8-8 mm](https://leaferservice.com/products/blumat-absperrventil-8-mm): €3.79. Blumat Absperrventil 8-8 mm zur gezielten Unterbrechung der Wasserzufuhr in Tropf-Blumat Anlagen.
+- [Blumat Tropfschlauch 3 mm – 10 m](https://leaferservice.com/products/blumat-tropfschlauch-3-mm): €14.99. Blumat Tropfschlauch 3 mm als 10-m-Packung für kompatible Tropf-Blumat Bewässerungsanlagen.
+- [Blumat Verteiltropfer – 10er-Pack](https://leaferservice.com/products/blumat-verteiltropfer-set): €12.99. Zehn Blumat Verteiltropfer für zusätzliche Tropfstellen an Tropf-Blumat beziehungsweise Tropf-Blumat Maxi.
+- [Tropf-Blumat Set40](https://leaferservice.com/products/tropf-blumat-set40): €230.99. Tropf-Blumat Set40 als vollständiges Bewässerungsset für bis zu 40 Pflanzen.
+- [Blumat Wasserfilter für Hochtankanschluss](https://leaferservice.com/products/blumat-wasserfilter-fur-hochtank): €5.49. Blumat Wasserfilter als Ergänzung zum Hochtankanschluss für sauberere Wasserversorgung der Tropf-Blumat Anlage.
+- [Blumat Zufuhrschlauch 8 mm schwarz – 10 m](https://leaferservice.com/products/blumat-zufuhrschlauch-8-mm): €11.99. Blumat Zufuhrschlauch 8 mm in Schwarz als 10-m-Rolle für die zentrale Wasserversorgung einer Tropf-Blumat Anlage.
+- [Blumat Hochtankanschluss 8 mm](https://leaferservice.com/products/blumat-hochtankanschluss): €3.99. Blumat Hochtankanschluss 8 mm zur Versorgung einer Tropf-Blumat Anlage aus einem höher platzierten Vorratstank.
+- [Blumat Druckreduzierer 1 bar (EU)](https://leaferservice.com/products/blumat-druckreduzierer): €35.99. Blumat Druckreduzierer 1 bar für den Anschluss einer Tropf-Blumat Anlage an einen Wasserhahn.
+- [Blumat Digital](https://leaferservice.com/products/blumat-digital): €49.99. Blumat Digital zur zuverlässigen Kontrolle der Boden- und Substratfeuchtigkeit.
+- [Tropf-Blumat – 2er-Pack](https://leaferservice.com/products/tropf-blumat-erweiterung): €10.99. Tropf-Blumat im 2er-Pack zur Erweiterung einer bestehenden Tropf-Blumat Bewässerungsanlage um weitere Pflanzen.
+- [Tropf-Blumat Maxi – 2er-Pack](https://leaferservice.com/products/tropf-blumat-maxi): €12.99. Tropf-Blumat Maxi im 2er-Pack als Bewässerungssensor für größere Pflanzen und Gefäße.
+- [Blumat Easy XL – 2er-Pack](https://leaferservice.com/products/blumat-easy-xl-pack): €10.39. Blumat Easy XL im 2er-Pack als stromlose flaschenbasierte Gießhilfe für größere Topfpflanzen.
+- [Blumat Classic XL – 2er-Pack](https://leaferservice.com/products/blumat-classic-xl-pack): €11.99. Blumat Classic XL im 2er-Pack für größere und durstigere Topfpflanzen.
+- [GELI Standard Pflanzschale – 23 bis 52 cm](https://leaferservice.com/products/geli-standard-pflanzschale-23-bis-52-cm): Blumentöpfe & Pflanzgefäße, €4.79. Flache Pflanzschale für flexible Bepflanzung und Pflanzenpflege.
+- [GELI Standard Untersetzer – 6 bis 50 cm](https://leaferservice.com/products/geli-standard-untersetzer-6-bis-50-cm): Pflanzwerkzeuge, €0.99. Universeller Untersetzer für Pflanztöpfe.
+- [GELI Orchideenstäbe – 55 cm](https://leaferservice.com/products/geli-orchideenstabe-55-cm): Pflanzenstäbe, €3.44. 55-cm-Stützstäbe für Orchideen und schlanke Triebe.
+- [GELI Orchideentopf transparent – 12 bis 19 cm](https://leaferservice.com/products/geli-orchideentopf-transparent-12-bis-19-cm): Blumentöpfe & Pflanzgefäße, €1.14. Transparenter Pflanztopf für Orchideen.
+- [GELI Wasserstandsanzeiger – 19 cm](https://leaferservice.com/products/geli-wasserstandsanzeiger-19-cm): €5.99. Wasserstand im Bewässerungskasten schnell kontrollieren.
+- [GELI RECY Gartengießkanne – 10 L](https://leaferservice.com/products/geli-recy-gartengiesskanne-10-l): Gießkannen, €11.99. 10-Liter-Gießkanne aus Recyclingkunststoff.
+- [GELI Eden Pflanzensprüher – 0,9 L](https://leaferservice.com/products/geli-eden-pflanzenspruher-0-9-l): Gießkannen, €7.99. Feiner Sprüher für die kontrollierte Pflanzenpflege.
+- [GELI Aqua Green Bewässerungsblumenkasten – Anthrazit](https://leaferservice.com/products/geli-aqua-green-bewasserungsblumenkasten-anthrazit): Pflanzkübel, €20.99 to €30.99. Bewässerung mit eingebautem Wasservorrat: Der GELI Aqua Green Blumenkasten kombiniert Pflanzraum mit Wasserreservoir und Wasserstandsanzeiger.
+- [GELI Orchideen-Kulturtopf – milchig transparent](https://leaferservice.com/products/geli-orchideen-kulturtopf-milchig-transparent): Pflanzkübel, €2.99 to €4.99. Passender Kulturtopf für Orchideen: Der milchig transparente GELI-Kulturtopf ist in drei Größen erhältlich.
+- [GELI Capri Pflanzensprüher – 0,75 L, Eukalyptus](https://leaferservice.com/products/geli-capri-pflanzenspruher-0-75-l-eukalyptus): Gießkannen, €10.99. Feiner Sprühnebel im passenden Capri-Design.
+- [GELI Capri Blumengießkanne – 1,3 L, Eukalyptus](https://leaferservice.com/products/geli-capri-blumengiesskanne-1-3-l-eukalyptus): Gießkannen, €11.99. Design trifft Pflanzenpflege: Die GELI Capri Blumengießkanne bietet 1,3 Liter Volumen in einer modernen, klaren Formensprache.
+- [Tropf-Blumat Set12 – automatische Tropfbewässerung für 12 Pflanzen](https://leaferservice.com/products/tropf-blumat-set12): Tropfbewässerungssysteme, €69.99. Tropf-Blumat Set12 für die automatische, stromlose Bewässerung von bis zu 12 Pflanzen über einen separaten Vorratstank.
+- [Blumat Easy – Flaschenadapter für Pflanzenbewässerung, 3er-Set](https://leaferservice.com/products/blumat-easy-flaschenadapter-fur-pflanzenbewasserung-3er-set): Bewässerungsspitzen, €10.39. Blumat Easy im 3er-Pack als stromlose Gießhilfe für viele Kunststoffflaschen von 0,5 bis 2 Liter.
+- [Blumat Classic – automatische Pflanzenbewässerung | 3er-Set](https://leaferservice.com/products/blumat-classic-automatische-pflanzenbewasserung-3er-set): Bewässerungsspitzen, €11.99. Blumat Classic 3er-Set für stromlose, bedarfsgerechte Bewässerung von Zimmer- und Balkonpflanzen aus einem separaten Wassergefäß.
+- [BSTDAYEVER Steinwolle-Anzuchtwürfel – 100 Stück, 2,5 × 2,5 × 3 cm](https://leaferservice.com/products/bstdayever-steinwolle-anzuchtwurfel-100-stuck): Hydroponik, €17.99. 100 Steinwolle-Anzuchtwürfel für deine Aussaat und die Bewurzelung von Stecklingen.
+- [EfforPrac Indoor-Anzuchtsystem – Weiß / Water Tank](https://leaferservice.com/products/efforprac-indoor-anzuchtsystem-weiss-water-tank): Hydroponische Systeme, €49.99. Kompaktes Indoor-Anzuchtsystem mit beworbenem Wasserreservoir für Kräuter.
+- [Tillandsia caput-medusae – Luftpflanze  circa 8–12 cm groß](https://leaferservice.com/products/tillandsia-caput-medusae-luftpflanze): Topfpflanzen, €16.99. Außergewöhnliche Luftpflanze mit silbriggrünen, geschwungenen Blättern und verdickter Basis.
+- [KINGLAKE Pflanzenclips – 60 Stück, 2 Größen](https://leaferservice.com/products/kinglake-pflanzenclips-60-stuck-2-grossen): Pflanzenclips und -binder, €15.99. Wiederverwendbare Pflanzenclips in zwei Größen zum schnellen Fixieren von Trieben an Rankhilfen und Stäben.
+- [BKSAI Gießflasche mit langer Tülle – 500 ml](https://leaferservice.com/products/bksai-giessflasche-mit-langer-tulle-500-ml): Pflanzwerkzeuge, €12.99. Kompakte Quetsch-Gießflasche mit langer Tülle für kontrolliertes Gießen in dicht bepflanzten Töpfen, Hängepflanzen und schwer erreichbaren Bereichen. 500 ml Fassungsvermögen Lange, schmale Tülle Gezielte Wasserabgabe Für Zimmerpflanzen und Anzucht - Leaferservice.com
+- [Venso Plant Sun XL 20W LED-Pflanzenlampe](https://leaferservice.com/products/venso-plant-sun-xl-20w-led-pflanzenlampe): LED-Pflanzenlampen, €54.99. Markteinführung: Laut VENSO für den Handel ab Dezember 2026 verfügbar.
+- [Venso Plant Sun 7W LED-Pflanzenlampe](https://leaferservice.com/products/venso-plant-sun-7w-led-pflanzenlampe): LED-Pflanzenlampen, €38.99. Markteinführung: Laut VENSO für den Handel ab Dezember 2026 verfügbar.
+- [Venso LED Wall Spot – Pflanzenleuchte 60–150 cm](https://leaferservice.com/products/venso-led-wall-spot-pflanzenleuchte-60-150-cm): LED-Pflanzenlampen, €273.99 to €493.99. Licht für deine Pflanzenwand: Der Venso Wall Spot bietet vier Längen und sechs Abstrahlwinkel für begrünte Wände, Pflanznischen und größere Indoor-Setups.
+- [Venso Grow Light Flexia 12W – Pflanzenlampe mit flexiblem Ständer](https://leaferservice.com/products/venso-grow-light-flexia-12w-pflanzenlampe-mit-klemme): LED-Pflanzenlampen, €43.99. Kompakte Venso Flexia 12W Pflanzenlampe mit Klemme und Schwanenhals: Vollspektrum plus Rot, 30° Lichtkegel und IP65.
+- [Venso Grow Light Cultura – E27 Pflanzenlampe 7W / 15W](https://leaferservice.com/products/venso-grow-light-cultura-e27-pflanzenlampe-7w-15w): Leuchtmittel für Pflanzenlampen, €26.99 to €41.99. Venso Grow Light Cultura für Anzucht, Kräuter und Blühpflanzen: E27, 7 W oder 15 W, Vollspektrum mit Rot- und Blauanteilen.
+- [Venso Grow Light Winter – E27 Pflanzenlampe 7W / 15W](https://leaferservice.com/products/venso-grow-light-winter-e27-pflanzenlampe-7w-15w): Leuchtmittel für Pflanzenlampen, €26.99 to €41.99. Venso Grow Light Winter zur Pflanzenüberwinterung: E27, 7 W oder 15 W, 120° Lichtverteilung, Vollspektrum plus Blau und IP65.
+- [NEUSIUS 60cm LED Pflanzenlampe 8W T8 mit Fassung](https://leaferservice.com/products/neusius-60cm-led-pflanzenlampe-8w-t8-mit-fassung): LED-Pflanzenlampen, €31.99. Kompaktes Komplettset aus einer 60-cm-T8-Vollspektrum-Röhre und einer Wand-/Deckenfassung.
+- [NEUSIUS 60cm LED Pflanzenlicht-Röhre 8W T8 Vollspektrum](https://leaferservice.com/products/neusius-60cm-led-pflanzenlicht-rohre-8w-t8-vollspektrum): LED-Pflanzenlampen, €23.99. 60-cm-T8-LED-Röhre mit warmweißem Vollspektrum für kompakte Pflanzenbereiche, Küchenkräuter, Anzucht und Überwinterung.
+- [NEUSIUS 120cm LED Pflanzenlicht-Röhre 16W T8 Vollspektrum](https://leaferservice.com/products/neusius-120cm-led-pflanzenlicht-rohre-16w-t8-vollspektrum): LED-Pflanzenlampen, €27.99. 120-cm-T8-LED-Röhre mit warmweißem Vollspektrum für Pflanzenbeleuchtung, Anzucht und Überwinterung.
+- [NEUSIUS 120cm LED Pflanzenleuchte 2-flammig 2×16W T8](https://leaferservice.com/products/neusius-120cm-led-pflanzenleuchte-2-flammig-2-16w-t8): Fluoreszierende Pflanzenlampen, €55.99. 2-flammiges Pflanzenlicht-Komplettset mit zwei 120-cm-T8-Vollspektrum-Röhren und Doppelfassung für Wand oder Decke.
+- [NEUSIUS 120cm LED Pflanzenlampe 16W T8 mit Fassung](https://leaferservice.com/products/neusius-120cm-led-pflanzenlampe-16w-t8-mit-fassung): LED-Pflanzenlampen, €38.99. Komplettset aus einer 120-cm-T8-Vollspektrum-Röhre und einer Wand-/Deckenfassung.
+- [NEUSIUS FLORIS Grow 150W Vollspektrum-Pflanzenlampe](https://leaferservice.com/products/neusius-floris-grow-150w-vollspektrum-pflanzenlampe): LED-Pflanzenlampen, €363.99. Professionelle 150-W-Vollspektrum-Pflanzenleuchte für anspruchsvolle Zimmerpflanzen, Anzucht, Kräuter sowie Blüh- und Fruchtpflanzen.
+- [LECHUZA BALCONERA Color 80](https://leaferservice.com/products/lechuza-balconera-color-80): Hydroponische Systeme, €76.99. LECHUZA BALCONERA Color 80 mit LECHUZA-Bewässerungssystem für moderne Pflanzen- und Interieurprojekte.
+- [LECHUZA BALCONERA Color 50](https://leaferservice.com/products/lechuza-balconera-color-50): Hydroponische Systeme, €72.99. LECHUZA BALCONERA Color 50 mit LECHUZA-Bewässerungssystem für moderne Pflanzen- und Interieurprojekte.
+- [LECHUZA CLASSICO Color 18](https://leaferservice.com/products/lechuza-classico-color-18): Töpfe, €32.99. LECHUZA CLASSICO Color 18 mit LECHUZA-Bewässerungssystem für moderne Pflanzen- und Interieurprojekte.
+- [LECHUZA CUBE Color 14](https://leaferservice.com/products/lechuza-cube-color-14): Töpfe, €25.99. Kompaktes Pflanzgefäß mit LECHUZA-Bewässerungssystem für Pflanzen, Kräuter und moderne Interieurprojekte.
+- [LECHUZA CANTO Stone 14](https://leaferservice.com/products/lechuza-canto-stone-14): Töpfe, €18.99. Kompaktes Selbstbewässerungsgefäß für kleine Pflanzen.
+- [LECHUZA CUBETO Stone](https://leaferservice.com/products/lechuza-cubeto-stone): Pflanzkübel, €32.99. LECHUZA CUBETO Stone ist eine flache Pflanzschale in Naturstein-Optik mit integriertem Bewässerungssystem.
+- [Sukkulenten Trio Set](https://leaferservice.com/products/sukkulenten-trio-set): Pflanzenbausets, €34.99. Echeveria elegans, Haworthiopsis attenuata und Crassula ovata Minima mit 2 L Cactus & Succulent Mix.
+- [Efeutute Hänge-Set](https://leaferservice.com/products/efeutute-hange-set): Pflanzenbausets, €32.99. Efeutute Golden mit 22-cm-Hängeampel aus Wasserhyazinthe und 2 L Tropical Mix als abgestimmtes Hängepflanzen-Set.
+- [Aglaonema Easy Living Set](https://leaferservice.com/products/aglaonema-easy-living-set): Pflanzenbausets, €52.99. Aglaonema White Joy mit 2 L Tropical Mix und Edged Pflanztopf mit Bewässerungseinsatz als abgestimmtes Zimmerpflanzen-Set.
+- [Indoor Pflege & Umtopf-Set](https://leaferservice.com/products/indoor-pflege-umtopf-set): Pflanzenbausets, €38.99. Pflege- und Umtopf-Set mit Umtopfmatte, Präzisionsschere, Pflanzensprüher und 1 L Perlite für Zimmerpflanzen.
+- [Aroid Umtopf-Set](https://leaferservice.com/products/aroid-umtopf-set): Pflanzenbausets, €35.99. Aroid Umtopf-Set mit 5 L Alocasia Mix, Bims, Pinienrinde und 66 × 66 cm Umtopfmatte für Monstera, Alocasia und Philodendron.
+- [Soltech Vita™ Pendant Kit – Pendelset mit Grow Light](https://leaferservice.com/products/soltech-vita%E2%84%A2-pendant-kit-pendelset-mit-grow-light): LED-Pflanzenlampen, €203.99. Pendelset mit dimmbarer Soltech Vita™ Grow Light, Pendelfassung und 15-ft-Stoffkabel für hängende Beleuchtung über Einzelpflanzen oder Pflanzengruppen.
+- [Soltech Stello™ – verstellbarer Standfuß für Pendel-Pflanzenlicht](https://leaferservice.com/products/soltech-stello%E2%84%A2-verstellbarer-standfuss-fur-pendel-pflanzenlicht): Zubehör für Wachstumslampen, €203.99. Höhenverstellbarer Soltech Stello™ Standfuß für Aspect™ Gen 1/2 und Vita™ Pendant mit beschwerter Basis und integrierter Kabelführung.
+- [Soltech Alta™ – vertikaler Standfuß für Grove™](https://leaferservice.com/products/soltech-alta%E2%84%A2-vertikaler-standfuss-fur-grove%E2%84%A2): Zubehör für Wachstumslampen, €55.99. Freistehender Soltech Alta™ Standfuß für Grove™ Grow Light mit Hevea-Holzbasis, magnetischer Aufnahme und 360°-Ausrichtung.
+- [MOTHER PlantSpectrum 16 / 32 Pflanzenleuchte](https://leaferservice.com/products/mother-plantspectrum-16-32-pflanzenleuchte): LED-Pflanzenlampen, €215.99 to €329.99. Pflanzenleuchte für Wohnräume und Objektbegrünung.
+- [GoLeaf PAR38 E27 Vollspektrum-Pflanzenlampe 10W](https://leaferservice.com/products/goleaf-par38-e27-vollspektrum-pflanzenlampe-10w): LED-Pflanzenlampen, €19.99. Vollspektrum-Pflanzenleuchtmittel für vorhandene E27-Leuchten ohne typische Grow-Panel-Optik.Technische Eckdaten: 10 W, 220–240 V, E27/PAR38, 38° Abstrahlwinkel, Vollspektrum S1 410–710 nm und IP65.
+- [NEUSIUS Aurora 76 cm LED-Pflanzenleuchte 15W](https://leaferservice.com/products/neusius-aurora-76-cm-led-pflanzenleuchte-15w): LED-Pflanzenlampen, €297.99. 76-cm-Pflanzenleuchte mit 15 W Vollspektrum für Regale, Sideboards und Überwinterung. 39 µmol/s PPF, IP54, CE/RoHS.
+- [NEUSIUS LED BLOOM 20W 3500K Pflanzenleuchte](https://leaferservice.com/products/neusius-led-bloom-20w-3500k-pflanzenleuchte): LED-Pflanzenlampen, €74.99. Kompakte 20-W-Pflanzenleuchte für Küchenkräuter, kleine Zimmerpflanzen und kompakte Pflanzengruppen mit wohnraumfreundlicher 3500-K-Lichtfarbe.Technische Eckdaten: 20 W, 3500 K, 1200 lm, 110° Abstrahlwinkel und IP20.
+- [Venso SUNLiTE 7W LED-Pflanzenlampe mit Teleskopstab](https://leaferservice.com/products/sunlite-7w-led-pflanzenlampe-mit-teleskopstab): LED-Pflanzenlampen, €49.99. Pflanzenlicht ohne Wand- oder Deckenmontage: Die SUNLiTE 7W wird direkt im Pflanztopf positioniert.
+- [InnovaGoods Aqua·Loon Bewässerungskugeln – 2er-Set, 2 × 350 ml](https://leaferservice.com/products/innovagoods-aqua-loon-bewaesserungskugeln-2er-set): Bewässerungskugeln, €9.99. 2 Aqua·Loon Bewässerungskugeln aus blauem Glas mit je 350 ml.
+- [sera LED X-Change Tube plantcolor sunrise](https://leaferservice.com/products/sera-led-x-change-tube-plantcolor-sunrise): Aquariumbeleuchtung, €31.99 to €77.99. Dimmbares Pflanzenlicht für bepflanzte Süßwasseraquarien und Aquascapes.
+- [daytime onex Plant – modulares LED-Pflanzenlicht](https://leaferservice.com/products/daytime-onex-plant-modulares-led-pflanzenlicht): LED-Pflanzenlampen, €82.99 to €296.99. Modulares LED-Pflanzenlicht für bepflanzte Aquarien und Aquascapes.
+- [SANSI 60W LED-Pflanzenlampe – faltbare Flügel E27](https://leaferservice.com/products/sansi-60w-led-pflanzenlampe-faltbare-flugel-e27): LED-Pflanzenlampen, €60.99. 60-W-Vollspektrum-Pflanzenlampe mit verstellbaren Flügeln.
+- [SANSI BR30 36W LED-Pflanzenlampe – E27 Vollspektrum](https://leaferservice.com/products/sansi-br30-36w-led-pflanzenlampe-e27-vollspektrum): LED-Pflanzenlampen, €43.99. 36-W-E27-Pflanzenlampe mit 4000 K Vollspektrum.
+- [SANSI BR30 24W LED-Pflanzenlampe – E27 Vollspektrum](https://leaferservice.com/products/sansi-br30-24w-led-pflanzenlampe-e27-vollspektrum): LED-Pflanzenlampen, €32.99. 24-W-E27-Pflanzenlampe mit 4000 K Vollspektrum.
+- [SANSI A19 10W LED-Pflanzenlampe – Vollspektrum](https://leaferservice.com/products/sansi-a19-10w-led-pflanzenlampe-vollspektrum): LED-Pflanzenlampen, €24.99. 10-W-Vollspektrum-Pflanzenlampe für kleinere Pflanzenbereiche. 400–780 nm, PPF 17,5 µmol/s und PPFD 83,23 µmol/m²/s bei 30 cm.
+- [Monstera deliciosa – Fensterblatt](https://leaferservice.com/products/monstera-deliciosa-fensterblatt): Topfpflanzen, €16.49. Monstera deliciosa ist eine robuste tropische Zimmerpflanze mit charakteristisch geschlitzten Blättern.
+- [Kletterpflanzen Starter Set](https://leaferservice.com/products/kletterpflanzen-starter-set): Pflanzenbausets, €25.99. Starter Set für kletternde Aroids: Efeutute, Rankhilfe und luftiges Substrat als abgestimmter Einstieg für gesundes, kontrolliertes Wachstum.
+- [Anzucht Pro Set](https://leaferservice.com/products/anzucht-pro-set): Pflanzenbausets, €80.99. Komplettset für kontrollierte Anzucht: Substrat, Heizmatte und Zubehör für Keimung, Stecklinge und kräftige Jungpflanzen.
+- [Anzucht Starter Set](https://leaferservice.com/products/anzucht-starter-set): Pflanzenbausets, €28.99. Einfach mit Aussaat und Stecklingen starten: abgestimmte Basics für Keimung, Bewurzelung und die ersten Wochen junger Pflanzen.
+- [Aroid Struktur-Set – selbst mischen](https://leaferservice.com/products/aroid-struktur-set-selbst-mischen): Sand & Gartenerde, €12.99. Für alle, die Aroid-Substrat selbst mischen: vier strukturgebende Komponenten für luftige, drainierende Mischungen nach eigenem Bedarf.
+- [BRADAS Umtopfmatte 66 × 66 cm – wasserdichte Pflanzunterlage](https://leaferservice.com/products/bradas-umtopfmatte-66-66-cm-wasserdichte-pflanzunterlage): Zubehör für Gartenarbeit, €11.99. Wasserdichte BRADAS Umtopfmatte 66×66 cm mit Druckknopf-Rändern.
+- [Curio rowleyanus – Erbsenpflanze](https://leaferservice.com/products/curio-rowleyanus-erbsenpflanze): Sukkulenten und Kakteen, €9.49. Erbsenpflanze für helle Hängeplätze: Curio rowleyanus richtig platzieren, gießen und pflegen.
+- [Kalanchoe tomentosa – Panda-Pflanze](https://leaferservice.com/products/kalanchoe-tomentosa-panda-pflanze): Sukkulenten und Kakteen, €9.99. Panda-Pflanze mit filzigen Blättern: Kalanchoe tomentosa für helle, trockene Topfkultur.
+- [Gasteria obliqua – Gasteria bicolor](https://leaferservice.com/products/gasteria-obliqua-bicolor): Sukkulenten und Kakteen, €9.99. Gasteria für helle, geschützte Standorte ohne starke Mittagssonne.
+- [Sempervivum tectorum – Hauswurz für draußen](https://leaferservice.com/products/sempervivum-tectorum-hauswurz): Sukkulenten und Kakteen, €9.99. Hauswurz für sonnige Schalen und Steingärten.
+- [Lithops – Lebende Steine](https://leaferservice.com/products/lithops-lebende-steine): Sukkulenten und Kakteen, €9.99. Lithops für sehr helle, mineralische Topfkultur.
+- [Aristaloe aristata – Spitzen-Aloe](https://leaferservice.com/products/aristaloe-aristata-spitzen-aloe): Sukkulenten und Kakteen, €9.99. Aristaloe aristata, auch Aloe aristata: Rosettenpflanze für helle Topfkultur.
+- [Crassula ovata ‘Minima’ – Kompakter Geldbaum](https://leaferservice.com/products/crassula-ovata-minima-kompakter-geldbaum): Sukkulenten und Kakteen, €9.99. Kompakter Geldbaum für helle bis sonnige Plätze.
+- [Haworthiopsis attenuata – Zebra-Sukkulente](https://leaferservice.com/products/haworthiopsis-attenuata-zebra-sukkulente): Sukkulenten und Kakteen, €9.99. Kompakte Zebra-Sukkulente für helle, überwiegend indirekte Standorte.
+- [Echeveria elegans – Rosetten-Sukkulente](https://leaferservice.com/products/echeveria-elegans-rosetten-sukkulente): Sukkulenten und Kakteen, €9.99. Echeveria elegans für helle Fensterplätze und offene Trockenarrangements.
+- [Soltech Luna™ Wooden Pendant Wall Mount – Wandhalterung für Pflanzenleuchten](https://leaferservice.com/products/soltech-luna-wooden-pendant-wall-mount): Zubehör für Wachstumslampen, €45.99. Soltech Luna™ Wandhalterung aus massivem Birkenholz für Aspect- und Vita-Pendelleuchten.
+- [Soltech Willow™ Vita LED Grow Bulb Floor Lampstand – Weiß](https://leaferservice.com/products/soltech-willow-vita-led-grow-bulb-floor-lampstand-weiss): Zubehör für Wachstumslampen, €87.99. Soltech Willow™ in Weiß: 5 ft 5 in Pflanzenleuchten-Ständer mit rundem Marmorsockel, Fußschalter und E26-Fassung für Indoor-Begrünung.
+- [Soltech Grove™ LED Grow Light](https://leaferservice.com/products/soltech-grove%E2%84%A2-led-grow-light): LED-Pflanzenlampen, €123.99. Minimalistische 11-W-Pflanzenbeleuchtung für Regale und Sideboards.
+- [Soltech Willow™ Vita LED-Pflanzenlampe mit Standfuß](https://leaferservice.com/products/soltech-willow%E2%84%A2-vita-led-pflanzenlampe-mit-standfuss): LED-Pflanzenlampen, €156.99. Freistehende Pflanzenbeleuchtung für größere Zimmerpflanzen.
+- [Barrina CX83Z Indoor-Gewächshaus mit Grow Light](https://leaferservice.com/products/barrina-cx83z-indoor-gewachshaus-mit-grow-light): Pflanzenbausets, €262.99. Kompaktes Indoor-Gewächshaus mit 4 Ebenen, 30 W Vollspektrumlicht, 8 Dimmstufen, Timer und transparenter EVA-Abdeckung für Anzucht und Pflanzen.
+- [Barrina CX91 5-stöckiges Pflanzenregal mit Grow-Lights](https://leaferservice.com/products/barrina-cx91-5-stockiges-pflanzenregal-mit-grow-lights): Pflanzenbausets, €315.99. 5-stöckiges Pflanzenregal mit 4 × 25 W Grow-Lights, Timer und verstellbaren Ebenen.
+- [Phailozoo REPMAC 120G Pflanzenterrarium 4×2×2](https://leaferservice.com/products/phailozoo-repmac-120g-pflanzenterrarium-4x2x2): Pflanzenbausets, €427.99. 120-Gallonen-Pflanzenterrarium für Indoor-Pflanzenwelten.
+- [Facettierter Pflanztopf Grau-Weiß – mit Untersetzer](https://leaferservice.com/products/facettierter-pflanztopf-grau-weiss-mit-untersetzer): Töpfe, €21.99. Facettierter Pflanztopf in Grau-Weiß mit Untersetzer für Zimmer-, Balkon- und Sukkulentenpflanzen – für Wohnbereich, Balkon oder Terrasse.
+- [Zylindrischer Pflanztopf – farbig matt](https://leaferservice.com/products/zylindrischer-pflanztopf-farbig-matt): Pflanzkübel, €7.99. Zylindrischer Pflanztopf – farbig matt für Zimmerpflanzen und durchdachte Pflanzarrangements.
+- [Filz-Stofftopf Grau – atmungsaktiver Pflanzsack](https://leaferservice.com/products/filz-pflanzkorb-grau): Blumentöpfe & Pflanzgefäße, €3.99 to €9.49. Filz-Stofftopf Grau – atmungsaktiver Pflanzsack für Zimmerpflanzen und durchdachte Pflanzarrangements.
+- [Blumendünger NPK 4-3-3 – Flüssigdünger, 1 L](https://leaferservice.com/products/blumen-dunger-flussig): Dünger, €17.99. Blumendünger NPK 4-3-3 als Flüssigdünger für Zimmerpflanzen.
+- [Moosstab – Rankhilfe für Kletterpflanzen](https://leaferservice.com/products/moosstab-rankhilfe-fur-kletterpflanzen): Pflanzenstäbe, €16.99. Moosstab – Rankhilfe für Kletterpflanzen für Monstera, Philodendron, Efeutute und weitere Kletterpflanzen.
+- [Pflanzensprüher – Sprühflasche für Zimmerpflanzen](https://leaferservice.com/products/pflanzenspruher-spruhflasche-fur-zimmerpflanzen): Anzuchtmaterial, €9.99. Pflanzensprüher für einen feinen Sprühnebel bei Zimmerpflanzen.
+- [Substratschaufel – Pflanzschaufel für Umtopfen & Mischen](https://leaferservice.com/products/substratschaufel-pflanzschaufel-fur-umtopfen-mischen): Pflanzkellen, €7.99. Effizientes Umtopfen wird mit dieser handlichen Schaufel.
+- [Pflanzenschere – Präzisionsschere für Zimmerpflanzen](https://leaferservice.com/products/pflanzenschere-prazisionsschere-fur-zimmerpflanzen): Pflanzwerkzeuge, €12.99. Pflanzenschere für präzise Schnitte an Zimmerpflanzen, Kräutern und jungen Trieben.
+- [Kokosstab – Rankhilfe für Kletterpflanzen](https://leaferservice.com/products/kokosstab-naturliche-rankhilfe): Pflanzenstäbe, €10.99. Kokosstab – Rankhilfe für Kletterpflanzen für Monstera, Philodendron, Efeutute und weitere Kletterpflanzen.
+- [Rankobelisk – Metall, Schwarz](https://leaferservice.com/products/rankobelisk-aus-metall-schwarz): Pflanzenclips und -binder, €27.99. Schwarzer Rankobelisk aus Metall für Kletterpflanzen, Rosen und Tomaten.
+- [Anzucht-Heizmatte für Aussaat & Stecklinge](https://leaferservice.com/products/anzucht-heizmatte-aussaat-stecklinge): Anzuchtmaterial, €38.99 to €63.99. Anzucht-Heizmatte zur Unterstützung der Keimung und Stecklingsbewurzelung.
+- [Stecklings-Rankhilfe – 18,5 cm](https://leaferservice.com/products/rankhilfe-fur-stecklinge-18-5-cm-1): Pflanzenstäbe, €4.99. Stecklings-Rankhilfe – 18,5 cm für Monstera, Philodendron, Efeutute und weitere Kletterpflanzen.
+- [Elho Selbstbewässerungs-Topfeinsatz – Schwarz](https://leaferservice.com/products/elho-selbstbewasserungssystem-schwarz): Wasserspender für Pflanzen, €9.99 to €38.99. Schwarzer Elho Topfeinsatz für Selbstbewässerung und kontrollierte Wasserführung bei Zimmerpflanzen.
+- [Anzuchttopf für Aussaat, Stecklinge & Jungpflanzen](https://leaferservice.com/products/anzuchttopf-aussaat-stecklinge-jungpflanzen): Pflanzen- & Kräuteranbausets, €1.29 to €1.55. Anzuchttopf für Samen, Stecklinge und Jungpflanzen.
+- [Kompostierbare Anzuchtbecher für Aussaat & Jungpflanzen](https://leaferservice.com/products/anzuchtbecher-kompostierbar-aussaat-jungpflanzen): Zubehör für die Saatgutanzucht, €2.99 to €43.99. Kompostierbare Anzuchtbecher für Samen, Stecklinge und Jungpflanzen.
+- [Anzuchtbox mit Deckel für Aussaat & Stecklinge – Mini-Gewächshaus zur Pflanzenanzucht](https://leaferservice.com/products/anzuchtbox-mit-deckel-fur-aussaat-stecklinge): Pflanzenbausets, €4.99 to €11.99. Anzuchtbox mit Deckel für Samen, Stecklinge und Jungpflanzen.
+- [Calathea Orbifolia – Zimmerpflanze im Keramiktopf](https://leaferservice.com/products/calathea-orbifolia-zimmerpflanze-im-dekorativen-keramiktopf): Topfpflanzen, €50.99. Calathea Orbifolia im Keramiktopf für helle bis halbschattige Innenräume.
+- [Aglaonema ‘White Joy’](https://leaferservice.com/products/aglaonema-white-joy-weiss-panaschierte-zimmerpflanze): Topfpflanzen, €26.99. Aglaonema ‘White Joy’ als Zimmerpflanze für passende Innenräume.
+- [Efeutute ‘Golden’ (Epipremnum aureum)](https://leaferservice.com/products/efeutute-golden-epipremnum-aureum): Pflanzen, €4.99 to €21.99. Efeutute ‘Golden’ als pflegeleichte Zimmer- und Kletterpflanze.
+- [Orchid Spezial-Substrat für Orchideen](https://leaferservice.com/products/seramis-spezial-substrat-fur-orchideen): Gartenbewässerung, €3.99 to €12.99. Luftiges Orchideensubstrat mit strukturgebenden Bestandteilen für Phalaenopsis und andere Orchideen.
+- [Pflanzamphore geriffelt mit Übergießschutz – Dekorativer Blumentopf in Amphorenform](https://leaferservice.com/products/rillen-pflanzgefass-schwarz): Pflanzkübel, €43.99 to €109.99. Rillen-Pflanzgefäß – Schwarz für Zimmerpflanzen und durchdachte Pflanzarrangements.
+- [Keramikgefäß – Grau-Weiß](https://leaferservice.com/products/keramik-gefass-grau-weiss): Blumentöpfe & Pflanzgefäße, €27.99. Keramikgefäß – Grau-Weiß für Zimmerpflanzen und durchdachte Pflanzarrangements.
+- [Eukalyptus – Saatgut](https://leaferservice.com/products/eukalyptus-saatgut): Saatgut, €1.29 to €3.99. Eukalyptus-Saatgut für die eigene Anzucht.
+- [Lavendel – Saatgut](https://leaferservice.com/products/lavendel-saatgut): Zierpflanzensamen, €2.99. Lavendel-Saatgut für die eigene Anzucht.
+- [Himbeere – Obstsaatgut](https://leaferservice.com/products/himbeeren-obstsaatgut): Saatgut, €2.24. Himbeere-Saatgut für die eigene Anzucht.
+- [Brombeere – Obstsaatgut](https://leaferservice.com/products/brombeeren-obstsaatgut): Samen für essbare Pflanzen, €2.24. Brombeere-Saatgut für die eigene Anzucht.
+- [Pflaume – Obstsaatgut](https://leaferservice.com/products/pflaumen-obstsaatgut): Samen für essbare Pflanzen, €2.24. Pflaume-Saatgut für die eigene Anzucht.
+- [Maracuja – Obstsaatgut](https://leaferservice.com/products/maracuja-obstsaatgut): Samen für essbare Pflanzen, €2.99. Maracuja-Saatgut für die eigene Anzucht.
+- [Olive – Obstsaatgut](https://leaferservice.com/products/oliven-obstsaatgut): Samen für essbare Pflanzen, €2.99. Olive-Saatgut für die eigene Anzucht.
+- [Traube – Obstsaatgut](https://leaferservice.com/products/trauben-obstsaatgut): Samen für essbare Pflanzen, €2.24. Traube-Saatgut für die eigene Anzucht.
+- [Apfel – Obstsaatgut](https://leaferservice.com/products/apfel-obstsaatgut): Saatgut, €2.24. Apfel-Saatgut für die eigene Anzucht.
+- [Modulare Rankhilfe – Schwarz](https://leaferservice.com/products/rankhilfe-modular-schwarz): Pflanzenstäbe, €2.99 to €21.99. Modulare Rankhilfe – Schwarz für Monstera, Philodendron, Efeutute und weitere Kletterpflanzen.
+- [Runder Pflanztopf – Matt Taupe](https://leaferservice.com/products/runder-steintopf-matt-taupe): Töpfe, €27.99. Runder Pflanztopf – Matt Taupe für Zimmerpflanzen und durchdachte Pflanzarrangements.
+- [Anzuchtset mit Saatgut & Zubehör für die Aussaat](https://leaferservice.com/products/anzuchtset-saatgut-zubehoer): Pflanzen- & Kräuteranbausets, €26.99. Anzuchtset mit Saatgut und praktischem Zubehör für die Aussaat und Aufzucht von Jungpflanzen.
+- [Kokosfasern – torffreier Substratzusatz](https://leaferservice.com/products/leaferkokosfasertm-premium-kokosfasern): Kokosnussfaser, €2.74 to €14.99. Torffreie Kokosfasern lockern Pflanzsubstrate, verbessern die Wasserverteilung und eignen sich für Anzucht, Zimmerpflanzen und individuelle Mischungen.
+- [Lavagestein – mineralischer Substratzusatz](https://leaferservice.com/products/leaferlavatm-premium-lavagranulat): Steine, €3.07 to €16.99. Lavagestein verbessert Drainage, Porenstruktur und Luftführung im Pflanzsubstrat.
+- [Blähton – mineralischer Substratzusatz](https://leaferservice.com/products/leaferclay-premium-blahton): Minerale, €2.74 to €14.99. Blähton sorgt für Luftführung und Drainage im Wurzelbereich.
+- [Gronest Stofftopf - Premium Pflanzsack](https://leaferservice.com/products/gronest-stofftopf-pflanzsack): Töpfe, €3.99 to €24.99. Atmungsaktiver Gronest Stofftopf für gute Wurzelbelüftung und Wasserableitung.
+- [GrowPRO Stofftopf mit Untersetzer - atmungsaktiver Pflanzsack](https://leaferservice.com/products/growpro-stofftopf-mit-untersetzer): Pflanzkübel, €4.99 to €11.99. Atmungsaktiver GrowPRO Stofftopf mit Untersetzer für gute Belüftung und kontrollierten Wasserabfluss bei Zimmerpflanzen, Kräutern und Gemüse.
+- [Edged Pflanztopf mit Bewässerungseinsatz & Untersetzer](https://leaferservice.com/products/leafer-pot): Pflanzkübel, €21.99 to €38.99. Pflanztopf mit Bewässerungseinsatz und Untersetzer für Zimmerpflanzen, Kräuter und Jungpflanzen.
+- [Hängeampel aus Wasserhyazinthe](https://leaferservice.com/products/haengeampel-wasserhyazinthe): Pflanzenständer, €21.99 to €27.99. Hängeampel aus Wasserhyazinthe für Efeutute, Hoya und andere Hängepflanzen.
+- [Seed & Cutting Mix](https://leaferservice.com/products/leafer-seed-cutting-mix): Sand & Gartenerde, €7.99 to €19.99. Feine, lockere Mischung für Aussaat und Stecklinge.
+- [Palmen - Substrat Mischung](https://leaferservice.com/products/leafer-palm-mix): Erde, €10.99 to €27.99. Mische dein Substrat zu Hause genauso, wie Du es möchtest & deine Zimmerpalme es benötigt.
+- [Cactus & Succulent Mix](https://leaferservice.com/products/leafer-cactus-succulent-mix): Sand & Gartenerde, €5.99 to €18.99. Mineralisch geprägtes Substrat für Kakteen und Sukkulenten mit schneller Wasserableitung, hoher Luftführung und strukturstabilem Wurzelraum.
+- [Substrat-Konfigurator](https://leaferservice.com/products/leafer-substrat-konfigurator): Sand & Gartenerde, €7.69 to €30.99. Stelle dein Pflanzsubstrat nach Pflanzengruppe und Menge zusammen.
+
+## Collections
+- [Interieur Solutions – Pflanzenwelten & Indoor-Begrünung](https://leaferservice.com/collections/interieur-solutions): Interieur Solutions von LEAFerservice verbindet Pflanzen, Licht und Raumgestaltung zu durchdachten Indoor-Pflanzenwelten.
+- [Romberg – Anzucht & Pflanzenvermehrung](https://leaferservice.com/collections/romberg-anzucht-pflanzenvermehrung): Romberg Anzuchtlösungen für Aussaat, Stecklingsvermehrung und kontrollierte Indoor-Anzucht: Zimmergewächshäuser, Anzuchtschalen, Quelltabletten, Heizmatten und Zubehör.
+
+## Blog posts
+- [Weißer Belag auf Blumenerde: Kalk, Salz oder Schimmel?](https://leaferservice.com/blogs/leafers-nice2know-blog/weisser-belag-blumenerde-kalk-salz-schimmel): Eine weiße Kruste auf der Topferde ist nicht automatisch Schimmel.
+- [Pflanzenlicht im Winter: LED-Abstand, Dauer und Stromkosten](https://leaferservice.com/blogs/leafers-nice2know-blog/pflanzenlicht-im-winter-led-abstand-dauer): Pflanzenlicht im Winter planen: Laufzeit, Abstand, PPFD, Stromverbrauch und passende Beleuchtung für Zimmerpflanzen.
+- [Pflanzenlampe für Alocasia: Licht, Abstand und Beleuchtungsdauer richtig wählen](https://leaferservice.com/blogs/leafers-nice2know-blog/pflanzenlampe-alocasia-licht-abstand-dauer): Eine Pflanzenlampe kann bei Alocasia fehlendes Tageslicht sinnvoll ergänzen.
+- [E27, T8 oder Vollspektrum-LED? Welche Pflanzenlampe passt zu deinem Setup?](https://leaferservice.com/blogs/leafers-nice2know-blog/e27-t8-high-power-pflanzenlampe-vergleich): Nicht jede Pflanzenlampe löst dieselbe Aufgabe.
+- [Pflanzenlampe richtig vergleichen: Watt, PPF, PPFD, Abstand und Fläche verständlich erklärt](https://leaferservice.com/blogs/leafers-nice2know-blog/pflanzenlampe-watt-ppf-ppfd-abstand-flaeche): Watt allein sagt wenig darüber aus, wie viel nutzbares Licht an einer Pflanze ankommt.
+- [Pflanzenwelt entdecken: Zimmerpflanzen & Sukkulenten nach Licht, Wurzelraum und Pflege wählen](https://leaferservice.com/blogs/leafers-nice2know-blog/pflanzenwelt-sukkulenten-zimmerpflanzen-standort-pflege): Pflanzenwelt als System statt Produktliste: Zimmerpflanzen und Sukkulenten nach Licht, Wuchsform, Gefäß, Substrat und Pflege auswählen – mit direkter Navigation zu Pflanzen, Sets und Lösungen.
+- [Pflanzenregal mit Beleuchtung planen: Ebenen, Licht und Pflanzenhöhe abstimmen](https://leaferservice.com/blogs/leafers-nice2know-blog/pflanzenregal-mit-beleuchtung-planen): Ein beleuchtetes Pflanzenregal funktioniert am besten, wenn jede Ebene als eigene Lichtzone geplant wird.
+- [Pflanzenlampe im Wohnzimmer: Licht sinnvoll in den Raum integrieren](https://leaferservice.com/blogs/leafers-nice2know-blog/pflanzenlampe-wohnzimmer-licht-planen): Eine Pflanzenlampe im Wohnzimmer muss zwei Aufgaben gleichzeitig lösen: Die Pflanze braucht genügend nutzbares Licht, die Leuchte soll sich aber auch in den Raum einfügen.
+- [Pflanzenlampe im dunklen Raum: So planst du Licht für Zimmerpflanzen ohne guten Fensterplatz](https://leaferservice.com/blogs/leafers-nice2know-blog/pflanzenlampe-dunkler-raum-zimmerpflanzen): Ein dunkler Raum muss kein Ausschlusskriterium für Zimmerpflanzen sein.
+- [Monstera tropft Wasser: Was Guttation an Blattspitzen bedeutet](https://leaferservice.com/blogs/leafers-nice2know-blog/monstera-tropft-wasser-guttation): Tropfen an der Monstera sind häufig ein natürlicher Vorgang.
+- [Substrat richtig lagern, verpacken & transportieren](https://leaferservice.com/blogs/leafers-nice2know-blog/substrat-richtig-lagern-verpacken-transportieren): Wie bleibt Pflanzsubstrat bei Lagerung und Transport locker, sauber und stabil?
+- [Interieur-Planer: Pflanzen, Licht, Gefäß und Substrat interaktiv abstimmen](https://leaferservice.com/blogs/leafers-nice2know-blog/interieur-solution-pflanzenraum): Interaktiver Raumplaner für Pflanzeninterieur: Standort, Pflanzen, Licht, Gefäß und Substrat als zusammenhängendes System planen.
+- [Bims oder Perlit? Unterschiede im Pflanzsubstrat](https://leaferservice.com/blogs/leafers-nice2know-blog/bims-oder-perlit-unterschiede-pflanzsubstrat): Bims und Perlit lockern Pflanzsubstrate auf, verhalten sich im Topf aber unterschiedlich.
+- [Indoor-Pflanzenwelt planen: Checkliste für Licht, Gefäß, Substrat und Aufstellung](https://leaferservice.com/blogs/leafers-nice2know-blog/indoor-pflanzenwelt-planen-checkliste-licht-gefaess-substrat): Indoor-Pflanzenwelt systematisch planen: Checkliste für Raum und Licht, Pflanzenauswahl, Gefäße, Substrat, Bewässerung, Rankhilfen und eine pflegeleichte Aufstellung in Wohnraum oder Büro.
+- [Soltech Vita™ Grow Light: Zimmerpflanzen stilvoll mit Licht versorgen](https://leaferservice.com/blogs/leafers-nice2know-blog/soltech-vita-grow-light-zimmerpflanzen): Die Soltech Vita™ Grow Light verbindet dimmbare Pflanzenbeleuchtung mit warmweißem, wohnlichem Licht.
+- [Neu bei LEAFerservice: Interieur Solutions – Pflanzenwelten mit Licht, Struktur & optionalem Aufbau](https://leaferservice.com/blogs/leafers-nice2know-blog/interieur-solutions-pflanzenwelten-lieferung-aufbau): Mit Interieur Solutions erweitert LEAFerservice das Sortiment um größere Systeme für moderne Pflanzenwelten im Innenraum – von beleuchteten Pflanzenregalen bis zu geschützten Indoor-Systemen.
+
+## Policies
+- [About](https://leaferservice.com/pages/ueber-uns)
+- [Frequently asked questions](https://leaferservice.com/pages/haeufige-fragen-leaferservice)
+- [Contact](https://leaferservice.com/pages/contact)
+- [Contact](https://leaferservice.com/policies/contact-information)
+- [Legal notice](https://leaferservice.com/policies/legal-notice)
+- [Privacy policy](https://leaferservice.com/policies/privacy-policy)
+- [Refund policy](https://leaferservice.com/policies/refund-policy)
+- [Shipping](https://leaferservice.com/policies/shipping-policy)
+- [Cancellations](https://leaferservice.com/policies/subscription-policy)
+- [Terms of service](https://leaferservice.com/policies/terms-of-service)
