@@ -1,0 +1,142 @@
+# Agent Instructions — Leaferservice.com
+
+You can browse products and shop at Leaferservice.com's online store, https://leaferservice.com, on your user's behalf. This guide covers the Shop skill and UCP integration, directly or through browser-based WebMCP tools.
+
+## Shop skill — recommended
+
+Use the [Shop skill](https://shop.com/SKILL.md) to help your user shop with this store. Connect their Shop account for personalized discovery and accelerated checkout with saved details.
+
+- Personalized discovery: search by text or image, find similar products, and use your user's Shop purchase history to find options that match their preferences.
+- Accelerated cart and checkout: build and update carts and checkouts, then use Shop Pay with prefilled addresses and saved payment methods.
+- Orders: search your user's order history for purchases from this store, track deliveries, and reorder products.
+
+Read the skill before your first call for setup, supported actions, account connection, and purchase-approval rules.
+
+## UCP integration
+
+This store implements the [Universal Commerce Protocol](https://ucp.dev) for product discovery, carts, and checkout. Integrate directly with its service, or orchestrate shopping through browser-based WebMCP tools.
+
+### Direct integration (MCP)
+
+1. **Discover the store** — `GET https://leaferservice.com/.well-known/ucp` returns its UCP profile, including capabilities, service endpoints, and payment handlers.
+2. **Discover available tools** — Connect to the MCP endpoint advertised in the profile (`https://leaferservice.com/api/ucp/mcp`) and use `tools/list` to retrieve available tools and their schemas.
+3. **Shop** — Use those tools to find products, manage carts, prepare checkout, and complete buyer-authorized purchases. Follow returned statuses, messages, and handoff URLs when buyer action is required.
+
+Use a compatible UCP version and follow the returned tool schemas. For integration details, see [Shopify's agent documentation](https://shopify.dev/docs/agents).
+
+### Browser integration (WebMCP)
+
+When working through a browser, use the WebMCP tools registered on this store's pages. The checkout page exposes UCP tools over WebMCP. These tools act on the checkout in the current browser session.
+
+- **Storefront** — Use the provided tools to find products, manage the cart, ask questions about the store and its policies, and proceed to checkout.
+- **Checkout** — Use the provided UCP tools to review and update the checkout and complete a buyer-authorized purchase. Follow required buyer-review steps: when review is requested, ask the buyer to review and approve the order on the checkout page, and wait for their authorization before submitting it.
+
+If checkout tools are unavailable, ask the buyer to continue on the checkout page. Do not fall back to scripted form fills or page controls.
+
+For integration details, see [Storefront WebMCP](https://shopify.dev/docs/api/web-mcp) and [Checkout WebMCP](https://shopify.dev/docs/agents/carts-and-checkout/checkout-webmcp).
+
+## Interaction guidelines
+
+- **Buyer authorization** — Place orders and submit payment only with the buyer's authorization. Follow required review and approval steps.
+- **Agent traffic** — Agents must identify their requests as agent-initiated. Server-to-server requests and hosted or remote browsers must use [Web Bot Auth](https://shopify.dev/docs/api/storefront#identifying-bots-with-web-bot-auth) and follow the service's authentication requirements. This helps the store recognize agent traffic and apply appropriate access and rate limits.
+- **Browser interactions** — Agents must use the provided WebMCP tools for all agent-initiated shopping actions and updates. If the tools are unavailable or cannot perform the required action, yield and ask the buyer to continue in the browser. Do not work around the tools by scripting checkout forms or page controls.
+- **Rate limits** — Back off on `429` responses and respect `Retry-After` when provided.
+- **Buyer context** — Use the buyer's country and currency where supported by the tool schemas for accurate pricing and availability.
+
+## Read-only browsing
+
+Prefer the structured information returned by the shopping tools described above. You may also read public HTML pages for additional context, provided your requests follow the agent-identification guidance above.
+
+- Discover public URLs through `/sitemap.xml`.
+- Read product pages at `/products/{handle}`.
+- Browse collections at `/collections/all` or `/collections/{handle}`.
+- Discover other public pages and articles through the sitemap.
+
+Reading public content does not change the requirements for agent-initiated shopping actions and updates.
+
+
+## Store Policies
+- **Datenschutzerklärung**: https://leaferservice.com/policies/privacy-policy
+- **AGB**: https://leaferservice.com/policies/terms-of-service
+- **Widerrufsrecht**: https://leaferservice.com/policies/refund-policy
+- **Versand**: https://leaferservice.com/policies/shipping-policy
+
+
+## Platform
+
+This store is built on [Shopify](https://www.shopify.com), the commerce platform powering millions of stores worldwide. Shopify stores support UCP natively, enabling seamless agent-driven commerce. The Shop skill at
+[https://shop.app/SKILL.md](https://shop.app/SKILL.md) works across every Shopify store — install it once and
+your agent can transact everywhere.
+
+- Start your own store: https://www.shopify.com/start
+- Build and test against sample data: https://mock.shop (free mock Storefront GraphQL API, no store or auth needed)
+- Shopify developer platform: https://shopify.dev
+- Shop developer platform: https://shop.dev
+
+- Agent discovery: this document (`/agents.md`) is the canonical agent-facing description of the store.
+
+{% comment %}SMARTSEO_AI_CATALOG_TEMPLATE_START{% endcomment %}
+{% raw %}
+## Store Overview
+- Store Name: Leaferservice.com
+- Store URL: [leaferservice.com](https://leaferservice.com)
+
+## Brand Positioning
+LEAFerservice bietet natürliche Bodenzusätze, handgemischte Substrate, nachhaltige Pflanzgefäße, Saatgut und ausgewählte Jungpflanzen – alles für gesunde Pflanzen.
+
+## Top Collections
+- [Interieur Solutions – Pflanzenwelten & Indoor-Begrünung](https://leaferservice.com/collections/interieur-solutions)
+
+## Highlighted Products
+- [Tropische Pflanzen - Substrat Mischung](https://leaferservice.com/products/leafer-tropical-mix): Spezialmischung LEAFer Tropical Mix Luftige Mischung für tropische Zimmerpflanzen Vorteile ausgewogene Luft- und Wasserführung; strukturstabil; gebrau... — 5.99 EUR
+- [Substrat-Konfigurator](https://leaferservice.com/products/leafer-substrat-konfigurator): Finde das passende Substrat für deine Pflanze Der LEAFer Substrat-Konfigurator hilft dir, schnell die richtige Mischung für deine Pflanze auszuwählen ... — 7.69 EUR
+- [Cactus & Succulent Mix](https://leaferservice.com/products/leafer-cactus-succulent-mix): Schnell abtrocknendes Substrat für Trockenpflanzen Der LEAFer Cactus & Succulent Mix ist eine mineralisch geprägte, strukturstabile Mischung für Kakte... — 5.99 EUR
+- [Palmen - Substrat Mischung](https://leaferservice.com/products/leafer-palm-mix): Spezialmischung Palmen - Substrat Mischung von Leaferservice Ausgewogene Struktur für Palmen und kräftige Grünpflanzen Vorteile Feuchtepuffer plus Luf... — 10.99 EUR
+- [Seed & Cutting Mix](https://leaferservice.com/products/leafer-seed-cutting-mix): Feines Anzuchtsubstrat für junge Wurzeln Der LEAFer Seed & Cutting Mix ist eine feine, lockere Mischung für Aussaaten, Stecklinge und Jungpflanzen. Di... — 7.99 EUR
+- [Alocasia Mix Substrat für Alocasien & Aroiden](https://leaferservice.com/products/leafer-alocasia-mix): Luftiges Spezialsubstrat für empfindliche Alocasia-Wurzeln Der LEAFer Alocasia Mix verbindet hohe Luftführung mit einer ausgeglichenen Feuchtigkeitssp... — 8.49 EUR
+- [Hängeampel aus Wasserhyazinthe](https://leaferservice.com/products/haengeampel-wasserhyazinthe): Natural Hanging Hängeampel aus Wasserhyazinthe Natürliche Flechtstruktur für Hängepflanzen, die Raumhöhe und Blattfall sichtbar nutzen. Pflanzenfläche... — 21.99 EUR
+- [Edged Pflanztopf mit Bewässerungseinsatz & Untersetzer](https://leaferservice.com/products/leafer-pot): LEAFers Designgefäß LEAFerPot Edged Facettierte Geometrie trifft auf einen praktischen Bewässerungseinsatz – vom Ableger bis zur Statement-Pflanze. Ei... — 21.99 EUR
+- [GrowPRO Stofftopf mit Untersetzer - atmungsaktiver Pflanzsack](https://leaferservice.com/products/growpro-stofftopf-mit-untersetzer): Atmungsaktiver Stofftopf inklusive passendem Untersetzer Der GrowPRO Stofftopf mit Untersetzer ist eine praktische Komplettlösung für Zimmerpflanzen, ... — 4.99 EUR
+- [Gronest Stofftopf - Premium Pflanzsack](https://leaferservice.com/products/gronest-stofftopf-pflanzsack): Atmungsaktiver Stofftopf für eine aktive Wurzelzone Der Gronest Stofftopf verbindet geringes Gewicht mit einer besonders luftdurchlässigen Topfwand. D... — 3.99 EUR
+- [Blähton – mineralischer Substratzusatz](https://leaferservice.com/products/leaferclay-premium-blahton): Starke Struktur im Wurzelraum dank gebranntem Ton. Dieser Blähton sorgt zuverlässig für Drainage, Luftführung und eine lockere Substratschicht, die da... — 2.74 EUR
+- [Perlite – mineralischer Substratzusatz](https://leaferservice.com/products/leaferperlite-premium-perlite): Der mineralische Substratbestandteil Perlite verbessert die Struktur jedes Substrats merklich. Durch seine leichte, expandierte vulkanische Körnung so... — 3.99 EUR
+- [Bims – mineralischer Substratzusatz](https://leaferservice.com/products/leaferbims-premium-bims): Effiziente Durchlüftung und stabile Struktur für mineralische Pflanzsubstrate. Das Bimsgranulat sorgt für luftige Wurzelräume, verbessert Drainage und... — 3.07 EUR
+- [Zeolith – Mineralgranulat für Pflanzsubstrate](https://leaferservice.com/products/leaferzeolith-premium-zeolith): Zeolith ist ein natürliches Mineralgranulat für Pflanzsubstrate. Es dient als strukturierender Bestandteil und kann Wasser- sowie Nährstoffspeicherung... — 3.84 EUR
+- [Vermiculite – Wasserspeicher für Anzucht](https://leaferservice.com/products/leafervermiculite-premium-vermiculite): Lockere Substratstruktur trifft auf zuverlässige Feuchtigkeit: Dieses Vermiculite dient als sparsamer Wasserspeicher in Anzucht- und Stecklingsmischun... — 3.29 EUR
+- [Pinienrinde – grober Substratzusatz](https://leaferservice.com/products/leaferpinienrinde-premium-pinienrinde): Grobe Pinienrinde zum Mischen von Substraten für Aroiden, Orchideen und tropische Zimmerpflanzen. Mit mineralischen und organischen Komponenten kombin... — 3.29 EUR
+- [Lavagestein – mineralischer Substratzusatz](https://leaferservice.com/products/leaferlavatm-premium-lavagranulat): Mineralischer Strukturzusatz für individuelle Pflanzsubstrate. Zum Kombinieren mit Rinde und weiteren Substratbestandteilen. Anwendung: Lose Feinantei... — 3.07 EUR
+- [Kokosfasern – torffreier Substratzusatz](https://leaferservice.com/products/leaferkokosfasertm-premium-kokosfasern): Kokosfasern sind ein torffreier Substratbestandteil, der Pflanzmischungen lockerer macht, die Wasserverteilung unterstützt und die Belüftung im Wurzel... — 2.74 EUR
+- [Sphagnum-Moos – für Stecklinge & Aroiden](https://leaferservice.com/products/leafersphagnumtm-premium-sphagnum-moos): Sphagnum-Moos ist ein luftiger, feuchtigkeitsspeichernder Substratbestandteil für Stecklinge, Aroiden und andere feuchtigkeitsliebende Pflanzen. Es sp... — 4.94 EUR
+- [Tongranulat – mineralischer Substratzusatz](https://leaferservice.com/products/leafertongranulattm-premium-tongranulat): Tongranulat ist ein mineralischer Substratzusatz zur Verbesserung von Wasserspeicherung, Struktur und Luftführung im Wurzelbereich. Die poröse Körnung... — 3.07 EUR
+- [Anzuchtset mit Saatgut & Zubehör für die Aussaat](https://leaferservice.com/products/anzuchtset-saatgut-zubehoer): Dieses komplette Anzuchtset liefert alles, was Hobby- und Profi-Gärtner für den erfolgreichen Start in Aussaat und Jungpflanzenanzucht benötigen. Von ... — 26.99 EUR
+- [Runder Pflanztopf – Matt Taupe](https://leaferservice.com/products/runder-steintopf-matt-taupe): Runder Pflanztopf mit mattem Finish in Taupe. Dieses Gefäß setzt geometrische Formen in Szene und ergänzt wie natürliche Pflanzengestaltungen gleicher... — 27.99 EUR
+- [Modulare Rankhilfe – Schwarz](https://leaferservice.com/products/rankhilfe-modular-schwarz): Eine flexible Lösung zur Stützung und Führung kletternder Triebe bietet die Modulare Rankhilfe – Schwarz. Mit schlankem Design und hoher Anpassungsfäh... — 2.99 EUR
+- [Zitrone – Obstsaatgut](https://leaferservice.com/products/zitrone-obstsaatgut): Zitronen-Saatgut ermöglicht die Anzucht eigener Zitruspflanzen im Innenbereich oder an einem sehr hellen, geschützten Standort. Die Keimung gelingt am... — 2.99 EUR
+- [Apfel – Obstsaatgut](https://leaferservice.com/products/apfel-obstsaatgut): Apfel-Saatgut bietet die Möglichkeit, eigene Apfelpflanzen aus Samen anzuziehen. Die Anzucht erfordert Geduld, eine Kältephase zur Keimvorbereitung un... — 2.24 EUR
+- [Traube – Obstsaatgut](https://leaferservice.com/products/trauben-obstsaatgut): Trauben-Saatgut ermöglicht die Anzucht eigener Weinreben aus Samen. Die Keimung erfordert Geduld, eine passende Kältephase und anschließend gleichmäßi... — 2.24 EUR
+- [Olive – Obstsaatgut](https://leaferservice.com/products/oliven-obstsaatgut): Oliven-Saatgut ermöglicht die Anzucht eigener Olivenpflanzen für helle, warme Standorte. Die Keimung braucht Geduld, gleichmäßige Wärme und ein gut dr... — 2.99 EUR
+- [Maracuja – Obstsaatgut](https://leaferservice.com/products/maracuja-obstsaatgut): Öffnet Ihnen die Tür zu exotisch-fruchtigem Genuss: Passiflora edulis als Obstsaatgut beschleunigt die Anzucht in einer warmen, hellen Umgebung. Berei... — 2.99 EUR
+- [Pflaume – Obstsaatgut](https://leaferservice.com/products/pflaumen-obstsaatgut): Pflaume – Obstsaatgut eröffnet hobbygärtnern und Profis gleichermaßen die Möglichkeit, eigene Obsternte von der Aussaat bis zur Pflanze zu begleiten. ... — 2.24 EUR
+- [Brombeere – Obstsaatgut](https://leaferservice.com/products/brombeeren-obstsaatgut): Gedeihen Brombeeren aus eigener Saat: Das Saatgut ermöglicht die gezielte Anzucht von Brombeerpflanzen aus Rubus fruticosus agg. Die Keimung kann lang... — 2.24 EUR
+- [Himbeere – Obstsaatgut](https://leaferservice.com/products/himbeeren-obstsaatgut): Himbeere (Rubus idaeus) aus Saatgut benötigt vor der warmen Keimphase eine Kältephase. Für die Aussaat werden 18–22 °C genannt; die Keimung kann etwa ... — 2.24 EUR
+- [Lavendel – Saatgut](https://leaferservice.com/products/lavendel-saatgut): Lavendel (Lavandula angustifolia) ist ein Lichtkeimer. Die Samen werden nur leicht angedrückt beziehungsweise sehr dünn bedeckt. Für die Keimung werde... — 2.99 EUR
+- [Eukalyptus – Saatgut](https://leaferservice.com/products/eukalyptus-saatgut): Helle Indoor-Anzucht mit feinen, lichtkeimenden Samen. Dieses Eukalyptus-Saatgut eignet sich Für eine klare, aromatische Kräuter- oder Zimmerpflanzen-... — 1.29 EUR
+- [Keramikgefäß – Grau-Weiß](https://leaferservice.com/products/keramik-gefass-grau-weiss): Mit reduzierter Form passt es unaufdringlich zu Regal, Sideboard oder Fensterbank und dient sowohl als dekoratives Gefäß als auch als Übertopf. Die kl... — 27.99 EUR
+- [Pflanzamphore geriffelt mit Übergießschutz – Dekorativer Blumentopf in Amphorenform](https://leaferservice.com/products/rillen-pflanzgefass-schwarz): Geriffelte Pflanzamphore mit praktischem Übergießschutz Die geriffelte Pflanzamphore verbindet eine dekorative Amphorenform mit einer strukturierten O... — 43.99 EUR
+- [Orchid Spezial-Substrat für Orchideen](https://leaferservice.com/products/seramis-spezial-substrat-fur-orchideen): Grobe Mischung aus Pinienrinde, Lava und Seramis für epiphytische Orchideen wie Phalaenopsis. Anwendung: Altes Substrat vorsichtig lösen, Wurzeln kont... — 3.99 EUR
+- [Efeutute ‘Golden’ (Epipremnum aureum)](https://leaferservice.com/products/efeutute-golden-epipremnum-aureum): Diese pflegeleichte Kletter- und Hängepflanze sorgt für lebendige Akzente in jedem Raum. Die herzförmigen Blätter zeigen grün-goldenes Panaschierungsm... — 4.99 EUR
+- [Aglaonema ‘White Joy’](https://leaferservice.com/products/aglaonema-white-joy-weiss-panaschierte-zimmerpflanze): Die kompakte Aglaonema White Joy sorgt für helle, freundliche Akzente in Innenräumen mit indirektem Licht. Die cremeweiße bis hell-grüne Blattzeichnun... — 26.99 EUR
+- [Calathea Orbifolia – Zimmerpflanze im Keramiktopf](https://leaferservice.com/products/calathea-orbifolia-zimmerpflanze-im-dekorativen-keramiktopf): Die Calathea Orbifolia bringt große, rundliche Blätter mit silbrig-grüner Zeichnung in den Innenraum. Im passenden Topf wirkt sie ruhig, und eignet si... — 50.99 EUR
+- [Kokos-Quelltabs für Aussaat & Stecklinge – Anzuchttabletten aus Kokosfasern](https://leaferservice.com/products/kokos-quelltabs-anzucht-stecklinge): Kokos-Quelltabs – Praktische Anzuchttabletten für Samen und Stecklinge Kokos-Quelltabs sind eine platzsparende und unkomplizierte Lösung für die Pflan... — 1.99 EUR
+- [Anzuchtbox mit Deckel für Aussaat & Stecklinge – Mini-Gewächshaus zur Pflanzenanzucht](https://leaferservice.com/products/anzuchtbox-mit-deckel-fur-aussaat-stecklinge): Anzuchtbox mit Deckel – Mini-Gewächshaus für die Pflanzenanzucht Die Anzuchtbox mit Deckel bietet eine praktische Umgebung für die Aussaat von Samen, ... — 4.99 EUR
+- [Kompostierbare Anzuchtbecher für Aussaat & Jungpflanzen](https://leaferservice.com/products/anzuchtbecher-kompostierbar-aussaat-jungpflanzen): Kompostierbare Anzuchtbecher aus Fasermaterial bieten eine sichere, umweltfreundliche Grundlage für Aussaat und Jungpflanzen. Sie lassen sich mit fein... — 2.99 EUR
+- [Anzuchttopf für Aussaat, Stecklinge & Jungpflanzen](https://leaferservice.com/products/anzuchttopf-aussaat-stecklinge-jungpflanzen): Kompostierbare Anzuchtbecher für Samen, Keimlinge und Jungpflanzen Kompostierbare Anzuchtbecher bieten eine praktische Möglichkeit, Samen auszusäen un... — 1.29 EUR
+- [Elho Selbstbewässerungs-Topfeinsatz – Schwarz](https://leaferservice.com/products/elho-selbstbewasserungssystem-schwarz): Der Elho Selbstbewässerungs-Topfeinsatz sorgt für eine kontrollierte Bewässerung deiner Zimmerpflanzen. Das integrierte Wasserreservoir verbindet sich... — 9.99 EUR
+- [Stecklings-Rankhilfe – 18,5 cm](https://leaferservice.com/products/rankhilfe-fur-stecklinge-18-5-cm-1): Die Stecklings-Rankhilfe mit 18,5 cm Höhe unterstützt Stecklinge und junge Kletterpflanzen beim Bewurzeln und frühen Hochleiten. Die kompakte Form pas... — 4.99 EUR
+- [Anzucht-Heizmatte für Aussaat & Stecklinge](https://leaferservice.com/products/anzucht-heizmatte-aussaat-stecklinge): Gezielte Wärmequelle direkt dort, wo Saatgut, Stecklinge und Jungpflanzen Ruhe brauchen. Die Anzucht-Heizmatte sorgt für gleichmäßige Unterbodentemper... — 38.99 EUR
+- [Rankobelisk – Metall, Schwarz](https://leaferservice.com/products/rankobelisk-aus-metall-schwarz): Stabilität trifft Vielseitigkeit. Diese konische Metall-Rankhilfe unterstützt Kletter-, Blüh- und Gemüsepflanzen in Kübeln oder Beeten zuverlässig dor... — 27.99 EUR
+- [Kokosstab – Rankhilfe für Kletterpflanzen](https://leaferservice.com/products/kokosstab-naturliche-rankhilfe): Natürliche Rankhilfe mit griffiger Kokosfaser-Oberfläche unterstützt das Wachsen kletternder Zimmerpflanzen wie Monstera, Philodendron und Efeutute. D... — 10.99 EUR
+- [Pflanzenschere – Präzisionsschere für Zimmerpflanzen](https://leaferservice.com/products/pflanzenschere-prazisionsschere-fur-zimmerpflanzen): Die Pflanzenschere ermöglicht präzise, kontrollierte Schnitte an Zimmerpflanzen, Kräutern und jungen Trieben. Sie eignet sich für feine Pflegearbeiten... — 12.99 EUR
+- [Substratschaufel – Pflanzschaufel für Umtopfen & Mischen](https://leaferservice.com/products/substratschaufel-pflanzschaufel-fur-umtopfen-mischen): Dieses kompakte Pflanzwerkzeug macht Umtopfen, Befüllen und das Mischen von Substraten sauber und effizient. Die Substratschaufel liegt gut in der Han... — 7.99 EUR
+{% endraw %}
+{% comment %}SMARTSEO_AI_CATALOG_TEMPLATE_END{% endcomment %}
