@@ -269,6 +269,11 @@
         "type": "shopify://apps/smartseo/blocks/brokenLinkDetection/7b0a6064-ca2e-4392-9a1d-8c43c942357b",
         "disabled": false,
         "settings": {}
+      },
+      "2329819136267971286": {
+        "type": "shopify://apps/smartseo/blocks/instantPage/7b0a6064-ca2e-4392-9a1d-8c43c942357b",
+        "disabled": false,
+        "settings": {}
       }
     }
   },
