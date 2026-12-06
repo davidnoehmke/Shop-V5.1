@@ -136,10 +136,10 @@
             "quotesIconColor": "#eaeaea",
             "arrows_iconColor": "#000000",
             "arrows_hideOnMobile": true,
-            "pagination_active": true,
+            "pagination_active": false,
             "pagination_selectedDotColor": "#000000",
             "pagination_dotColor": "#000000",
-            "autoplay_active": false,
+            "autoplay_active": true,
             "autoplay_duration": 2,
             "productIds": ""
           }
