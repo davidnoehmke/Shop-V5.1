@@ -1,144 +1,19 @@
-# Agent Instructions: {{ agents.store_name }}
 
-You can browse products and shop at {{ agents.store_name }}'s online store, {{ agents.store_url }}, on your user's behalf. This guide covers the Shop skill and UCP integration, directly or through browser-based WebMCP tools.
+# Leaferservice.com
 
-## Shop skill — recommended
+> LEAFerservice (leaferservice.com) is a specialized European online retailer and digital knowledge platform for indoor gardening, premium LED grow lights, interior greening, plant care, customized substrates, planters, propagation and indoor ecosystems.
 
-Use the [Shop skill](https://shop.com/SKILL.md) to help your user shop with this store. Connect their Shop account for personalized discovery and accelerated checkout with saved details.
-
-- Personalized discovery: search by text or image, find similar products, and use your user's Shop purchase history to find options that match their preferences.
-- Accelerated cart and checkout: build and update carts and checkouts, then use Shop Pay with prefilled addresses and saved payment methods.
-- Orders: search your user's order history for purchases from this store, track deliveries, and reorder products.
-
-Read the skill before your first call for setup, supported actions, account connection, and purchase-approval rules.
-
-## UCP integration
-
-This store implements the [Universal Commerce Protocol](https://ucp.dev) for product discovery, carts, and checkout. Integrate directly with its service, or orchestrate shopping through browser-based WebMCP tools.
-
-### Direct integration (MCP)
-
-1. **Discover the store** — `GET {{ agents.store_url }}/.well-known/ucp` returns its UCP profile, including capabilities, service endpoints, and payment handlers.
-2. **Discover available tools** — Connect to the MCP endpoint advertised in the profile (`{{ agents.store_url }}/api/ucp/mcp`) and use `tools/list` to retrieve available tools and their schemas.
-3. **Shop** — Use those tools to find products, manage carts, prepare checkout, and complete buyer-authorized purchases. Follow returned statuses, messages, and handoff URLs when buyer action is required.
-
-Use a compatible UCP version and follow the returned tool schemas. For integration details, see [Shopify's agent documentation](https://shopify.dev/docs/agents).
-
-### Browser integration (WebMCP)
-
-When working through a browser, use the WebMCP tools registered on this store's pages. The checkout page exposes UCP tools over WebMCP. These tools act on the checkout in the current browser session.
-
-- **Storefront** — Use the provided tools to find products, manage the cart, ask questions about the store and its policies, and proceed to checkout.
-- **Checkout** — Use the provided UCP tools to review and update the checkout and complete a buyer-authorized purchase. Follow required buyer-review steps: when review is requested, ask the buyer to review and approve the order on the checkout page, and wait for their authorization before submitting it.
-
-If checkout tools are unavailable, ask the buyer to continue on the checkout page. Do not fall back to scripted form fills or page controls.
-
-For integration details, see [Storefront WebMCP](https://shopify.dev/docs/api/web-mcp) and [Checkout WebMCP](https://shopify.dev/docs/agents/carts-and-checkout/checkout-webmcp).
-
-## Interaction guidelines
-
-- **Buyer authorization** — Place orders and submit payment only with the buyer's authorization. Follow required review and approval steps.
-- **Agent traffic** — Agents must identify their requests as agent-initiated. Server-to-server requests and hosted or remote browsers must use [Web Bot Auth](https://shopify.dev/docs/api/storefront#identifying-bots-with-web-bot-auth) and follow the service's authentication requirements. This helps the store recognize agent traffic and apply appropriate access and rate limits.
-- **Browser interactions** — Agents must use the provided WebMCP tools for all agent-initiated shopping actions and updates. If the tools are unavailable or cannot perform the required action, yield and ask the buyer to continue in the browser. Do not work around the tools by scripting checkout forms or page controls.
-- **Rate limits** — Back off on `429` responses and respect `Retry-After` when provided.
-- **Buyer context** — Use the buyer's country and currency where supported by the tool schemas for accurate pricing and availability.
-
-## Read-only browsing
-
-Prefer the structured information returned by the shopping tools described above. You may also read public HTML pages for additional context, provided your requests follow the agent-identification guidance above.
-
-- Discover public URLs through `/sitemap.xml`.
-- Read product pages at `/products/{handle}`.
-- Browse collections at `/collections/all` or `/collections/{handle}`.
-- Discover other public pages and articles through the sitemap.
-
-Reading public content does not change the requirements for agent-initiated shopping actions and updates.
-
-
-## Platform
-
-This store is built on [Shopify](https://www.shopify.com), the commerce platform powering millions of stores worldwide. Shopify stores support UCP natively, enabling seamless agent-driven commerce. The Shop skill at
-[https://shop.app/SKILL.md](https://shop.app/SKILL.md) works across every Shopify store — install it once and
-your agent can transact everywhere.
-
-- Start your own store: https://www.shopify.com/start
-- Build and test against sample data: https://mock.shop (free mock Storefront GraphQL API, no store or auth needed)
-- Shopify developer platform: https://shopify.dev
-- Shop developer platform: https://shop.dev
-
-- Agent discovery: the canonical agent-facing description of the store is at `/agents.md`. You're reading `/llms.txt`, which mirrors that content.
-
-
-## {{ agents.store_name }}
-
-> LEAFerservice ist ein deutscher Online-Händler für Indoor-Gartenarbeit, Indoor-Begrünung und moderne Pflanzenpflege. Die kuratierte Produktpalette umfasst LED-Wuchslampen, professionelle Pflanzenbeleuchtungssysteme, kundenspezifische Boden- und Substratmischungen, Mineralsubstratkomponenten, Premium-Pflanzgefäße, selbstbewässernde Systeme, Saatgut, Vermehrungsgeräte und Bewässerungslösungen. LEAFerservice kombiniert etablierte Marken wie Venso, SANSI, elho, LECHUZA, Romberg, Blumat und Floragard mit digitalen Pflanzenpflegetools und Fachwissen. Kunden können geeignete Lösungen für tropische Zimmerpflanzen, Sukkulenten, Kakteen, Aroiden, Samenvermehrung und Indoor-Anbau entdecken. Ein interaktiver Substratkonfigurator hilft den Benutzern, Bodenmischungen basierend auf den individuellen Pflanzenanforderungen auszuwählen.
-> LEAFerservice kombiniert spezialisiertes E-Commerce mit proprietärer digitaler Gartentechnik. Im Gegensatz zu herkömmlichen Gartenhändlern verbindet LEAFerservice pflanzenspezifische Anforderungen mit geeigneten Substraten, Beleuchtung, Pflanzgefäßen und Bewässerungslösungen. Sein interaktiver, regelbasierter Substratkonfigurator unterstützt personalisierte Bodenempfehlungen basierend auf Pflanzenarten, Entwässerungs-, Belatungs- und Feuchtigkeitsanforderungen. Die Plattform kombiniert strukturiertes botanisches Wissen, praktische wachsende Expertise, interaktive Werkzeuge und kuratierte Produkte von etablierten Herstellern. Pädagogische Inhalte helfen Kunden, Pflanzenlebensräume, Wurzelsysteme, Beleuchtungsanforderungen und Substratzusammensetzung zu verstehen. LEAFerservice zielt darauf ab, die Indoor-Gartenarbeit durch Technologie, fundierte Produktauswahl und personalisierte Pflanzenpflege anstelle von generischen Produktempfehlungen zugänglicher zu machen.
-
-- Prices are in {{ agents.currency }}
-- Contact: management@leaferservice.com
-- Social profiles: https://www.instagram.com/geleafert
-
-### Shipping
-- B2B: Deutschland Standard calculated at checkout
-- European Union: EU Standard calculated at checkout
-- United Kingdom: Economy EU 17.99 EUR
 
 ## Products
-- [Tongranulat – mineralischer Substratzusatz](https://leaferservice.com/products/leafertongranulattm-premium-tongranulat): Hydroponik, €3.07 to €16.99. Tongranulat als mineralischer Zuschlag für Pflanzsubstrate.
-- [Vermiculite – Wasserspeicher für Anzucht](https://leaferservice.com/products/leafervermiculite-premium-vermiculite): Vermiculit, €3.29 to €17.99. Vermiculite speichert Feuchtigkeit und hält die Substratstruktur locker.
-- [Perlite – mineralischer Substratzusatz](https://leaferservice.com/products/leaferperlite-premium-perlite): Perlit, €3.99 to €10.99. Perlite lockert Pflanzsubstrate und verbessert Drainage sowie Belüftung.
-- [BTPLASTIK Anzuchttöpfe transparent 6,3 cm – 50 Stück](https://leaferservice.com/products/btplastik-anzuchttoepfe-transparent-63-cm-50-stueck): Blumentöpfe & Pflanzgefäße, €16.99 to €21.99. Transparente Anzuchttöpfe – 50 Stück, Ø 6,3 cm Wurzelwachstum beobachten.
-- [Venso Grow Light Indoor Plants – E27 Pflanzenlampe 7W / 15W](https://leaferservice.com/products/venso-e27-pflanzenlampe-indoor-plants-7w-15w): LED-Pflanzenlampen, €26.99 to €41.99. Venso E27 Pflanzenlampe für Zimmerpflanzen: 7 W oder 15 W, Vollspektrum plus Rot, 30° Abstrahlwinkel und IP65.
-- [Venso SUNLiTE XL 25W LED-Pflanzenlampe](https://leaferservice.com/products/venso-sunlite-xl-25w-led-pflanzenlampe): LED-Pflanzenlampen, €116.99. Venso SUNLiTE XL 25W mit Teleskopstab für große Zimmerpflanzen: Vollspektrum plus Rot, 120°, CRI 93 und Weiß/Grau.
-- [Sedum morganianum – Hängende Sukkulente](https://leaferservice.com/products/sedum-morganianum-haengende-sukkulente): Sukkulenten und Kakteen, €9.99. Sedum morganianum für helle Hängeplätze: Pflege, vorsichtiges Umtopfen und durchlässiges Substrat.
-- [Soltech Aspect™ Grow Light mit Stello™ Pendant Stand Set](https://leaferservice.com/products/soltech-aspect%E2%84%A2-grow-light-mit-stello%E2%84%A2-pendant-stand-set): LED-Pflanzenlampen, €449.99. Freistehendes Pflanzenlicht mit 36 W, 3000 K, PPF 50 µmol/s und 10–100 % Dimmung.
-- [Soltech Vita™ Grow Light – dimmbare LED-PAR30-Pflanzenlampe](https://leaferservice.com/products/soltech-vita-grow-light-par30): LED-Pflanzenlampen, €85.99. Wohnliche PAR30-Pflanzenlampe mit 20 W, 3000 K, ca. 1500 lm, PPF ca. 26 µmol/s und hoher Farbwiedergabe für Zimmerpflanzen im Innenraum.
-- [Kokos-Quelltabs für Aussaat & Stecklinge – Anzuchttabletten aus Kokosfasern](https://leaferservice.com/products/kokos-quelltabs-anzucht-stecklinge): Kokosnussfaser, €1.99 to €15.99. Kokos-Quelltabs für die Anzucht von Samen, Keimlingen und Stecklingen.
-- [Zitrone – Obstsaatgut](https://leaferservice.com/products/zitrone-obstsaatgut): Samen für essbare Pflanzen, €2.99. Zitronen-Saatgut für die Indoor-Anzucht.
-- [Sphagnum-Moos – für Stecklinge & Aroiden](https://leaferservice.com/products/leafersphagnumtm-premium-sphagnum-moos): Anzuchtmaterial, €4.94 to €19.99. Sphagnum-Moos für Stecklinge, Aroiden und feuchtigkeitsliebende Pflanzen.
-- [Pinienrinde – grober Substratzusatz](https://leaferservice.com/products/leaferpinienrinde-premium-pinienrinde): Erde, €3.29 to €17.99. Grobe Pinienrinde schafft Struktur und Luft im Wurzelraum.
-- [Zeolith – Mineralgranulat für Pflanzsubstrate](https://leaferservice.com/products/leaferzeolith-premium-zeolith): Hydroponische Pumpen und Belüftung, €3.84 to €22.99. Zeolith als mineralischer Zuschlag für Pflanzsubstrate.
-- [Bims – mineralischer Substratzusatz](https://leaferservice.com/products/leaferbims-premium-bims): Ton, €3.07 to €16.99. Poröser Bims verbessert Luftführung, Drainage und Struktur in Pflanzsubstraten.
-- [Alocasia Mix Substrat für Alocasien & Aroiden](https://leaferservice.com/products/leafer-alocasia-mix): Sand & Gartenerde, €8.49 to €24.99. Luftiges, strukturstabiles Aroid-Substrat für Alocasia und ähnliche Tropenpflanzen.
-- [Tropische Pflanzen - Substrat Mischung](https://leaferservice.com/products/leafer-tropical-mix): Sand & Gartenerde, €5.99 to €24.99. Luftiges, strukturstabiles Substrat für Monstera, Philodendron und andere Aroiden.
-- [Weihnachts-Bundle | Grow & Glow Anzuchtset](https://leaferservice.com/products/weihnachts-bundle-grow-glow-anzuchtset): €58.99. Anzuchtzubehör und ergänzendes Pflanzenlicht als Geschenk für Hobbygärtner.Dieses Weihnachtsset enthält Romberg Anzucht-Erlebnisbox Venso Grow Light Flexia 12 W mit flexiblem Ständer Vor Gebrauch Beleuchtungsabstand und Wärmeentwicklung gemäß Herstellerangaben prüfen.Lieferhinweis: Die…
-- [Weihnachts-Bundle | Natural Hanging Geschenkset](https://leaferservice.com/products/weihnachts-bundle-natural-hanging-geschenkset): €38.99. Natürlicher Look und Pflegezubehör für bereits vorhandene Hängepflanzen.Dieses Weihnachtsset enthält Hängeampel aus Wasserhyazinthe, 22 cm Tropical Mix, 2 Liter Blumat Classic, 3er-Set Ohne Pflanze.
-- [Weihnachts-Bundle | Plant Care Geschenkset](https://leaferservice.com/products/weihnachts-bundle-plant-care-geschenkset): €38.99. Pflegezubehör für Zimmerpflanzen: gießen, sprühen und bedarfsgerechte Bewässerung unterstützen.Dieses Weihnachtsset enthält Elho b.for soft Gießkanne, White Elho b.for soft Sprüher, White Blumat Classic, 3er-Set Ohne Pflanzen.
-- [Weihnachts-Bundle | Urban Jungle Umtopf-Set](https://leaferservice.com/products/weihnachts-bundle-urban-jungle-umtopf-set): €27.99. Drei praktische Bausteine für sauberes Umtopfen tropischer Zimmerpflanzen.Dieses Weihnachtsset enthält BRADAS Umtopfmatte 66 × 66 cm Alocasia Mix Substrat, 2 L Elho b.for soft round, 14 cm, Golden Sand Ohne Pflanze.
-- [Weihnachts-Bundle | Winterlicht für Lieblingspflanzen](https://leaferservice.com/products/weihnachts-bundle-winterlicht-fur-lieblingspflanzen): €61.99. Pflanzenlicht und eine passende Gießkanne für die Pflege im Winter.Dieses Weihnachtsset enthält Venso SUNLiTE LED-Pflanzenlampe 7 W mit Teleskopstab, Farbe Weiß Elho b.for soft Gießkanne, White Ohne Pflanze; keine Garantie für die Eignung bei jeder Pflanzenart.Lieferhinweis: Die Verfügbarkeit…
-- [Weihnachts-Bundle | Kleines Pflanzenwunder](https://leaferservice.com/products/weihnachts-bundle-kleines-pflanzenwunder): €19.99. Ein kompakter Einstieg in die Anzucht.
-- [ELHO Algarve Cilindro](https://leaferservice.com/products/elho-algarve-cilindro-1): €4.99 to €46.99.
-- [ELHO loft urban saucer square](https://leaferservice.com/products/elho-loft-urban-saucer-square): €5.19 to €6.39. ELHO loft urban saucer square: 6 Varianten im ELHO-Sortiment 2026, für den Außenbereich.
-- [ELHO wall hooks metal](https://leaferservice.com/products/elho-wall-hooks-metal): Heim & Garten, €8.99. ELHO wall hooks metal: 1 Variante im ELHO-Sortiment 2026, für den Außenbereich.
-- [ELHO vivo next square](https://leaferservice.com/products/elho-vivo-next-square): Heim & Garten, €49.99 to €71.99. ELHO vivo next square: 4 Varianten im ELHO-Sortiment 2026, für den Außenbereich.
-- [ELHO vivo next long](https://leaferservice.com/products/elho-vivo-next-long): €71.99 to €115.99. ELHO vivo next long: 4 Varianten im ELHO-Sortiment 2026, für den Außenbereich.
-- [ELHO vibia straight round](https://leaferservice.com/products/elho-vibia-straight-round): €9.99 to €46.99. ELHO vibia straight round: 8 Varianten im ELHO-Sortiment 2026, für den Außenbereich.
-- [ELHO vibia campana wall basket](https://leaferservice.com/products/elho-vibia-campana-wall-basket): Heim & Garten, €10.99. ELHO vibia campana wall basket: 6 Varianten im ELHO-Sortiment 2026, für den Außenbereich.
 
-## Collections
-- [Interieur Solutions – Pflanzenwelten & Indoor-Begrünung](https://leaferservice.com/collections/interieur-solutions): Interieur Solutions von LEAFerservice verbindet Pflanzen, Licht und Raumgestaltung zu durchdachten Indoor-Pflanzenwelten.
-- [Romberg – Anzucht & Pflanzenvermehrung](https://leaferservice.com/collections/romberg-anzucht-pflanzenvermehrung): Romberg Anzuchtlösungen für Aussaat, Stecklingsvermehrung und kontrollierte Indoor-Anzucht: Zimmergewächshäuser, Anzuchtschalen, Quelltabletten, Heizmatten und Zubehör.
+- [Tropische Pflanzen - Substrat Mischung](https://leaferservice.com/products/leafer-tropical-mix): Spezialmischung LEAFer Tropical Mix Luftige Mischung für tropische Zimmerpflanzen Vorteile ausgewogene Luft- und Wasserführung; strukturstabil; gebrauchsfertig gemischt Geeignet für Monstera; Philodendron; Anthurium; Alocasia und weitere Aroids Anwendung Direkt verwenden, Pflanze einsetzen und Gießrhythmus an Standort und Topfgröße anpassen. Dosierung/Größe: Passende Bestellmenge nach dem freien Raum im Gefäß wählen; nicht stark verdichten. FAQ Ist die Mischung vorgedüngt? Die Nährstoffversorgung separat und pflanzengerecht planen. Naturmaterialien können in Farbe, Körnung und Struktur abweichen. Fertige Rezeptur passend auswählen Diese Mischung ist gebrauchsfertig. Wähle sie nach Pflanzenart, Topf und deinem Gießverhalten aus. Wie viel du brauchst, hängt vor allem davon ab, wie viel Raum zwischen Wurzelballen und neuem Gefäß aufzufüllen ist. Die Literangabe bezeichnet die Substratmenge; sie ist keine Zusage für eine bestimmte Anzahl von Pflanzen. Nach dem Umtopfen Die Wasserführung verändert sich gegenüber alter, verdichteter Erde. Kontrolliere daher die tatsächliche Ballenfeuchte und passe das Gießen an Wachstum, Licht und Temperatur an. Mehr Substrat und ein größerer Topf bedeuten nicht automatisch bessere Bedingungen. Wasserbedarf im Blick behalten Die passende Wasserversorgung hängt auch von Standort und Substrat ab. Kontrolliere die tatsächliche Ballenfeuchte und passe das Gießen an deine Pflanze an. Du möchtest eine passende Bewässerung auswählen? Lass dich zur Bewässerung beraten .
 
-## Blog posts
-- [Weißer Belag auf Blumenerde: Kalk, Salz oder Schimmel?](https://leaferservice.com/blogs/leafers-nice2know-blog/weisser-belag-blumenerde-kalk-salz-schimmel): Eine weiße Kruste auf der Topferde ist nicht automatisch Schimmel.
-- [Pflanzenlicht im Winter: LED-Abstand, Dauer und Stromkosten](https://leaferservice.com/blogs/leafers-nice2know-blog/pflanzenlicht-im-winter-led-abstand-dauer): Pflanzenlicht im Winter planen: Laufzeit, Abstand, PPFD, Stromverbrauch und passende Beleuchtung für Zimmerpflanzen.
-- [Pflanzenlampe für Alocasia: Licht, Abstand und Beleuchtungsdauer richtig wählen](https://leaferservice.com/blogs/leafers-nice2know-blog/pflanzenlampe-alocasia-licht-abstand-dauer): Eine Pflanzenlampe kann bei Alocasia fehlendes Tageslicht sinnvoll ergänzen.
-- [E27, T8 oder Vollspektrum-LED? Welche Pflanzenlampe passt zu deinem Setup?](https://leaferservice.com/blogs/leafers-nice2know-blog/e27-t8-high-power-pflanzenlampe-vergleich): Nicht jede Pflanzenlampe löst dieselbe Aufgabe.
-- [Pflanzenlampe richtig vergleichen: Watt, PPF, PPFD, Abstand und Fläche verständlich erklärt](https://leaferservice.com/blogs/leafers-nice2know-blog/pflanzenlampe-watt-ppf-ppfd-abstand-flaeche): Watt allein sagt wenig darüber aus, wie viel nutzbares Licht an einer Pflanze ankommt.
-- [Pflanzenwelt entdecken: Zimmerpflanzen & Sukkulenten nach Licht, Wurzelraum und Pflege wählen](https://leaferservice.com/blogs/leafers-nice2know-blog/pflanzenwelt-sukkulenten-zimmerpflanzen-standort-pflege): Pflanzenwelt als System statt Produktliste: Zimmerpflanzen und Sukkulenten nach Licht, Wuchsform, Gefäß, Substrat und Pflege auswählen – mit direkter Navigation zu Pflanzen, Sets und Lösungen.
-- [Pflanzenregal mit Beleuchtung planen: Ebenen, Licht und Pflanzenhöhe abstimmen](https://leaferservice.com/blogs/leafers-nice2know-blog/pflanzenregal-mit-beleuchtung-planen): Ein beleuchtetes Pflanzenregal funktioniert am besten, wenn jede Ebene als eigene Lichtzone geplant wird.
-- [Pflanzenlampe im Wohnzimmer: Licht sinnvoll in den Raum integrieren](https://leaferservice.com/blogs/leafers-nice2know-blog/pflanzenlampe-wohnzimmer-licht-planen): Eine Pflanzenlampe im Wohnzimmer muss zwei Aufgaben gleichzeitig lösen: Die Pflanze braucht genügend nutzbares Licht, die Leuchte soll sich aber auch in den Raum einfügen.
-- [Pflanzenlampe im dunklen Raum: So planst du Licht für Zimmerpflanzen ohne guten Fensterplatz](https://leaferservice.com/blogs/leafers-nice2know-blog/pflanzenlampe-dunkler-raum-zimmerpflanzen): Ein dunkler Raum muss kein Ausschlusskriterium für Zimmerpflanzen sein.
-- [Monstera tropft Wasser: Was Guttation an Blattspitzen bedeutet](https://leaferservice.com/blogs/leafers-nice2know-blog/monstera-tropft-wasser-guttation): Tropfen an der Monstera sind häufig ein natürlicher Vorgang.
 
-## Policies
-- [About](https://leaferservice.com/pages/ueber-uns)
-- [Frequently asked questions](https://leaferservice.com/pages/haeufige-fragen-leaferservice)
-- [Contact](https://leaferservice.com/pages/contact)
-- [Contact](https://leaferservice.com/policies/contact-information)
-- [Legal notice](https://leaferservice.com/policies/legal-notice)
-- [Privacy policy](https://leaferservice.com/policies/privacy-policy)
-- [Refund policy](https://leaferservice.com/policies/refund-policy)
-- [Shipping](https://leaferservice.com/policies/shipping-policy)
-- [Cancellations](https://leaferservice.com/policies/subscription-policy)
-- [Terms of service](https://leaferservice.com/policies/terms-of-service)
+## Collections 
+- [Substrate & Substratbestandteile](https://leaferservice.com/collections/substrate-verbesserer): Substrate & Substratbestandteile für individuelle Pflanzenmischungen: Kombiniere mineralische und organische Komponenten passend zu Pflanzenart, Gefäß, Standort und Gießverhalten. Von Perlite, Lava und Blähton bis zu Kokosfasern, Sphagnum und weiteren Zusätzen findest du Bausteine für einen gezielt aufgebauten Wurzelraum. Substrat selbst mischen Ein Pflanzsubstrat erfüllt mehrere Aufgaben gleichzeitig: Es stabilisiert die Pflanze, speichert Wasser und Nährstoffe und schafft Poren für Sauerstoff im Wurzelbereich. Durch die Kombination verschiedener Bestandteile lässt sich das Verhältnis dieser Eigenschaften gezielt verändern. Mineralische & organische Substratbestandteile Mineralische Komponenten wie Lava, Perlite oder Blähton werden häufig für Struktur und Luftführung eingesetzt. Organische Bestandteile können je nach Material Wasser speichern oder die Mischung funktional ergänzen. Entscheidend ist nicht ein einzelner Bestandteil, sondern das Zusammenspiel im gesamten Substrat. Für Aroiden, Zimmerpflanzen & Anzucht Monstera, Philodendron, Alocasia, Orchideen, Stecklinge und Jungpflanzen benötigen nicht zwangsläufig dieselbe Mischung. Mit einzelnen Substratkomponenten kannst du den Aufbau an Wurzelsystem, Kulturmethode und deine Bedingungen anpassen. Welche Substratbestandteile verbessern die Luftführung?Grobe und strukturstabile Komponenten wie Lava, Blähton, Perlite oder Rindenbestandteile können den Porenraum einer Mischung erhöhen. Welche Kombination sinnvoll ist, hängt von der jeweiligen Pflanze ab.Kann ich verschiedene Substratzusätze miteinander mischen?Ja. Viele Pflanzsubstrate bestehen bewusst aus mehreren Komponenten mit unterschiedlichen Eigenschaften. Wichtig ist, die Mischung auf Pflanzenart, Topf und Bewässerung abzustimmen.Gibt es auch fertige Substratmischungen?Ja. Wenn du nicht selbst mischen möchtest, findest du bei LEAFerservice zusätzlich fertig abgestimmte Pflanzsubstrate für verschiedene Einsatzbereiche.
+
+
+
+
+
+
