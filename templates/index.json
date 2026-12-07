@@ -108,17 +108,6 @@
         "products_title_en": "Selected products"
       }
     },
-    "leaf_christmas_2026": {
-      "type": "leaf-christmas",
-      "disabled": true,
-      "settings": {
-        "collection": "romberg-anzucht-pflanzenvermehrung",
-        "heading_de": "Verschenke Wachstum – Christmas Specials",
-        "heading_en": "Give the gift of growth – Christmas specials",
-        "link_label_de": "Alle Geschenksets entdecken",
-        "link_label_en": "Explore all gift sets"
-      }
-    },
     "1796347726f7fb4517": {
       "type": "apps",
       "blocks": {
@@ -362,7 +351,6 @@
   },
   "order": [
     "leaf_conversion",
-    "leaf_christmas_2026",
     "1796347726f7fb4517",
     "leaf_worlds",
     "leaf_led_finder",
