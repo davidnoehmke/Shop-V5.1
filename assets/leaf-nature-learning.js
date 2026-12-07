@@ -9,6 +9,15 @@
     'ice-coast': ['ice-present', 'land-ice-loss', 'coastal-exposure'],
     'forest-water': ['intact', 'fragmented', 'degraded'],
     'soil-web': ['connected', 'disturbed', 'depleted'],
+    'historic-aerosol': ["context","event","impact","recovery"],
+    'historic-dust': ["context","event","impact","recovery"],
+    'historic-tectonic': ["context","event","impact","recovery"],
+    'historic-volcano': ["context","event","impact","recovery"],
+    'historic-fire': ["context","event","impact","recovery"],
+    'historic-tsunami': ["context","event","impact","recovery"],
+    'historic-storm': ["context","event","impact","recovery"],
+    'historic-reef': ["context","event","impact","recovery"],
+    'historic-flood': ["context","event","impact","recovery"],
   };
   const STORAGE_KEY = 'leaf-nature-learning-v1';
   const instances = new WeakMap();

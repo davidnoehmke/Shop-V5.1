@@ -53,7 +53,7 @@ test('structured learning data describes actual free material at the correct lan
     assert.equal(schema.inLanguage, language);
     assert.equal(schema.isAccessibleForFree, true);
     assert.equal(schema.version, pack.release_id);
-    assert.equal(schema.hasPart.length, 67);
+    assert.equal(schema.hasPart.length, pack.plants.length + pack.lessons.length + pack.scenarios.length);
     assert.equal(new Set(schema.hasPart.map(item => item['@id'])).size, schema.hasPart.length);
     assert.ok(schema.url.startsWith(`https://leaferservice.com${language === 'en' ? '/en' : ''}/pages/nature-explorer`));
     assert.equal(schema.hasPart.filter(item => item.about?.['@type'] === 'Taxon').length, pack.plants.length);
@@ -85,4 +85,19 @@ test('unpublished, incomplete and unsafe data cannot become a theme projection',
   const unsafe = structuredClone(pack); unsafe.sources[0].url = 'javascript:alert(1)';
   assert.throws(() => projectFiles(unsafe, manifest.source_content_sha256));
   assert.throws(() => projectFiles(pack, ''), /content_sha256/);
+});
+
+
+test('historical release retains the original scenarios and contains all ten four-phase historical scenarios', () => {
+  const historical = pack.scenarios.filter(item => item.id.startsWith('historical-'));
+  assert.equal(historical.length, 10);
+  for (const item of historical) {
+    assert.equal(item.model_kind, 'qualitative-teaching-scenario');
+    assert.deepEqual(item.variants.map(step => step.visual_state), ['context', 'event', 'impact', 'recovery']);
+    for (const step of item.variants) {
+      assert.ok(step.narration.de && step.narration.en && step.timeline_label.de && step.timeline_label.en);
+      assert.ok(step.zone.zoom >= 1 && step.zone.zoom <= 3);
+    }
+  }
+  for (const id of ['amoc-and-gulf-stream','world-without-people','ice-and-coasts','forest-and-water','soil-cover-and-life']) assert.ok(pack.scenarios.some(item => item.id === id));
 });

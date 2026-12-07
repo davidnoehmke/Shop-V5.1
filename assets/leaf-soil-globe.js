@@ -166,6 +166,53 @@ const oceanStops = [
 ];
 const gulfStream = [[23.8,-81.4],[25,-79.7],[29,-78.8],[32,-77.7],[35.3,-74.7],[38,-69],[40,-61],[42,-50],[44,-39]];
 const deepReturn = [[54,-34],[55,-46],[50,-54],[45,-56],[38,-58],[30,-60],[22,-59],[14,-52]];
+// Insert at module scope in leaf-soil-globe.js. All sizes are symbolic pixels.
+const HISTORIC_VISUALS = new Set(['historic-aerosol','historic-dust','historic-tectonic','historic-volcano','historic-fire','historic-tsunami','historic-storm','historic-reef','historic-flood']);
+function drawHistoricalGlyph(ctx, visual, state, x, y, motion, reduced) {
+ const phase=['context','event','impact','recovery'].indexOf(state);
+ if(!HISTORIC_VISUALS.has(visual)||phase<0)return false;
+ const t=reduced?0:Math.sin((Number.isFinite(motion)?motion:0)/650)*2;
+ const blue='#7dd3fc', green='#86efac', sand='#e7c58d', ash='#a7b3bf', red='#fb923c', white='#f8fafc';
+ ctx.save();ctx.translate(x,y);ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=2;
+ const line=(color,points)=>{ctx.strokeStyle=color;ctx.beginPath();points.forEach(([a,b],i)=>i?ctx.lineTo(a,b):ctx.moveTo(a,b));ctx.stroke();};
+ const fill=(color,points)=>{ctx.fillStyle=color;ctx.beginPath();points.forEach(([a,b],i)=>i?ctx.lineTo(a,b):ctx.moveTo(a,b));ctx.closePath();ctx.fill();};
+ const dot=(color,a,b,r)=>{ctx.fillStyle=color;ctx.beginPath();ctx.arc(a,b,r,0,Math.PI*2);ctx.fill();};
+ const rect=(color,a,b,w,h)=>{ctx.fillStyle=color;ctx.fillRect(a,b,w,h);};
+ const tree=(a,b,color=green)=>{line(sand,[[a,b],[a,b-12]]);fill(color,[[a-6,b-4],[a,b-17],[a+6,b-4]]);};
+ const sprout=(a,b)=>{line(green,[[a,b],[a,b-8],[a-4,b-11]]);line(green,[[a,b-5],[a+4,b-9]]);};
+ const cloud=(color,a,b)=>{dot(color,a-5,b,5);dot(color,a,b-3,6);dot(color,a+6,b,5);};
+ const wave=(a,b,color=blue)=>line(color,[[a,b],[a+4,b-4],[a+8,b],[a+12,b-4],[a+16,b]]);
+ const flame=(a,b)=>{fill(red,[[a-6,b],[a-7,b-9],[a-1,b-18+t],[a+1,b-8],[a+5,b-13],[a+7,b],[a,b+3]]);};
+ const cone=()=>{fill(sand,[[-25,15],[-7,-10],[2,-10],[24,15]]);line(red,[[-6,-10],[1,-10]]);};
+ const coral=(a,b,color)=>{line(color,[[a,b],[a,b-17],[a-6,b-23]]);line(color,[[a,b-10],[a+7,b-17]]);line(color,[[a,b-6],[a-8,b-13]]);};
+ const ground=(color=sand)=>rect(color,-25,17,50,5);
+ const plants=()=>{sprout(-18,17);sprout(14,17);};
+ // Constant-size background and a phase bar; neither encodes physical magnitude.
+ rect('#102735',-31,-31,62,62);ctx.strokeStyle=white;ctx.strokeRect(-31,-31,62,62);
+ switch(visual){
+ case 'historic-aerosol':
+   ground();cone();if(phase===0){cloud(ash,-1,-17);}if(phase===1){cloud(ash,0,-20+t);cloud(ash,14,-23+t);line(red,[[-4,-11],[-2,-20]]);}if(phase===2){cloud(ash,-13,-18);cloud(ash,12,-20);dot('#fde68a',0,-15,4);line(blue,[[-21,-8],[-14,-8]]);}if(phase===3){dot('#fde68a',19,-21,6);plants();}break;
+ case 'historic-dust':
+   ground();if(phase===0){[-18,-6,6,18].forEach(a=>sprout(a,17));dot('#fde68a',15,-18,6);}if(phase===1){dot('#fde68a',18,-18,6);[-14,-4,6].forEach(b=>line(sand,[[-24,b],[12+t,b],[19+t,b-3]]));}if(phase===2){line(ash,[[-25,5],[-10,9],[0,16],[13,12],[25,8]]);cloud(sand,-8,-10+t);}if(phase===3){plants();line(green,[[-24,9],[24,9]]);tree(0,17);}break;
+ case 'historic-tectonic':
+   rect(blue,-25,-7,50,11);fill(sand,[[-25,5],[0,5],[24,15],[24,22],[-25,22]]);line(white,[[-22,6],[-5,6],[12,16],[24,16]]);if(phase===0){line(red,[[-21,-15],[-8,-15],[-12,-19],[-8,-15],[-12,-11]]);}if(phase===1){line(red,[[0,5],[0,-19+t],[-4,-13],[0,-19+t],[4,-13]]);}if(phase===2){rect(blue,1,1,23,9);line(red,[[-15,-4],[-15,-18]]);line(red,[[15,-2],[15,11]]);}if(phase===3){tree(-15,4);sprout(19,15);}break;
+ case 'historic-volcano':
+   ground(phase===2?ash:sand);cone();if(phase===0){tree(-18,17);tree(19,17);}if(phase===1){cloud(ash,0,-21+t);line(red,[[1,-10],[9,1],[18,10]]);}if(phase===2){rect(ash,-25,12,50,5);line(ash,[[-23,10],[-15,5]]);}if(phase===3){plants();tree(21,17);}break;
+ case 'historic-fire':
+   ground();if(phase===0){[-16,0,16].forEach(a=>tree(a,17));}if(phase===1){tree(-18,17,ash);flame(-1,15);flame(15,17);cloud(ash,0,-19+t);}if(phase===2){[-18,0,18].forEach(a=>line(ash,[[a,17],[a,0],[a+4,-5]]));}if(phase===3){tree(-18,17);plants();line(ash,[[5,17],[5,-2]]);}break;
+ case 'historic-tsunami':
+   rect(blue,-25,3,35,19);fill(sand,[[5,22],[10,5],[25,0],[25,22]]);if(phase===0){tree(20,1);line(ash,[[-24,17],[-2,17]]);}if(phase===1){wave(-23,-4+t);wave(-9,-12+t);line(red,[[-10,18],[-10,2]]);}if(phase===2){rect(blue,5,0,20,8);line(ash,[[12,14],[22,10]]);dot(sand,8,7,3);}if(phase===3){tree(19,1);sprout(12,5);wave(-23,2);}break;
+ case 'historic-storm':
+   rect(blue,-25,8,50,14);if(phase===0){tree(17,9);cloud(ash,0,-15);}if(phase===1){cloud(ash,0,-18);[-15,0,15].forEach(a=>line(blue,[[a,-9],[a-5,2+t]]));wave(-21,2);wave(4,2);}if(phase===2){rect(blue,-25,0,50,9);line(sand,[[-21,10],[-10,13],[0,10],[13,14]]);}if(phase===3){sprout(-17,9);sprout(0,9);sprout(17,9);wave(-18,15);}break;
+ case 'historic-reef':
+   rect('#23536c',-25,-24,50,47);ground();if(phase===0){coral(-13,17,red);coral(11,17,green);}if(phase===1){coral(-13,17,white);coral(11,17,white);dot('#fde68a',19,-18,5+t/2);}if(phase===2){coral(-13,17,ash);coral(11,17,white);}if(phase===3){coral(-13,17,ash);coral(11,17,red);dot(green,1,15,3);}break;
+ case 'historic-flood':
+   rect(sand,-25,-8,50,30);if(phase===0){line(blue,[[-24,10],[-10,7],[0,12],[12,7],[24,10]]);tree(15,3);}if(phase===1){cloud(ash,0,-18);[-15,0,15].forEach(a=>line(blue,[[a,-9],[a-4,2+t]]));rect(blue,-25,3,50,13);}if(phase===2){rect(ash,-25,0,50,20);line(blue,[[-24,7],[-12,14],[0,5],[12,14],[24,5]]);}if(phase===3){line(blue,[[-24,10],[-10,5],[0,13],[12,6],[24,10]]);sprout(-13,2);sprout(19,2);}break;
+ }
+ for(let i=0;i<4;i++)rect(i===phase?white:'#587084',-24+i*12,25,9,2);
+ ctx.restore();return true;
+}
+
 const mapStyles = {
   'ecological-succession': {maintained: [12,'#e1ba7a'], pioneer: [16,'#bdd893'], woodland: [22,'#76bd86'], mosaic: [27,'#81ccaa']},
   'ice-coast': {'ice-present': [28,'#b3e8fa'], 'land-ice-loss': [20,'#69c5ed'], 'coastal-exposure': [14,'#f1bd76']},
@@ -215,7 +262,7 @@ class LeafSoilGlobe extends HTMLElement{
   if(mapScenario){
    const legend=document.createElement('p');
    legend.className='profile-note';
-   legend.textContent=english?'Qualitative map overlay. Positions and animation illustrate the process.':'Schematische Kartenebene. Positionen und Bewegung veranschaulichen den Ablauf.';
+   legend.textContent=HISTORIC_VISUALS.has(mapScenario.visual)?(english?'Symbolic animation; not a measured extent or physical time scale.':'Symbolische Animation; keine gemessene Ausdehnung und kein physikalischer Zeitmaßstab.'):(english?'Qualitative map overlay. Positions and animation illustrate the process.':'Schematische Kartenebene. Positionen und Bewegung veranschaulichen den Ablauf.');
    detail.append(legend);
    if(mapScenario.visual==='ocean-circulation'){
     const key=document.createElement('p');
@@ -317,6 +364,11 @@ function drawScenario(){
  if(mapScenario?.visual==='ocean-circulation'||(!mapScenario&&oceanStop)){
   drawFlow(gulfStream,'#62f4eb',false);
   if(mapScenario&&mapScenario.state!=='disrupted')drawFlow(deepReturn,mapScenario.state==='weakened'?'#9aaed9':'#8ebcff',true);
+  return;
+ }
+ if(mapScenario && HISTORIC_VISUALS.has(mapScenario.visual)){
+  const position=project(mapScenario.lat,mapScenario.lon);
+  if(position.z>=.05)drawHistoricalGlyph(ctx,mapScenario.visual,mapScenario.state,position.x*R,-position.y*R,mapMotion,matchMedia('(prefers-reduced-motion: reduce)').matches);
   return;
  }
  const style=mapStyles[mapScenario.visual]?.[mapScenario.state];
