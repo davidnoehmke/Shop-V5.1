@@ -36,7 +36,7 @@ const words = {
 };
 
 const html = value => String(value ?? '').replace(/[&<>"'{}]/g, char => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '{': '&#123;', '}': '&#125;'}[char]));
-const jsonScript = value => JSON.stringify(value).replace(/[<>&\u2028\u2029{}]/g, char => char === '{' || char === '}' ? char : `\\u${char.charCodeAt(0).toString(16).padStart(4, '0')}`).replace(/\{\{/g, '\\u007b\\u007b').replace(/\{%/g, '\\u007b%');
+const jsonScript = value => JSON.stringify(value).replace(/[<>&\u2028\u2029]/g, char => `\\u${char.charCodeAt(0).toString(16).padStart(4, '0')}`).replace(/\{\{/g, '\\u007b\\u007b').replace(/\{%/g, '\\u007b%');
 const digest = value => createHash('sha256').update(value).digest('hex');
 const anchor = (kind, id) => `nature-${kind}-${id}`;
 
@@ -79,15 +79,22 @@ export function projectFiles(pack, sourceContentSha256) {
     const lessonMarkup = item => `<details id="${anchor('lesson', item.id)}"><summary>${html(local(item.title))}</summary><article><h4>${html(local(item.title))}</h4>${p(local(item.summary))}${p(`${item.estimated_minutes} ${w.minutes}`)}${itemLinks(item.prerequisite_ids, lessons, 'lesson', w.before)}${levels(item)}${quiz(item.quiz)}${itemLinks(item.plant_ids, plants, 'plant', w.related)}${ingredients(item)}${refs(item.source_ids)}</article></details>`;
     const evidence = kind => ({observation: w.observationKind, 'model-projection': w.projectionKind, hypothesis: w.hypothesisKind}[kind]);
     const scenarioMarkup = scenario => `<details id="${anchor('scenario', scenario.id)}"><summary>${html(local(scenario.title))}</summary><article><h4>${html(local(scenario.title))}</h4>${p(local(scenario.summary))}${p(w.model)}<h5>${w.assumptions}</h5>${list(scenario.assumptions)}<h5>${w.limits}</h5>${list(scenario.limits)}${scenario.variants.map(variant => `<section><h5>${html(local(variant.label))} · ${html(evidence(variant.evidence_kind))}</h5>${p(local(variant.timeline_label))}${p(local(variant.description))}${p(`${w.zone}: ${local(variant.zone.label)}`)}<h6>${w.narration}</h6>${p(local(variant.narration))}${variant.changes.map(change => `<h6>${html(local(change.label))}</h6>${p(local(change.text))}${p(local(change.evidence))}${refs(change.source_ids)}`).join('')}${itemLinks(variant.plant_ids, plants, 'plant', w.related)}<h6>${w.question}</h6>${p(local(variant.question))}</section>`).join('')}${ingredients(scenario)}${refs(scenario.source_ids)}</article></details>`;
+    const scenarioChunks = [];
+    if (pack.scenarios.length <= 5) scenarioChunks.push(pack.scenarios.map(scenarioMarkup).join('\n'));
+    else for (let start=0; start<pack.scenarios.length; start+=5) {
+      const name = `leaf-nature-learning-scenarios-${language}-${start/5+1}`;
+      files.set(`snippets/${name}.liquid`, header + pack.scenarios.slice(start,start+5).map(scenarioMarkup).join('\n') + '\n');
+      scenarioChunks.push(`{% render '${name}' %}`);
+    }
     const paths = pack.pathways.map(item => `<details><summary>${html(local(item.title))}</summary>${p(local(item.summary))}${itemLinks(item.lesson_ids, lessons, 'lesson', w.lessons)}${itemLinks(item.plant_ids, plants, 'plant', w.plants)}${itemLinks(item.scenario_ids, scenarios, 'scenario', w.scenarios)}</details>`).join('\n');
     const glossary = pack.glossary.map(item => `<details><summary>${html(local(item.term))}</summary>${p(local(item.definition))}${refs(item.source_ids)}</details>`).join('\n');
     const sourceList = pack.sources.map(source => `<li><a href="${html(source.url)}" rel="noopener noreferrer" target="_blank">${html(source.label)}</a> – ${html(source.publisher)}. ${html(w.sourceDate)}: <time datetime="${source.accessed}">${source.accessed}</time>. ${html(local(source.note))}</li>`).join('\n');
-    const content = `<details class="nature-learning__fallback" open><summary>${html(w.summary)}</summary><h2>${html(w.heading)}</h2>${p(w.intro)}<p>${html(w.release)}: <span translate="no">${pack.release_id}</span> · ${html(w.published)}: <time datetime="${html(pack.published_at)}">${pack.published_at.slice(0, 10)}</time></p><h3>${w.levels}</h3><ol>${pack.levels.map(level => `<li>${html(local(level.title))}</li>`).join('')}</ol><h3>${w.paths}</h3>${paths}<h3>${w.lessons}</h3>${pack.lessons.map(lessonMarkup).join('\n')}<h3>${w.plants}</h3>${plantChunks.join('\n')}<h3>${w.scenarios}</h3>${pack.scenarios.map(scenarioMarkup).join('\n')}<h3>${w.glossary}</h3>${glossary}<details><summary>${w.sources} (${pack.sources.length})</summary><ol>${sourceList}</ol></details></details>\n`;
+    const content = `<details class="nature-learning__fallback" open><summary>${html(w.summary)}</summary><h2>${html(w.heading)}</h2>${p(w.intro)}<p>${html(w.release)}: <span translate="no">${pack.release_id}</span> · ${html(w.published)}: <time datetime="${html(pack.published_at)}">${pack.published_at.slice(0, 10)}</time></p><h3>${w.levels}</h3><ol>${pack.levels.map(level => `<li>${html(local(level.title))}</li>`).join('')}</ol><h3>${w.paths}</h3>${paths}<h3>${w.lessons}</h3>${pack.lessons.map(lessonMarkup).join('\n')}<h3>${w.plants}</h3>${plantChunks.join('\n')}<h3>${w.scenarios}</h3>${scenarioChunks.join('\n')}<h3>${w.glossary}</h3>${glossary}<details><summary>${w.sources} (${pack.sources.length})</summary><ol>${sourceList}</ol></details></details>\n`;
     files.set(`snippets/leaf-nature-learning-overview-${language}.liquid`, header + content);
 
     const resource = {
       '@context': 'https://schema.org', '@type': 'LearningResource', '@id': `${canonical}#learning-resource`,
-      url: `${canonical}#NatureLearning`, name: 'LEAF Nature Explorer', description: w.description,
+      url: `${canonical}#NatureLearning`, name: 'LEAF Nature Explorer', description: pack.scenarios.length === 5 ? w.description : (language === 'de' ? `Freier Nature Explorer mit ${pack.plants.length} Pflanzenprofilen, vier Lernstufen, ${pack.lessons.length} Lerneinheiten und ${pack.scenarios.length} erklärten Szenarien zu Klima, Boden und Ökosystemen.` : `Free Nature Explorer with ${pack.plants.length} plant profiles, four learning depths, ${pack.lessons.length} lessons and ${pack.scenarios.length} explained scenarios about climate, soil and ecosystems.`),
       inLanguage: language, isAccessibleForFree: true, learningResourceType: language === 'de' ? 'Interaktiver Lernatlas' : 'Interactive learning atlas',
       educationalLevel: pack.levels.map(level => local(level.title)), datePublished: pack.published_at,
       version: pack.release_id, provider: {'@type': 'Organization', name: 'LEAFerservice', url: 'https://leaferservice.com'},

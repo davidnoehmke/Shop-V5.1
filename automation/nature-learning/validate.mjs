@@ -18,6 +18,15 @@ const VISUAL_STATES = new Map([
   ['ice-coast', new Set(['ice-present', 'land-ice-loss', 'coastal-exposure'])],
   ['forest-water', new Set(['intact', 'fragmented', 'degraded'])],
   ['soil-web', new Set(['connected', 'disturbed', 'depleted'])],
+  ['historic-aerosol', new Set(["context","event","impact","recovery"])],
+  ['historic-dust', new Set(["context","event","impact","recovery"])],
+  ['historic-tectonic', new Set(["context","event","impact","recovery"])],
+  ['historic-volcano', new Set(["context","event","impact","recovery"])],
+  ['historic-fire', new Set(["context","event","impact","recovery"])],
+  ['historic-tsunami', new Set(["context","event","impact","recovery"])],
+  ['historic-storm', new Set(["context","event","impact","recovery"])],
+  ['historic-reef', new Set(["context","event","impact","recovery"])],
+  ['historic-flood', new Set(["context","event","impact","recovery"])],
 ]);
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const BINOMIAL = /^[A-Z][a-z]+(?:-[a-z]+)* [a-z]+(?:-[a-z]+)*$/;
