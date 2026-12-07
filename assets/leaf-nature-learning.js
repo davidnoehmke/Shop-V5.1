@@ -257,6 +257,7 @@
     let viewCleanup = () => {};
     let pauseSequence = () => {};
     let narrationText = '';
+    let learningRevision = 0;
     const announce = message => { notice.hidden = !message; notice.textContent = message || ''; };
     const focusContent = target => {
       if (!target) return;
@@ -368,7 +369,13 @@
     document.addEventListener('visibilitychange', onVisibility);
     if (canSpeak) synth.addEventListener?.('voiceschanged', updateVoices);
     updateVoices();
-    function resetView() { root.adjustScenario = null; viewCleanup(); viewCleanup = () => {}; pauseSequence = () => {}; stopSpeech(false); }
+    function resetView() {
+      root.adjustScenario = null;
+      root.getLearningContext = null;
+      root.pauseLearningPlayback = null;
+      viewCleanup(); viewCleanup = () => {}; pauseSequence = () => {}; stopSpeech(false);
+      window.dispatchEvent(new CustomEvent('leaf:nature-context', {detail: null}));
+    }
     function ingredientLinks(item) {
       const entries = (Array.isArray(item.related_ingredients) ? item.related_ingredients : []).filter(link =>
         record(link) && bilingual(link.label) && typeof link.path === 'string' && /^\/(?:products|pages|blogs|collections)\/[a-z0-9][a-z0-9/-]*$/.test(link.path));
@@ -539,6 +546,8 @@
     };
     document.addEventListener('fullscreenchange', fullscreenChanged);
     cleanup = () => {
+      root.getLearningContext = null; root.pauseLearningPlayback = null;
+      window.dispatchEvent(new CustomEvent('leaf:nature-context', {detail: null}));
       viewCleanup(); stopSpeech(false);
       document.removeEventListener('fullscreenchange', fullscreenChanged);
       document.removeEventListener('visibilitychange', onVisibility);
@@ -848,6 +857,22 @@
       window.addEventListener('leaf:nature-step', stepOnGlobe);
       pauseSequence = pause;
       viewCleanup = () => { pause(); window.removeEventListener('leaf:nature-step', stepOnGlobe); };
+      root.pauseLearningPlayback = () => { pause(); stopSpeech(false); };
+      root.getLearningContext = () => ({
+        releaseId: pack.release_id, scenarioId: scenario.id,
+        step: state.variant + 1, revision: learningRevision
+      });
+      const aiTutor = guided => {
+        pause(); stopSpeech(false);
+        const assistant = document.querySelector('leaf-shop-assistant');
+        if (typeof assistant?.startNatureTutor === 'function') {
+          assistant.startNatureTutor(guided);
+        } else {
+          announce(language === 'en' ? 'AI voice is unavailable. Use Read aloud instead.' : 'KI-Stimme nicht verfügbar. Nutze stattdessen Vorlesen.');
+        }
+      };
+      const tutor = button(language === 'en' ? 'Explain with AI voice' : 'Mit KI-Stimme erklären', () => aiTutor(false), 'nature-learning__button nature-learning__button--quiet');
+      const guidedTutor = button(language === 'en' ? 'Guided AI tour' : 'Geführte KI-Tour', () => aiTutor(true), 'nature-learning__button nature-learning__button--quiet');
       root.adjustScenario = value => {
         if (!Number.isInteger(value) || value < 1 || value > scenario.variants.length) return false;
         selectVariant(value - 1);
@@ -856,6 +881,7 @@
       function selectVariant(index) { pause(); stopSpeech(false); state.variant = index; renderVariant(); }
       function renderVariant() {
         const variant = scenario.variants[state.variant];
+        learningRevision++;
         if (activeMapScenario === scenario.id) showOnGlobe(scenario, variant);
         slider.value = state.variant; slider.setAttribute('aria-valuetext', local(variant.label));
         variantOutput.value = local(variant.label); variantOutput.textContent = local(variant.label);
@@ -877,6 +903,7 @@
           element('aside', {class: 'nature-learning__observation'}, [element('h4', {}, ui.exploreQuestion), paragraphs(local(variant.question))]), plantLinks(variant.plant_ids));
         narrationText = [local(scenario.title), local(variant.label), bilingual(variant.narration) ? local(variant.narration) :
           [local(variant.description), ...variant.changes.map(change => local(change.label) + '. ' + local(change.text)), local(variant.question)].join('\n\n')].join('\n\n');
+        window.dispatchEvent(new CustomEvent('leaf:nature-context', {detail: root.getLearningContext()}));
       }
       slider.addEventListener('input', () => selectVariant(Number(slider.value)));
       const detail = element('article', {class: 'nature-learning__scenario-detail'}, [
@@ -885,7 +912,7 @@
         element('p', {class: 'nature-learning__model-note'}, ui.scenarioNote),
         element('div', {class: 'nature-learning__scenario-controls nature-learning__no-print'}, [states,
           element('label', {class: 'nature-learning__range-label', for: sliderID}, [ui.scenarioState, variantOutput]), slider,
-          element('div', {class: 'nature-learning__playback'}, [previous, play, next]), element('p', {class: 'nature-learning__hint'}, ui.sequenceNote)]),
+          element('div', {class: 'nature-learning__playback'}, [previous, play, next, tutor, guidedTutor]), element('p', {class: 'nature-learning__hint'}, ui.sequenceNote)]),
         stateAnnouncement, variantContent,
         element('div', {class: 'nature-learning__scenario-bounds'}, [
           element('section', {}, [element('h4', {}, ui.assumptions), element('ul', {}, scenario.assumptions.map(item => element('li', {}, local(item))))]),

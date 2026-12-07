@@ -397,3 +397,58 @@ test('unsourced and low-confidence knowledge stays out of model and fallback con
   assert.match(app.requests[0].instructions, /Approved sourced answer/);
   assert.doesNotMatch(app.requests[0].instructions, /UNSOURCED|LOW-CONFIDENCE/);
 });
+
+const learningFixture = {
+  nature_learning_public_releases:[{release_id:'learning-test-v1',snapshot:{
+    scenarios:[{id:'amoc',title:{de:'Atlantik',en:'Atlantic'},assumptions:[],limits:[{de:'Lernmodell',en:'Teaching model'}],source_ids:['s1'],variants:[
+      {label:{de:'Erster Schritt',en:'First step'},narration:{de:'Dichte verändert sich. Salz spielt eine Rolle.',en:'Density changes. Salt matters.'},description:{de:'Wasser',en:'Water'},evidence_kind:'observation',changes:[]},
+      {label:{de:'Zweiter Schritt',en:'Second step'},narration:{de:'Die Strömung ändert sich.',en:'Circulation changes.'},evidence_kind:'model-projection',changes:[]}
+    ]}],sources:[{id:'s1',label:'Source',publisher:'Test',url:'https://example.test/source',note:{de:'Bezug',en:'Scope'}}]
+  }}]
+};
+const learningRef = {releaseId:'learning-test-v1',scenarioId:'amoc',step:2,revision:1};
+test('Nature Explorer returns the selected immutable release step and public sources only', async () => {
+  const app = runtime('', '', learningFixture);
+  const response = await app.send({action:'learning_context',learning:learningRef,path:'/pages/nature-explorer',locale:'de'});
+  assert.equal(response.status,200);
+  const {learning} = await response.json();
+  assert.equal(learning.step,2);
+  assert.equal(learning.stepTitle,'Zweiter Schritt');
+  assert.equal(learning.evidenceKind,'model-projection');
+  assert.equal(learning.sources[0].url,'https://example.test/source');
+  assert.equal(learning.segments.length,1);
+  assert.equal(app.requests.length,0);
+  assert.equal((await app.send({action:'learning_context',learning:{...learningRef,step:99},path:'/pages/nature-explorer'})).status,404);
+  assert.equal((await app.send({action:'learning_context',learning:learningRef,path:'/products/test'})).status,404);
+});
+test('Nature Explorer realtime config registers scientific context and explicit tutor controls only on atlas', async () => {
+  const app=runtime('test-key','',learningFixture);
+  await app.send({action:'voice_connect',sdp:offer,path:'/pages/nature-explorer'});
+  assert.ok(app.requests[0].config.tools.some(t=>t.name==='get_active_learning_context'));
+  assert.ok(app.requests[0].config.tools.some(t=>t.name==='learning_tutor_control'));
+  await app.send({action:'voice_connect',sdp:offer,path:'/products/test'});
+  assert.ok(!app.requests[1].config.tools.some(t=>t.name==='learning_tutor_control'));
+});
+test('Nature Explorer text fallback is honest about model unavailability and uses selected step', async () => {
+  const app=runtime('','',learningFixture);
+  const result=await (await app.send({message:'Was passiert hier?',learning:learningRef,path:'/pages/nature-explorer'})).json();
+  assert.match(result.answer,/interaktive KI ist nicht verfügbar/);
+  assert.match(result.answer,/Strömung ändert sich/);
+});
+test('tutor only commits a completed and played segment; barge-in preserves the checkpoint', () => {
+  const {instance}=assistant();
+  instance.voiceMode=true; instance.voiceEpoch=1; instance.realtimeTurn=0;
+  instance.realtimeCancelled=new Set(); instance.learningRef=()=>learningRef;
+  const key=instance.learningRefKey(learningRef);
+  instance.tutor={key,cursor:0,playing:true};
+  instance.tutorPending={token:'a',id:'a',cursor:0,done:true,stopped:false};
+  instance.finishTutorSegment();
+  assert.equal(instance.tutor.cursor,0);
+  instance.handleRealtimeEvent({type:'input_audio_buffer.speech_started'},1);
+  assert.equal(instance.tutor.cursor,0);
+  assert.equal(instance.tutor.playing,false);
+  instance.tutor.playing=true;
+  instance.tutorPending={token:'b',id:'b',cursor:0,done:true,stopped:true};
+  instance.finishTutorSegment();
+  assert.equal(instance.tutor.cursor,1);
+});
