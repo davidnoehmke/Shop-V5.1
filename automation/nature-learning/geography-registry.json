@@ -1,0 +1,383 @@
+{
+  "kind": "representative-region",
+  "regions": [
+    {
+      "id": "mesoamerica",
+      "lat": 16,
+      "lon": -91,
+      "zoom": 2,
+      "label": {
+        "de": "Mittelamerika",
+        "en": "Central America"
+      },
+      "continent": "north-america",
+      "plant_ids": [
+        "monstera-deliciosa",
+        "philodendron-hederaceum",
+        "pachira-aquatica",
+        "guzmania-lingulata"
+      ]
+    },
+    {
+      "id": "moorea",
+      "lat": -17.5,
+      "lon": -149.8,
+      "zoom": 2,
+      "label": {
+        "de": "Mo’orea und Gesellschaftsinseln",
+        "en": "Mo’orea and Society Islands"
+      },
+      "continent": "oceania",
+      "plant_ids": [
+        "epipremnum-aureum"
+      ]
+    },
+    {
+      "id": "malay-peninsula",
+      "lat": 5,
+      "lon": 102,
+      "zoom": 2,
+      "label": {
+        "de": "Malaiische Halbinsel",
+        "en": "Malay Peninsula"
+      },
+      "continent": "asia",
+      "plant_ids": [
+        "rhaphidophora-tetrasperma",
+        "nepenthes-rafflesiana"
+      ]
+    },
+    {
+      "id": "northern-andes",
+      "lat": 4,
+      "lon": -75,
+      "zoom": 2,
+      "label": {
+        "de": "Nördlicher Andenraum",
+        "en": "Northern Andes"
+      },
+      "continent": "south-america",
+      "plant_ids": [
+        "anthurium-andraeanum",
+        "spathiphyllum-wallisii"
+      ]
+    },
+    {
+      "id": "malesia",
+      "lat": 0,
+      "lon": 121,
+      "zoom": 2,
+      "label": {
+        "de": "Malesischer Inselraum",
+        "en": "Malesian islands"
+      },
+      "continent": "asia",
+      "plant_ids": [
+        "alocasia-macrorrhizos",
+        "asplenium-nidus",
+        "phalaenopsis-amabilis"
+      ]
+    },
+    {
+      "id": "eastern-brazil",
+      "lat": -15,
+      "lon": -40,
+      "zoom": 2,
+      "label": {
+        "de": "Östliches Brasilien",
+        "en": "Eastern Brazil"
+      },
+      "continent": "south-america",
+      "plant_ids": [
+        "goeppertia-orbifolia",
+        "maranta-leuconeura"
+      ]
+    },
+    {
+      "id": "rio-atlantic-forest",
+      "lat": -22.5,
+      "lon": -43,
+      "zoom": 2,
+      "label": {
+        "de": "Region Rio de Janeiro",
+        "en": "Rio de Janeiro region"
+      },
+      "continent": "south-america",
+      "plant_ids": [
+        "begonia-maculata",
+        "mandevilla-sanderi"
+      ]
+    },
+    {
+      "id": "himalayan-foothills",
+      "lat": 26,
+      "lon": 92,
+      "zoom": 2,
+      "label": {
+        "de": "Östlicher Himalaya und Vorland",
+        "en": "Eastern Himalayan foothills"
+      },
+      "continent": "asia",
+      "plant_ids": [
+        "ficus-elastica"
+      ]
+    },
+    {
+      "id": "southeast-africa",
+      "lat": -31,
+      "lon": 29,
+      "zoom": 2,
+      "label": {
+        "de": "Südöstliches Afrika",
+        "en": "Southeastern Africa"
+      },
+      "continent": "africa",
+      "plant_ids": [
+        "strelitzia-reginae",
+        "zamioculcas-zamiifolia",
+        "euphorbia-ingens"
+      ]
+    },
+    {
+      "id": "west-africa",
+      "lat": 7,
+      "lon": 8,
+      "zoom": 2,
+      "label": {
+        "de": "Westliches tropisches Afrika",
+        "en": "Western tropical Africa"
+      },
+      "continent": "africa",
+      "plant_ids": [
+        "dracaena-trifasciata",
+        "chlorophytum-comosum"
+      ]
+    },
+    {
+      "id": "caribbean",
+      "lat": 19,
+      "lon": -75,
+      "zoom": 2,
+      "label": {
+        "de": "Karibik und tropisches Amerika",
+        "en": "Caribbean and tropical America"
+      },
+      "continent": "north-america",
+      "plant_ids": [
+        "nephrolepis-exaltata",
+        "tillandsia-usneoides"
+      ]
+    },
+    {
+      "id": "carolina-coast",
+      "lat": 34,
+      "lon": -78,
+      "zoom": 2,
+      "label": {
+        "de": "Küstenebene der Carolinas",
+        "en": "Carolina coastal plain"
+      },
+      "continent": "north-america",
+      "plant_ids": [
+        "dionaea-muscipula"
+      ]
+    },
+    {
+      "id": "eastern-canada",
+      "lat": 46,
+      "lon": -72,
+      "zoom": 2,
+      "label": {
+        "de": "Östliches Kanada",
+        "en": "Eastern Canada"
+      },
+      "continent": "north-america",
+      "plant_ids": [
+        "sarracenia-purpurea"
+      ]
+    },
+    {
+      "id": "boreal-europe",
+      "lat": 61,
+      "lon": 25,
+      "zoom": 2,
+      "label": {
+        "de": "Nord- und Nordosteuropa",
+        "en": "Northern and northeastern Europe"
+      },
+      "continent": "europe",
+      "plant_ids": [
+        "drosera-rotundifolia",
+        "pinus-sylvestris",
+        "picea-abies",
+        "betula-pendula",
+        "populus-tremula"
+      ]
+    },
+    {
+      "id": "central-europe",
+      "lat": 50,
+      "lon": 12,
+      "zoom": 2,
+      "label": {
+        "de": "Mitteleuropa",
+        "en": "Central Europe"
+      },
+      "continent": "europe",
+      "plant_ids": [
+        "sphagnum-palustre",
+        "quercus-robur",
+        "fagus-sylvatica",
+        "salix-alba",
+        "alnus-glutinosa",
+        "nymphaea-alba",
+        "phragmites-australis"
+      ]
+    },
+    {
+      "id": "caribbean-mangroves",
+      "lat": 17.5,
+      "lon": -88.3,
+      "zoom": 2,
+      "label": {
+        "de": "Karibischer Küstenraum",
+        "en": "Caribbean coastal region"
+      },
+      "continent": "north-america",
+      "plant_ids": [
+        "rhizophora-mangle"
+      ]
+    },
+    {
+      "id": "east-african-coast",
+      "lat": -7,
+      "lon": 39,
+      "zoom": 2,
+      "label": {
+        "de": "Ostafrikanische Küste",
+        "en": "East African coast"
+      },
+      "continent": "africa",
+      "plant_ids": [
+        "avicennia-marina"
+      ]
+    },
+    {
+      "id": "mediterranean-sea",
+      "lat": 39,
+      "lon": 4,
+      "zoom": 2,
+      "label": {
+        "de": "Westliches Mittelmeer",
+        "en": "Western Mediterranean Sea"
+      },
+      "continent": "europe",
+      "plant_ids": [
+        "posidonia-oceanica"
+      ]
+    },
+    {
+      "id": "hajar",
+      "lat": 23.3,
+      "lon": 57.5,
+      "zoom": 2,
+      "label": {
+        "de": "Hajar-Gebirge im Oman",
+        "en": "Hajar Mountains, Oman"
+      },
+      "continent": "asia",
+      "plant_ids": [
+        "aloe-vera"
+      ]
+    },
+    {
+      "id": "sonoran",
+      "lat": 31,
+      "lon": -111,
+      "zoom": 2,
+      "label": {
+        "de": "Sonora-Wüstenregion",
+        "en": "Sonoran Desert region"
+      },
+      "continent": "north-america",
+      "plant_ids": [
+        "agave-americana",
+        "carnegiea-gigantea"
+      ]
+    },
+    {
+      "id": "oaxaca",
+      "lat": 17,
+      "lon": -96.5,
+      "zoom": 2,
+      "label": {
+        "de": "Oaxaca, Mexiko",
+        "en": "Oaxaca, Mexico"
+      },
+      "continent": "north-america",
+      "plant_ids": [
+        "opuntia-ficus-indica"
+      ]
+    },
+    {
+      "id": "botswana-free-state",
+      "lat": -27,
+      "lon": 26,
+      "zoom": 2,
+      "label": {
+        "de": "Botswana bis südafrikanischer Freistaat",
+        "en": "Botswana to South African Free State"
+      },
+      "continent": "africa",
+      "plant_ids": [
+        "lithops-lesliei"
+      ]
+    },
+    {
+      "id": "namib",
+      "lat": -20,
+      "lon": 14,
+      "zoom": 2,
+      "label": {
+        "de": "Namib und südwestliches Afrika",
+        "en": "Namib and southwestern Africa"
+      },
+      "continent": "africa",
+      "plant_ids": [
+        "welwitschia-mirabilis"
+      ]
+    },
+    {
+      "id": "mediterranean-land",
+      "lat": 43,
+      "lon": 5,
+      "zoom": 2,
+      "label": {
+        "de": "Westlicher Mittelmeerraum",
+        "en": "Western Mediterranean region"
+      },
+      "continent": "europe",
+      "plant_ids": [
+        "olea-europaea",
+        "lavandula-angustifolia"
+      ]
+    },
+    {
+      "id": "eurasian-steppe",
+      "lat": 48,
+      "lon": 66,
+      "zoom": 2,
+      "label": {
+        "de": "Eurasische Steppe",
+        "en": "Eurasian steppe"
+      },
+      "continent": "asia",
+      "plant_ids": [
+        "stipa-capillata"
+      ]
+    }
+  ],
+  "release_id": "nature-learning-2026-12-07-historical-v3",
+  "schema_version": 1,
+  "source_content_sha256": "f4eb4af5b2841d31cd6bc6a1ad1f83d8ebfa456716ec0430c29082529823a0e1"
+}

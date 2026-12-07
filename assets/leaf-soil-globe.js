@@ -230,13 +230,162 @@ class LeafSoilGlobe extends HTMLElement{
    else this._applyFocus?.(data);
   };
   window.addEventListener('leaf:nature-focus',this._focusHandler);
+  this._plantFocusHandler=event=>{const id=event.detail?.plantId;if(typeof id!=='string')return;this._pendingPlantFocus=id;if(!this._started){this._started=true;this.mount()}else{this._pendingPlantFocus=null;this._openPlantLayer?.(id);}};
+  this.addEventListener('leaf:plant-focus',this._plantFocusHandler);
   if(!('IntersectionObserver'in window)){this._visible=true;this._started=true;this.mount();return}
   this._observer=new IntersectionObserver(entries=>{this._visible=entries.some(e=>e.isIntersecting);if(this._visible&&!this._started){this._started=true;this.mount()}if(!this._visible)this._stopAudio?.(false);this._syncFrames?.();},{rootMargin:'320px 0px'});
   this._observer.observe(this);
   if(this._pendingNatureFocus&&!this._started){this._started=true;this.mount()}
  }
- disconnectedCallback(){this._observer?.disconnect();this._observer=null;if(this._focusHandler)window.removeEventListener('leaf:nature-focus',this._focusHandler);this._focusHandler=null;this._cleanup?.();this._applyFocus=null;this._started=false}
+ disconnectedCallback(){this._observer?.disconnect();this._observer=null;if(this._focusHandler)window.removeEventListener('leaf:nature-focus',this._focusHandler);this._focusHandler=null;if(this._plantFocusHandler)this.removeEventListener('leaf:plant-focus',this._plantFocusHandler);this._plantFocusHandler=null;this._cleanup?.();this._applyFocus=null;this._started=false}
  mount(){const host=this,root=this.shadowRoot||this.attachShadow({mode:'open'});let lang=this.dataset.language?.startsWith('en')?'en':'de',voiceURI='',rate=1,ttsState='idle',utterance=null,session=0;let oceanStop=null,mapScenario=null,mapMotion=0,mapPaused=false;let active=regionData[4],tab='boden',lon=10,lat=20,zoom=1,focusLabel='',freeFocus=false,pointers=new Map(),pinch=null,auto=!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,showHabitat=false,popupWidth=250,popupHeight=340,drag=null,moved=false;const D=Math.PI/180,synth=window.speechSynthesis,canSpeak=!!synth&&'SpeechSynthesisUtterance'in window;
+ 
+ // Independent, representative plant layer. Botanical content stays in the published learning pack.
+ let plantMode=false,geo=null,geoRequest=null,geoError=false,geoSelected=null,geoPlant='',geoContinent='all',geoBiome='all',geoQuery='',satelliteAbort=null;
+ const geoText=()=>lang==='en'?{
+  toggle:'Plant atlas',off:'Back to ecosystems',loading:'Loading plant regions…',failed:'Plant regions could not be loaded. The original globe remains available.',retry:'Retry',
+  note:'Representative learning regions, not exact sightings, range boundaries or current abundance.',all:'All',continent:'Continent',biome:'Habitat',search:'Find a plant',regions:'Regions',choose:'Choose a plant region on the globe or in this list.',
+  detail:'Plant profiles',open:'Open plant profile',satellite:'Open Google 3D satellite view',close:'Close satellite view',external:'Optional external Google service. Opening sends connection data and the selected region to Google. Satellite imagery does not show individual plant occurrences.',privacy:'Google privacy information',
+  satelliteLoading:'Loading Google 3D…',satelliteError:'Google 3D is unavailable. Continue with the original globe.',ready:'Satellite view ready.',noResults:'No matching plant regions.',
+  continents:{'north-america':'North America','south-america':'South America',europe:'Europe',africa:'Africa',asia:'Asia',oceania:'Oceania',antarctica:'Antarctica'}
+ }:{
+  toggle:'Pflanzenatlas',off:'Zurück zu Ökosystemen',loading:'Pflanzenregionen werden geladen…',failed:'Pflanzenregionen konnten nicht geladen werden. Der ursprüngliche Globus bleibt verfügbar.',retry:'Erneut versuchen',
+  note:'Repräsentative Lernregionen, keine exakten Fundorte, Arealgrenzen oder Aussagen zur aktuellen Häufigkeit.',all:'Alle',continent:'Kontinent',biome:'Lebensraum',search:'Pflanze suchen',regions:'Regionen',choose:'Wähle eine Pflanzenregion auf dem Globus oder in dieser Liste.',
+  detail:'Pflanzenprofile',open:'Pflanzenprofil öffnen',satellite:'Google 3D-Satellitenansicht öffnen',close:'Satellitenansicht schließen',external:'Optionaler externer Google-Dienst. Beim Öffnen werden Verbindungsdaten und die gewählte Region an Google übertragen. Satellitenbilder zeigen keine einzelnen Pflanzenvorkommen.',privacy:'Google-Datenschutzhinweise',
+  satelliteLoading:'Google 3D wird geladen…',satelliteError:'Google 3D ist nicht verfügbar. Der ursprüngliche Globus bleibt nutzbar.',ready:'Satellitenansicht bereit.',noResults:'Keine passenden Pflanzenregionen.',
+  continents:{'north-america':'Nordamerika','south-america':'Südamerika',europe:'Europa',africa:'Afrika',asia:'Asien',oceania:'Ozeanien',antarctica:'Antarktis'}
+ };
+ const geoLocal=value=>value?.[lang]||'';
+ const geoNode=(tag,content,attrs={})=>{const el=document.createElement(tag);if(content!==undefined)el.textContent=content;for(const [key,value] of Object.entries(attrs))el.setAttribute(key,value);return el;};
+ const geoButton=(text,action,attrs={})=>{const b=geoNode('button',text,{type:'button',...attrs});b.onclick=action;return b;};
+ const stopSatellite=()=>{satelliteAbort?.abort();satelliteAbort=null;};
+ const geoNormalize=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+ function visiblePlantRegions(){
+  if(!geo)return [];
+  const query=geoNormalize(geoQuery).trim();
+  return geo.regions.filter(r=>geoContinent==='all'||r.continent===geoContinent).map(r=>({...r,plant_ids:r.plant_ids.filter(id=>{
+   const p=geo.plants.find(x=>x.id===id);
+   return p&&(geoBiome==='all'||p.biome===geoBiome)&&(!query||geoNormalize([p.scientific_name,p.family,p.common_name.de,p.common_name.en,p.native_range.de,p.native_range.en].join(' ')).includes(query));
+  })})).filter(r=>r.plant_ids.length);
+ }
+ async function loadPlantGeography(){
+  if(geo)return geo;
+  if(!geoRequest){
+   const url=new URL(host.dataset.plantGeographyUrl,location.href);
+   if(!['http:','https:'].includes(url.protocol))throw new Error('Invalid geography URL');
+   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),10000);
+   geoRequest=fetch(url.href,{credentials:'omit',cache:'force-cache',signal:controller.signal}).then(async response=>{
+    if(!response.ok)throw new Error('Geography unavailable');
+    const raw=await response.text();if(raw.length>150000)throw new Error('Geography too large');
+    const value=JSON.parse(raw);
+    if(value.schema_version!==1||value.kind!=='representative-region'||!Array.isArray(value.regions)||!Array.isArray(value.plants)||!Array.isArray(value.biomes)||!value.regions.length||!value.plants.length||value.regions.length>500||value.plants.length>2000)throw new Error('Invalid geography data');
+    const ids=new Set(value.plants.map(p=>p.id)),seen=new Set(),regions=new Set();
+    if(ids.size!==value.plants.length)throw new Error('Duplicate plants');
+    for(const p of value.plants)if(typeof p.id!=='string'||!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(p.id)||!p.common_name?.de||!p.common_name?.en||!p.native_range?.de||!p.native_range?.en)throw new Error('Invalid plant profile');
+    for(const r of value.regions){
+     if(typeof r.id!=='string'||!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(r.id)||regions.has(r.id)||!r.label?.de||!r.label?.en||!Number.isFinite(r.lat)||Math.abs(r.lat)>90||!Number.isFinite(r.lon)||Math.abs(r.lon)>180||!Number.isFinite(r.zoom)||r.zoom<1||r.zoom>3||!Array.isArray(r.plant_ids)||!r.plant_ids.length)throw new Error('Invalid region');
+     regions.add(r.id);for(const id of r.plant_ids){if(!ids.has(id)||seen.has(id))throw new Error('Invalid plant assignment');seen.add(id);}
+    }
+    if(seen.size!==ids.size)throw new Error('Incomplete geography');
+    const expected=document.getElementById('NatureLearning')?._plantRelease;
+    if(expected&&value.release_id!==expected)throw new Error('Stale geography');
+    geo=value;return value;
+   }).finally(()=>{clearTimeout(timer);geoRequest=null;});
+  }
+  return geoRequest;
+ }
+ function closePlantLayer(restore=false){
+  if(!plantMode)return;
+  stopSatellite();plantMode=false;geoSelected=null;geoPlant='';
+  renderPlantControls();
+  if(restore)select(active,false,false);
+  invalidate();
+ }
+ function renderPlantRegionDetail(){
+  stopSatellite();
+  const detail=root.querySelector('#detail'),copy=geoText();
+  if(!detail)return;
+  if(!geoSelected){
+   detail.replaceChildren(geoNode('h2',copy.toggle),geoNode('p',copy.note),geoNode('p',copy.choose));return;
+  }
+  const r=visiblePlantRegions().find(x=>x.id===geoSelected);
+  if(!r){geoSelected=null;detail.replaceChildren(geoNode('h2',copy.toggle),geoNode('p',copy.noResults),geoNode('p',copy.note));return;}
+  const heading=geoNode('h2',geoLocal(r.label),{tabindex:'-1'}),note=geoNode('p',copy.note,{class:'geo-note'}),list=geoNode('ul',undefined,{class:'geo-plants'});
+  for(const id of r.plant_ids){
+   const p=geo.plants.find(x=>x.id===id);if(!p)continue;
+   const li=geoNode('li',undefined,{class:geoPlant===id?'geo-selected':''}),name=geoNode('strong',geoLocal(p.common_name)),scientific=geoNode('em',p.scientific_name,{translate:'no'}),range=geoNode('p',geoLocal(p.native_range));
+   const link=geoNode('a',copy.open+' →',{href:'#nature-plant-'+p.id,class:'geo-profile-link'});
+   link.onclick=()=>{const hub=document.getElementById('NatureLearning');if(hub){hub._pendingPlantProfile=p.id;window.dispatchEvent(new CustomEvent('leaf:nature-open-plant',{detail:{plantId:p.id}}));}};
+   li.append(name,scientific,range,link);list.append(li);
+  }
+  detail.replaceChildren(geoNode('p',copy.detail,{class:'eyebrow'}),heading,note,list);
+  if(host.dataset.google3dEnabled==='true'&&host.dataset.googleMapsKey?.trim()&&host.dataset.google3dModule){
+   const satellite=geoNode('section',undefined,{class:'geo-satellite'}),description=geoNode('p',copy.external),privacy=geoNode('a',copy.privacy,{href:'https://policies.google.com/privacy',target:'_blank',rel:'noopener noreferrer'}),status=geoNode('p','',{role:'status','aria-live':'polite'}),map=geoNode('div',undefined,{class:'geo-google-map'});map.hidden=true;
+   const close=geoButton(copy.close,()=>{stopSatellite();map.replaceChildren();map.hidden=true;close.hidden=true;open.disabled=false;status.textContent='';open.focus();});close.hidden=true;
+   const open=geoButton(copy.satellite,async()=>{
+    stopSatellite();const controller=new AbortController();satelliteAbort=controller;
+    open.disabled=true;close.hidden=false;map.hidden=false;status.textContent=copy.satelliteLoading;
+    try{
+     const module=await import(host.dataset.google3dModule);
+     if(controller.signal.aborted)return;
+     const fail=()=>{if(controller.signal.aborted)return;status.textContent=copy.satelliteError;map.hidden=true;close.hidden=true;open.disabled=false;};
+     await module.createNatureSatellite(map,{key:host.dataset.googleMapsKey,language:lang,region:r,signal:controller.signal,onError:fail,onReady:()=>{if(!controller.signal.aborted)status.textContent=copy.ready;}});
+    }catch{if(!controller.signal.aborted){status.textContent=copy.satelliteError;map.hidden=true;close.hidden=true;open.disabled=false;}}
+   });
+   satellite.append(description,privacy,open,close,status,map);detail.append(satellite);
+  }
+ }
+ function updatePlantRegionList(){
+  const target=root.querySelector('#geo-region-list'),count=root.querySelector('#geo-count');if(!target||!count)return;
+  const regions=visiblePlantRegions(),copy=geoText();
+  count.textContent=regions.length+' '+copy.regions+' · '+regions.reduce((sum,r)=>sum+r.plant_ids.length,0)+' '+copy.toggle;
+  target.replaceChildren();
+  if(!regions.length)target.append(geoNode('p',copy.noResults));
+  for(const r of regions)target.append(geoButton(geoLocal(r.label)+' · '+r.plant_ids.length,()=>{selectPlantRegion(r);root.querySelector('[data-geo-region="'+r.id+'"]')?.focus();},{'aria-pressed':String(geoSelected===r.id),'data-geo-region':r.id}));
+  invalidate();
+ }
+ function renderPlantControls(){
+  const slot=root.querySelector('#plant-layer'),native=root.querySelector('#regions');if(!slot||!native)return;
+  slot.replaceChildren();native.style.display=plantMode?'none':'';
+  if(!document.getElementById('NatureLearning')||!host.dataset.plantGeographyUrl)return;
+  const copy=geoText();
+  slot.append(geoButton(plantMode?copy.off:copy.toggle,()=>plantMode?closePlantLayer(true):activatePlantLayer(),{class:'geo-toggle','aria-pressed':String(plantMode)}));
+  if(!plantMode)return;
+  if(geoError){slot.append(geoNode('p',copy.failed,{role:'status'}),geoButton(copy.retry,()=>activatePlantLayer()));return;}
+  if(!geo){slot.append(geoNode('p',copy.loading,{role:'status'}));return;}
+  const filters=geoNode('div',undefined,{class:'geo-filters'});
+  function selectFilter(label,value,options,change){
+   const wrap=geoNode('label',label),select=geoNode('select');select.append(geoNode('option',copy.all,{value:'all'}));for(const [id,title] of options)select.append(geoNode('option',title,{value:id}));select.value=value;select.onchange=()=>{change(select.value);updatePlantRegionList();renderPlantRegionDetail();};wrap.append(select);filters.append(wrap);
+  }
+  selectFilter(copy.continent,geoContinent,[...new Set(geo.regions.map(r=>r.continent))].map(id=>[id,copy.continents[id]||id]),value=>geoContinent=value);
+  selectFilter(copy.biome,geoBiome,geo.biomes.map(b=>[b.id,geoLocal(b.title)]),value=>geoBiome=value);
+  const search=geoNode('input',undefined,{type:'search',placeholder:copy.search,'aria-label':copy.search});search.value=geoQuery;
+  search.oninput=()=>{geoQuery=search.value;updatePlantRegionList();renderPlantRegionDetail();};
+  slot.append(filters,search,geoNode('p',copy.note,{class:'geo-note'}),geoNode('p','',{id:'geo-count',role:'status','aria-live':'polite'}),geoNode('div',undefined,{id:'geo-region-list',class:'regions geo-regions'}));
+  updatePlantRegionList();
+ }
+ function selectPlantRegion(region,plantId=''){
+  if(!plantMode||!region)return;
+  stopRotationAndRead();stopSatellite();oceanStop=null;mapScenario=null;host.dataset.scenarioState='';showHabitat=false;freeFocus=true;
+  const popup=root.querySelector('#habitat');if(popup)popup.hidden=true;
+  geoSelected=region.id;geoPlant=plantId;focusLabel=geoLocal(region.label);lon=region.lon;lat=region.lat;
+  setZoom(region.zoom||2);renderPlantRegionDetail();updatePlantRegionList();
+ }
+ async function activatePlantLayer(plantId=''){
+  if(!document.getElementById('NatureLearning')||!host.dataset.plantGeographyUrl)return;
+  stopRotationAndRead();stopSatellite();oceanStop=null;mapScenario=null;host.dataset.scenarioState='';showHabitat=false;freeFocus=true;
+  const popup=root.querySelector('#habitat');if(popup)popup.hidden=true;
+  plantMode=true;geoError=false;renderPlantControls();invalidate();
+  try{
+   await loadPlantGeography();if(disposed||!plantMode)return;
+   if(plantId){geoContinent='all';geoBiome='all';geoQuery='';}
+   renderPlantControls();
+   const selected=plantId?geo.regions.find(r=>r.plant_ids.includes(plantId)):null;
+   if(selected)selectPlantRegion(selected,plantId);else renderPlantRegionDetail();
+  }catch{if(!disposed&&plantMode){geoError=true;renderPlantControls();renderPlantRegionDetail();}}
+ }
+ host._openPlantLayer=activatePlantLayer;
+
  const localized=r=>lang==='en'?{...r,...r.en}:r;const t=()=>languages[lang];const productRoot=this.dataset.productRoot||'/products/';
  function stopAudio(announce=true){session++;if(utterance){utterance.onend=null;utterance.onerror=null;utterance.onstart=null;synth.cancel();utterance=null}ttsState='idle';updateAudio(announce?t().stopped:t().ready)}host._stopAudio=stopAudio;
  function voices(){return canSpeak?synth.getVoices().filter(v=>v.lang.toLowerCase().startsWith(lang)):[]}
@@ -302,14 +451,14 @@ class LeafSoilGlobe extends HTMLElement{
  root.querySelectorAll('[data-tab]').forEach(b=>{const change=id=>{stopAudio(false);tab=id;panel();root.querySelector(`[data-tab="${tab}"]`).focus()};b.onclick=()=>change(b.dataset.tab);b.onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();let a=['boden','klima','pflanze'];change(a[(a.indexOf(tab)+(e.key==='ArrowRight'?1:2))%3])}}});root.querySelector('#voice').onchange=e=>{stopAudio();voiceURI=e.target.value};root.querySelector('#rate').value=String(rate);root.querySelector('#rate').onchange=e=>{stopAudio();rate=Number(e.target.value)};root.querySelector('#read').onclick=read;root.querySelector('#pause').onclick=()=>{if(utterance&&ttsState==='speaking'){synth.pause();ttsState='paused';updateAudio(s.paused)}};root.querySelector('#stop').onclick=()=>stopAudio();updateVoices();}
  function updateHabitat(){const popup=root.querySelector('#habitat');if(!popup)return;const data=lifeData[active.id],en=lang==='en',i=en?1:0;const learningHref=document.getElementById('NatureLearning')?'#NatureLearning':(en?'/en':'')+'/pages/nature-explorer#NatureLearning';popup.setAttribute('aria-label',localized(active).name);popup.innerHTML=`<button type="button" class="habitat-close" aria-label="${en?'Close species popup':'Arten-Popup schließen'}">×</button><p class="habitat-kicker">${en?'PLANTS & WILDLIFE':'PFLANZEN & TIERWELT'}</p><h3>${localized(active).name}</h3><p class="habitat-location">${data.habitat[i]}</p><div class="habitat-species"><span>${en?'Plant':'Pflanze'}</span><strong>${data.plant[i]}</strong><i translate="no">${data.plant[2]}</i></div><div class="habitat-species"><span>${en?'Animal':'Tier'}</span><strong>${data.animal[i]}</strong><i translate="no">${data.animal[2]}</i></div><p class="habitat-note">${en?'Regional examples, not exact sighting locations.':'Regionbeispiele, keine exakten Fundortdaten.'}</p><div class="habitat-refs">${data.sources.map((url,i)=>`<a href="${url}" target="_blank" rel="noopener">${en?'Source':'Quelle'} ${i+1}</a>`).join('')}</div><a class="primary" data-learn-region href="${learningHref}">${t().explorePlants} →</a>`;addTourLinks(popup);popup.style.maxHeight=Math.max(150,H-24)+'px';popup.style.overflowY='auto';popup.querySelector('[data-learn-region]').onclick=()=>{stopAudio(false);const detail={regionId:active.id,taxon:data.plant[2]};const hub=document.getElementById('NatureLearning');if(hub)hub._pendingNatureExplore=detail;window.dispatchEvent(new CustomEvent('leaf:nature-explore-region',{detail}))};popup.hidden=!showHabitat;if(showHabitat){popupWidth=popup.offsetWidth;popupHeight=popup.offsetHeight}popup.querySelector('button').onclick=()=>{showHabitat=false;popup.hidden=true;canvas.focus();invalidate()}}
  function select(r,rotate,showPopup=true){oceanStop=null;mapScenario=null;host.dataset.scenarioState='';focusLabel='';freeFocus=false;showHabitat=showPopup;stop();stopAudio(false);active=r;if(rotate){lon=r.lon;lat=Math.max(-40,Math.min(50,r.lat))}root.querySelectorAll('#regions button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id===r.id)));panel();updateHabitat();updateZoom();invalidate();host.dispatchEvent(new CustomEvent('leaf:nature-region-change',{bubbles:true,composed:true,detail:{regionId:r.id,lat:r.lat,lon:r.lon,zoom}}))}
- function shell(){const s=t();root.innerHTML=`<link rel="stylesheet" href="${host.dataset.stylesheet}"><div class="soil-world" lang="${lang}"><section class="intro"><p class="eyebrow">${s.eyebrow}</p><h2>${s.heading}</h2><p>${s.intro}</p><label class="language">${s.language}<select id="language"><option value="de">Deutsch</option><option value="en">English</option></select></label></section><section class="explorer" aria-label="${s.choose}"><div class="globe-area"><div class="globe-heading"><span><i></i>${s.world}</span><span id="coord"></span></div><div class="canvas-wrap"><div id="habitat" class="habitat-popup" role="group" hidden></div><canvas id="globe" tabindex="0" role="img" aria-label="${s.canvas}"></canvas><div class="globe-controls" style="max-width:calc(100% - 12px);flex-wrap:wrap;justify-content:center;width:max-content"><button type="button" id="left" aria-label="${s.left}">←</button><button type="button" id="play" aria-label="${auto?s.pauseRotation:s.play}" aria-pressed="${auto}">${auto?'Ⅱ':'▷'}</button><button type="button" id="right" aria-label="${s.right}">→</button><button type="button" id="zoom-out" aria-label="${s.zoomOut}">−</button><button type="button" id="zoom-in" aria-label="${s.zoomIn}">+</button><button type="button" id="reset" aria-label="${s.reset}">↺</button></div></div><div class="globe-caption"><span>${s.drag}</span><span id="zoom-label" aria-live="polite"></span><span>${s.map}</span></div><p id="focus-zone" class="globe-caption" aria-live="polite" hidden></p><div class="regions" id="regions" aria-label="${s.choose}"></div></div><aside id="detail" aria-live="polite"></aside></section><section class="bridge"><p class="eyebrow">${s.connect}</p><h2>${s.connection}</h2><a class="primary" href="${productRoot}leafer-substrat-konfigurator">${s.cta} ↗</a></section><details class="sources"><summary>${s.sources}</summary><p>${s.sourceText}</p><p>Earth imagery: NASA Goddard · Reto Stöckli / Blue Marble · <a href="https://commons.wikimedia.org/wiki/File:Land_ocean_ice_2048.jpg" target="_blank" rel="noopener">Source</a></p><p><a href="https://isric.org/all-about-soil/world-soil-distribution/" target="_blank" rel="noopener">ISRIC · World soil distribution</a> · <a href="https://wrb.isric.org/soilsequencesatlas.html" target="_blank" rel="noopener">ISRIC · Soil Sequence Atlas</a> · <a href="https://www.rhs.org.uk/plants/types/houseplants/growing-guide" target="_blank" rel="noopener">RHS · Houseplants</a> · <a href="https://www.extension.umd.edu/resource/growing-media-potting-soil-containers" target="_blank" rel="noopener">University of Maryland · Container media</a></p></details></div>`;root.querySelector('#language').value=lang;root.querySelector('#language').onchange=e=>{stopAudio(false);lang=e.target.value;resizeObserver?.disconnect();shell();bind();if(!freeFocus)select(active,false,false);else updateZoom();root.querySelector('#language').focus()};regionData.forEach(r=>{let b=document.createElement('button');b.type='button';b.textContent=localized(r).name;b.dataset.id=r.id;b.onclick=()=>select(r,true);root.querySelector('#regions').append(b)});
+ function shell(){const s=t();root.innerHTML=`<link rel="stylesheet" href="${host.dataset.stylesheet}"><div class="soil-world" lang="${lang}"><section class="intro"><p class="eyebrow">${s.eyebrow}</p><h2>${s.heading}</h2><p>${s.intro}</p><label class="language">${s.language}<select id="language"><option value="de">Deutsch</option><option value="en">English</option></select></label></section><section class="explorer" aria-label="${s.choose}"><div class="globe-area"><div class="globe-heading"><span><i></i>${s.world}</span><span id="coord"></span></div><div class="canvas-wrap"><div id="habitat" class="habitat-popup" role="group" hidden></div><canvas id="globe" tabindex="0" role="img" aria-label="${s.canvas}"></canvas><div class="globe-controls" style="max-width:calc(100% - 12px);flex-wrap:wrap;justify-content:center;width:max-content"><button type="button" id="left" aria-label="${s.left}">←</button><button type="button" id="play" aria-label="${auto?s.pauseRotation:s.play}" aria-pressed="${auto}">${auto?'Ⅱ':'▷'}</button><button type="button" id="right" aria-label="${s.right}">→</button><button type="button" id="zoom-out" aria-label="${s.zoomOut}">−</button><button type="button" id="zoom-in" aria-label="${s.zoomIn}">+</button><button type="button" id="reset" aria-label="${s.reset}">↺</button></div></div><div class="globe-caption"><span>${s.drag}</span><span id="zoom-label" aria-live="polite"></span><span>${s.map}</span></div><p id="focus-zone" class="globe-caption" aria-live="polite" hidden></p><div id="plant-layer" class="plant-layer"></div><div class="regions" id="regions" aria-label="${s.choose}"></div></div><aside id="detail" aria-live="polite"></aside></section><section class="bridge"><p class="eyebrow">${s.connect}</p><h2>${s.connection}</h2><a class="primary" href="${productRoot}leafer-substrat-konfigurator">${s.cta} ↗</a></section><details class="sources"><summary>${s.sources}</summary><p>${s.sourceText}</p><p>Earth imagery: NASA Goddard · Reto Stöckli / Blue Marble · <a href="https://commons.wikimedia.org/wiki/File:Land_ocean_ice_2048.jpg" target="_blank" rel="noopener">Source</a></p><p><a href="https://isric.org/all-about-soil/world-soil-distribution/" target="_blank" rel="noopener">ISRIC · World soil distribution</a> · <a href="https://wrb.isric.org/soilsequencesatlas.html" target="_blank" rel="noopener">ISRIC · Soil Sequence Atlas</a> · <a href="https://www.rhs.org.uk/plants/types/houseplants/growing-guide" target="_blank" rel="noopener">RHS · Houseplants</a> · <a href="https://www.extension.umd.edu/resource/growing-media-potting-soil-containers" target="_blank" rel="noopener">University of Maryland · Container media</a></p></details></div>`;root.querySelector('#language').value=lang;root.querySelector('#language').onchange=e=>{stopAudio(false);lang=e.target.value;resizeObserver?.disconnect();shell();bind();if(!freeFocus)select(active,false,false);else updateZoom();root.querySelector('#language').focus()};regionData.forEach(r=>{let b=document.createElement('button');b.type='button';b.textContent=localized(r).name;b.dataset.id=r.id;b.onclick=()=>select(r,true);root.querySelector('#regions').append(b)});
  for(const item of document.getElementById('NatureLearning')?oceanStops:[]){
   const button=document.createElement('button');
   button.type='button';button.dataset.id=item.id;button.textContent=item.title[lang==='en'?1:0];
   button.onclick=()=>selectOcean(item,true);button.setAttribute('aria-pressed',String(oceanStop===item));
   root.querySelector('#regions').append(button);
  }
- panel();}
+ panel();renderPlantControls();if(plantMode)renderPlantRegionDetail();}
 
 
 const texture=document.createElement('canvas');texture.width=1024;texture.height=512;const tc=texture.getContext('2d');
@@ -327,11 +476,12 @@ const halo=ctx.createRadialGradient(0,0,R*.75,0,0,R*1.16);halo.addColorStop(0,'#
 if(imageReady){if(gpu){gpu.draw(lon*D,lat*D,Math.min(1024,Math.ceil(R*2*Math.min(devicePixelRatio||1,2))));ctx.drawImage(gpu.surface,-R*1.015,-R*1.015,R*2.03,R*2.03)}else{cpuSphere();ctx.drawImage(sphere,-R,-R,R*2,R*2)}}else{const shade=ctx.createRadialGradient(-R*.3,-R*.3,0,0,0,R);shade.addColorStop(0,'#386978');shade.addColorStop(1,'#0c2437');ctx.fillStyle=shade;ctx.beginPath();ctx.arc(0,0,R,0,Math.PI*2);ctx.fill()}
 drawScenario();
 hit=[];
-for(const point of [...regionData,...(document.getElementById('NatureLearning')?oceanStops:[])]){
+for(const point of (plantMode?visiblePlantRegions():[...regionData,...(document.getElementById('NatureLearning')?oceanStops:[])])){
  const projection=project(point.lat,point.lon);
  const x=projection.x*R,y=-projection.y*R;
  if(projection.z<.05||x+cx<8||x+cx>W-8||y+cy<8||y+cy>H-8)continue;
  hit.push({r:point,x:x+cx,y:y+cy});
+ if(point.plant_ids){const selected=geoSelected===point.id;const radius=selected?13:Math.min(12,7+point.plant_ids.length);ctx.beginPath();ctx.fillStyle=selected?'#dceac6':'#81d6a5';ctx.strokeStyle='#12382a';ctx.lineWidth=2;ctx.arc(x,y,radius,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle='#153729';ctx.font='700 11px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(point.plant_ids.length),x,y);ctx.textBaseline='alphabetic';continue;}
  const selected=point===oceanStop||(point===active&&!freeFocus);
  const namedOcean=Boolean(point.title);
  ctx.beginPath();ctx.fillStyle=selected?'#a6f3d5':namedOcean?'#72dbef':'#fff';ctx.strokeStyle='#0e2936';ctx.lineWidth=2;
@@ -428,7 +578,7 @@ function bind(){
  });
  canvas.addEventListener('pointerup',e=>{
   const wasPinching=Boolean(pinch);pointers.delete(e.pointerId);
-  if(!moved&&!wasPinching){let b=canvas.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;const h=hit.map(point=>({point,distance:Math.hypot(point.x-x,point.y-y)})).filter(item=>item.distance<22).sort((a,b)=>a.distance-b.distance)[0]?.point;if(h){if(h.r.title)selectOcean(h.r,false);else select(h.r,false)}}
+  if(!moved&&!wasPinching){let b=canvas.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;const h=hit.map(point=>({point,distance:Math.hypot(point.x-x,point.y-y)})).filter(item=>item.distance<22).sort((a,b)=>a.distance-b.distance)[0]?.point;if(h){if(h.r.plant_ids)selectPlantRegion(h.r);else if(h.r.title)selectOcean(h.r,false);else select(h.r,false)}}
   drag=null;if(pointers.size<2)pinch=null;
  });
  canvas.addEventListener('pointercancel',e=>{pointers.delete(e.pointerId);drag=null;pinch=null;moved=true});
@@ -442,7 +592,7 @@ function bind(){
  root.querySelector('#right').onclick=()=>{stop();lon+=20/zoom;focusLabel='';updateZoom();invalidate()};
  root.querySelector('#zoom-in').onclick=()=>{stop();setZoom(zoom+.25)};
  root.querySelector('#zoom-out').onclick=()=>{stop();setZoom(zoom-.25)};
- root.querySelector('#reset').onclick=()=>{stop();tab='boden';select(regionData[4],false,false);lon=10;lat=20;focusLabel='';setZoom(1)};
+ root.querySelector('#reset').onclick=()=>{closePlantLayer();stop();tab='boden';select(regionData[4],false,false);lon=10;lat=20;focusLabel='';setZoom(1)};
  root.querySelector('#play').onclick=()=>{auto=!auto;let b=root.querySelector('#play');b.textContent=auto?'Ⅱ':'▷';b.setAttribute('aria-pressed',String(auto));b.setAttribute('aria-label',auto?t().pauseRotation:t().play);invalidate()};
 }
 
@@ -451,6 +601,7 @@ function invalidate(){frames.invalidate()}
 host._syncFrames=()=>frames.visibilityChanged();
 host._applyFocus=data=>{
  if(!data||!Number.isFinite(data.lat)||!Number.isFinite(data.lon))return;
+ closePlantLayer();
  stopRotationAndRead();oceanStop=null;mapScenario=data.scenario||null;host.dataset.scenarioState=mapScenario?.state||'';
  if(mapScenario){
   freeFocus=true;showHabitat=false;focusLabel=data.label;
@@ -465,7 +616,7 @@ host._applyFocus=data=>{
  setZoom(Number.isFinite(data.zoom)?data.zoom:2);canvas.focus({preventScroll:true});host._pendingNatureFocus=null;
 };
 const escapePopup=e=>{if(e.key==='Escape'&&showHabitat){showHabitat=false;root.querySelector('#habitat').hidden=true;invalidate()}};root.addEventListener('keydown',escapePopup);const otherSpeech=e=>{if(e.detail!==host)stopAudio(false)};window.addEventListener('leaf:speech-start',otherSpeech);const changed=()=>updateVoices();const visibility=()=>{if(document.hidden)stopAudio(false);frames.visibilityChanged()};if(canSpeak)synth.addEventListener('voiceschanged',changed);document.addEventListener('visibilitychange',visibility);host.setNatureZoom=value=>{if(!Number.isFinite(value)||value<1||value>3)return false;stop();setZoom(value);return true;};
-host._cleanup=()=>{host.setNatureZoom=null;disposed=true;root.removeEventListener('keydown',escapePopup);earthImage.onload=null;earthImage.onerror=null;gpu?.dispose();window.removeEventListener('leaf:speech-start',otherSpeech);frames.dispose();host._syncFrames=null;resizeObserver?.disconnect();stopAudio(false);if(canSpeak)synth.removeEventListener('voiceschanged',changed);document.removeEventListener('visibilitychange',visibility)};shell();bind();const initial=regionData.find(region=>region.id===host.dataset.selectedRegion);select(initial||active,Boolean(initial),false);if(host._pendingNatureFocus)host._applyFocus(host._pendingNatureFocus);invalidate();
+host._cleanup=()=>{stopSatellite();host._openPlantLayer=null;host.setNatureZoom=null;disposed=true;root.removeEventListener('keydown',escapePopup);earthImage.onload=null;earthImage.onerror=null;gpu?.dispose();window.removeEventListener('leaf:speech-start',otherSpeech);frames.dispose();host._syncFrames=null;resizeObserver?.disconnect();stopAudio(false);if(canSpeak)synth.removeEventListener('voiceschanged',changed);document.removeEventListener('visibilitychange',visibility)};shell();bind();const initial=regionData.find(region=>region.id===host.dataset.selectedRegion);select(initial||active,Boolean(initial),false);if(host._pendingNatureFocus)host._applyFocus(host._pendingNatureFocus);if(host._pendingPlantFocus){const id=host._pendingPlantFocus;host._pendingPlantFocus=null;activatePlantLayer(id);}invalidate();
 earthImage.onload=()=>{if(disposed)return;imageReady=true;try{gpu=createLeafEarthRenderer(earthImage)}catch{gpu=null}if(!gpu){tc.drawImage(earthImage,0,0,1024,512);tex=tc.getImageData(0,0,1024,512).data}host.dataset.renderer=gpu?'webgl':'canvas';invalidate()};earthImage.onerror=()=>{if(!disposed){host.dataset.renderer='unavailable';invalidate()}};earthImage.src=host.dataset.texture;
 
  }

@@ -57,3 +57,12 @@ Glossary entry: `{ id, term, definition, source_ids }` with localized term and d
 - Public readers may read published material but cannot change content or publication state.
 - Learners can access all material without a login. Optional progress stays on the learner's device and can be reset.
 - No paid dependencies, learner tracking, private keys, copied external images or invented simulation outputs.
+
+## Plant geography overlay (separate presentation registry)
+
+`public.nature_learning_plant_geography` stores an editorial overlay for a particular immutable publication. It is not exposed to anonymous or authenticated users. Export its `payload` as `automation/nature-learning/geography-registry.json` and regenerate using `node automation/nature-learning/geography.mjs --write`; `--check` and the unit tests reject stale releases, invalid coordinates and incomplete/duplicate assignments. The generated public asset contains profile summaries from the existing publication, not additional botanical assertions.
+
+Each region has a localized label, a continent grouping, a representative latitude/longitude, an illustrative globe zoom, and stable plant IDs. Coordinates are deliberately approximate regional teaching anchors; they do not represent verified occurrence records, complete native ranges, abundance, or Google-derived data. Broad or disputed ranges use one representative region and retain the original caveat-rich profile. The profile's sources and complete native range remain authoritative. The native globe functions with Google disabled.
+
+### Optional Google 3D setup
+The section settings expose a disabled-by-default Google 3D toggle and a browser-only API key. Configure a Google Cloud project, enable Maps JavaScript API and billing, restrict the key to HTTP referrers `https://leaferservice.com/*` and any separately authorized exact preview hosts and restrict APIs to Maps JavaScript API. Set conservative quotas/alerts (a budget alert is not a hard cap). Never paste a server key into theme settings or Git. Before enabling, review EEA terms, local privacy/consent requirements, and coverage; adapt consent integration if needed. No Google script or tile is requested until an enabled feature is explicitly opened. The map shows a broad satellite view of the selected teaching region, not species-level occurrence data or a historical simulation. Browser/device and real credential tests are required before enabling. Earth Engine, Elevation and GBIF are not part of this first implementation.

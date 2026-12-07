@@ -236,6 +236,7 @@
     return fragment;
   }
   function buildLearningApp(root, pack) {
+    root._plantRelease = pack.release_id;
     const language = root.dataset.language?.toLowerCase().startsWith('en') ? 'en' : 'de';
     const ui = copy[language];
     const local = value => value?.[language] || '';
@@ -375,6 +376,13 @@
     }
     window.addEventListener('leaf:speech-start', otherSpeech);
     window.addEventListener('leaf:nature-explore-region', exploreRegion);
+    function openMappedPlant(event) {
+      const id = event.detail?.plantId;
+      if (!maps.plants.has(id)) return;
+      root._pendingPlantProfile = null; state.query = ''; state.page = 0; state.biome = 'all';
+      openPlant(id);
+    }
+    window.addEventListener('leaf:nature-open-plant', openMappedPlant);
     document.addEventListener('visibilitychange', onVisibility);
     if (canSpeak) synth.addEventListener?.('voiceschanged', updateVoices);
     updateVoices();
@@ -562,6 +570,7 @@
       document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener('leaf:speech-start', otherSpeech);
       window.removeEventListener('leaf:nature-explore-region', exploreRegion);
+      window.removeEventListener('leaf:nature-open-plant', openMappedPlant);
       window.removeEventListener('hashchange', navigateFragment);
       if (canSpeak) synth.removeEventListener?.('voiceschanged', updateVoices);
     };
@@ -714,7 +723,16 @@
         detail.replaceChildren(element('p', {class: 'nature-learning__eyebrow'}, local(maps.biomes.get(plant.biome).title)),
           element('h3', {}, local(plant.common_name)), element('p', {class: 'nature-learning__scientific', translate: 'no'}, plant.scientific_name),
           element('p', {class: 'nature-learning__lead'}, local(plant.summary)), facts,
-          element('p', {class: 'nature-learning__hint'}, ui.biomeNote), contentLevel(plant),
+          element('p', {class: 'nature-learning__hint'}, ui.biomeNote),
+          button(language === 'en' ? 'Show native region on globe ↗' : 'Herkunftsregion auf dem Globus zeigen ↗', async () => {
+            const globe = document.querySelector('leaf-soil-globe[data-plant-geography-url]');
+            if (!globe) { announce(ui.globeUnavailable); return; }
+            stopSpeech(false);
+            if (document.fullscreenElement === root) await document.exitFullscreen().catch(() => {});
+            globe._pendingPlantFocus = plant.id;
+            globe.dispatchEvent(new CustomEvent('leaf:plant-focus', {detail:{plantId:plant.id}}));
+            globe.scrollIntoView({block:'center',behavior:'auto'});
+          }, 'nature-learning__button nature-learning__button--quiet nature-learning__no-print'), contentLevel(plant),
           element('section', {class: 'nature-learning__adaptations'}, [element('h4', {}, ui.adaptations), element('ul', {}, plant.adaptations.map(value => element('li', {}, local(value))))]),
           element('aside', {class: 'nature-learning__observation'}, [element('h4', {}, ui.observation), paragraphs(local(plant.observation))]),
           element('details', {class: 'nature-learning__misconception'}, [element('summary', {}, ui.misconception), paragraphs(local(plant.misconception))]),
