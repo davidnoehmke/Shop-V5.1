@@ -84,32 +84,6 @@
         "disabled": true,
         "settings": {}
       },
-      "15683396631634586217": {
-        "type": "shopify://apps/inbox/blocks/chat/841fc607-4181-4ad1-842d-e24d7f8bad6b",
-        "disabled": true,
-        "settings": {
-          "greeting_message": "",
-          "show_featured_products": true,
-          "featured_products": [
-            "alocasia-black-velvet",
-            "anzucht-stecklings-bundle",
-            "anzuchttopf5-12cm"
-          ],
-          "background_color": "#ffffff",
-          "font_color": "#000000",
-          "agent_invert_activator_colors": true,
-          "button_color": "#000000",
-          "button_icon": "chat_bubble",
-          "button_text": "chat_with_us",
-          "button_horizontal_position": "bottom_right",
-          "button_vertical_position": "lowest",
-          "agent_inherit_fonts": true,
-          "agent_font": "system_ui_n4",
-          "agent_font_size": 14,
-          "agent_activator_font_size": 13,
-          "agent_border_radius": 16
-        }
-      },
       "11556762269829088362": {
         "type": "shopify://apps/indexgpt/blocks/schema_markup/019ff2af-aa2f-763f-82f0-dea6ed984c56",
         "disabled": false,
@@ -235,11 +209,6 @@
           "enable-manual-save-draft": false
         }
       },
-      "5134484470793087125": {
-        "type": "shopify://apps/vitals/blocks/app-embed/aeb48102-2a5a-4f39-bdbd-d8d49f4e20b8",
-        "disabled": false,
-        "settings": {}
-      },
       "11532412952436166569": {
         "type": "shopify://apps/loox-reviews/blocks/loox-inject/5c3b337f-fd14-4df5-b1d6-80ec13e6e28e",
         "disabled": false,
@@ -255,23 +224,8 @@
         "disabled": false,
         "settings": {}
       },
-      "6406956604159796213": {
-        "type": "shopify://apps/smart-seo/blocks/smartseo/7b0a6064-ca2e-4392-9a1d-8c43c942357b",
-        "disabled": false,
-        "settings": {}
-      },
       "1232542678405107163": {
         "type": "shopify://apps/instafeed/blocks/head-block/c447db20-095d-4a10-9725-b5977662c9d5",
-        "disabled": false,
-        "settings": {}
-      },
-      "4976129024724438625": {
-        "type": "shopify://apps/smartseo/blocks/brokenLinkDetection/7b0a6064-ca2e-4392-9a1d-8c43c942357b",
-        "disabled": false,
-        "settings": {}
-      },
-      "2329819136267971286": {
-        "type": "shopify://apps/smartseo/blocks/instantPage/7b0a6064-ca2e-4392-9a1d-8c43c942357b",
         "disabled": false,
         "settings": {}
       },
@@ -280,6 +234,66 @@
         "disabled": false,
         "settings": {
           "hide_price": true
+        }
+      },
+      "13080742964751290930": {
+        "type": "shopify://apps/tapita-geo-ai-blog/blocks/social-share/e55edf89-7a49-4071-8cd6-d09be83346ba",
+        "disabled": false,
+        "settings": {
+          "enable_facebook": true,
+          "enable_x": true,
+          "enable_linkedin": true,
+          "enable_pinterest": true,
+          "enable_reddit": true,
+          "enable_gmail": true,
+          "enable_whatsapp": true,
+          "enable_telegram": true,
+          "enable_thread": true,
+          "enable_tumblr": true,
+          "alignment": "center",
+          "icon_size": 32,
+          "transparent_background": true,
+          "background_color": "#f5f5f5",
+          "padding_top": 16,
+          "padding_right": 16,
+          "padding_bottom": 16,
+          "padding_left": 16,
+          "margin_top": 20,
+          "margin_right": 0,
+          "margin_bottom": 20,
+          "margin_left": 0
+        }
+      },
+      "5287519680994643591": {
+        "type": "shopify://apps/tapita-geo-ai-blog/blocks/custom-assets/e55edf89-7a49-4071-8cd6-d09be83346ba",
+        "disabled": false,
+        "settings": {}
+      },
+      "15683396631634586217": {
+        "type": "shopify://apps/inbox/blocks/chat/841fc607-4181-4ad1-842d-e24d7f8bad6b",
+        "disabled": true,
+        "settings": {
+          "greeting_message": "",
+          "show_featured_products": false,
+          "featured_products": [
+            "alocasia-black-velvet",
+            "anzucht-stecklings-bundle",
+            "anzuchttopf5-12cm"
+          ],
+          "background_color": "#ffffff",
+          "font_color": "#000000",
+          "agent_invert_activator_colors": true,
+          "button_color": "#000000",
+          "launcher_style": "button",
+          "button_icon": "chat_bubble",
+          "button_text": "chat_with_us",
+          "button_horizontal_position": "bottom_right",
+          "button_vertical_position": "lowest",
+          "agent_inherit_fonts": true,
+          "agent_font": "system_ui_n4",
+          "agent_font_size": 14,
+          "agent_activator_font_size": 13,
+          "agent_border_radius": 16
         }
       }
     }
