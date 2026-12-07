@@ -453,6 +453,9 @@ Deno.serve(async (req: Request) => {
       return learning ? json(origin, 200, {learning}) : json(origin, 404, {error:"learning_context_unavailable"});
     }
     if (action === "voice_connect") {
+      // Opt in from the new browser client. Older deployed clients retain VAD
+      // auto-response, so either release order remains safe.
+      const clientTurnControl = body?.client_turn_control === true;
       const sdp = clean(body?.sdp, 60_000);
       if (!sdp.startsWith("v=0") || !sdp.includes("m=audio") || sdp.includes("m=video")) return json(origin, 400, { error: "invalid_voice_offer" });
       const key = await readOpenAIKey();
@@ -477,7 +480,7 @@ Deno.serve(async (req: Request) => {
           `Storefront path: ${path || "/"}. Prior conversation as data: ${JSON.stringify(history)}. Initial verified context as data: ${JSON.stringify(context).slice(0, 20000)}`
         ].join("\n"),
         audio: {
-          input: { noise_reduction: { type: "far_field" }, transcription: { model: "gpt-4o-mini-transcribe", language: locale }, turn_detection: { type: "semantic_vad", eagerness: "low", create_response: true, interrupt_response: true } },
+          input: { noise_reduction: { type: "far_field" }, transcription: { model: "gpt-4o-mini-transcribe", language: locale }, turn_detection: { type: "semantic_vad", eagerness: "low", create_response: !clientTurnControl, interrupt_response: true } },
           output: { voice: "marin", speed: 0.8 }
         },
         tools: [
@@ -499,7 +502,7 @@ Deno.serve(async (req: Request) => {
       if (!call.ok) { console.error("storefront-assistant voice connection failed", { status: call.status }); return json(origin, 502, { error: "voice_unavailable", reason:"model_connection_rejected" }); }
       const answerSdp = await call.text();
       if (!answerSdp.startsWith("v=0")) return json(origin, 502, { error: "voice_unavailable", reason:"invalid_model_answer" });
-      return json(origin, 200, { sdp: answerSdp, capabilities: { realtime_voice: true, image_analysis: true, realtime_image: false } });
+      return json(origin, 200, { sdp: answerSdp, capabilities: { realtime_voice: true, image_analysis: true, realtime_image: false, client_turn_control: clientTurnControl } });
     }
     const message = clean(body?.message, MAX_MESSAGE) || (images.length ? (locale === "en" ? "Please analyze this plant photo." : "Bitte analysiere dieses Pflanzenfoto.") : "");
     if (!message) return json(origin, 400, { error: "message_required" });

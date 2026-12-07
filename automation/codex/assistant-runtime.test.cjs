@@ -452,3 +452,107 @@ test('tutor only commits a completed and played segment; barge-in preserves the 
   instance.finishTutorSegment();
   assert.equal(instance.tutor.cursor,1);
 });
+
+
+test('opt-in voice turn control avoids duplicate automatic responses but retains VAD interruption', async () => {
+  const app = runtime('test-key');
+  const response = await app.send({action:'voice_connect',sdp:offer,client_turn_control:true});
+  assert.equal(response.status,200);
+  assert.equal((await response.json()).capabilities.client_turn_control,true);
+  assert.equal(app.requests[0].config.audio.input.turn_detection.create_response,false);
+  assert.equal(app.requests[0].config.audio.input.turn_detection.interrupt_response,true);
+  await app.send({action:'voice_connect',sdp:offer});
+  assert.equal(app.requests[1].config.audio.input.turn_detection.create_response,true);
+});
+
+test('manual interruption cancels generation, clears playback, retains peer and checkpoint', () => {
+  const {instance} = assistant();
+  const events=[];
+  const peer=instance.realtimePeer={};
+  instance.voiceMode=true;instance.voiceEpoch=1;instance.realtimeTurn=4;
+  instance.realtimeGenerating='generating';instance.realtimeResponse='playing';instance.voiceSpeaking=true;
+  instance.realtimeAudio={muted:false};instance.realtimeCancelled=new Set();
+  instance.tutor={cursor:2,playing:true};
+  instance.sendRealtime=event=>events.push(event);
+  instance.interruptVoice();
+  assert.equal(instance.realtimePeer,peer);
+  assert.equal(instance.voiceMode,true);
+  assert.equal(instance.voiceActive,true);
+  assert.equal(instance.realtimeAudio.muted,true);
+  assert.equal(instance.tutor.cursor,2);
+  assert.equal(instance.tutor.playing,false);
+  assert.equal(instance.realtimeTurn,5);
+  assert.equal(events[0].type,'response.cancel');
+  assert.equal(events[1].type,'output_audio_buffer.clear');
+  instance.handleRealtimeEvent({type:'error',error:{code:'response_cancel_not_active'}},1);
+  instance.handleRealtimeEvent({type:'output_audio_buffer.started',response_id:'playing'},1);
+  assert.equal(instance.voiceMode,true);
+  assert.equal(instance.realtimeAudio.muted,true);
+});
+
+test('browser interruption keeps voice mode and ignores late synthesis callbacks', async () => {
+  const {instance,window}=assistant();
+  let resumed=0;instance.resumeVoice=()=>{resumed++;};
+  await instance.startVoice();
+  const old=window.lastSpeech;
+  instance.interruptVoice();
+  assert.equal(instance.voiceMode,true);
+  assert.equal(instance.voiceSpeaking,false);
+  old.onend();old.onerror();
+  assert.equal(resumed,1);
+  assert.equal(instance.voiceMode,true);
+});
+
+test('explicit bilingual shop navigation, scroll and scenario controls do not turn a question into an action',()=>{
+  const {instance}=assistant();
+  assert.equal(instance.matchVoiceCommand('Öffne den LED Finder.').destination,'/pages/pflanzenlicht-konfigurator');
+  assert.equal(instance.matchVoiceCommand('Show me the plant lights').destination,'/collections/pflanzenbeleuchtung');
+  assert.equal(instance.matchVoiceCommand('Öffne den Substratkonfigurator').destination,'/pages/substrat-konfigurator');
+  assert.equal(instance.matchVoiceCommand('Scrolle nach unten').control,'scroll_down');
+  assert.equal(instance.matchVoiceCommand('Nächster Schritt').value,1);
+  assert.equal(instance.matchVoiceCommand('Welche LEDs brauche ich?'),null);
+  assert.equal(instance.matchVoiceCommand('Kaufe die LED'),null);
+  assert.equal(instance.explicitNavigationRequested('Öffne nicht die Seite'),false);
+  assert.equal(instance.explicitNavigationRequested('Wie hell ist die Lampe?'),false);
+});
+
+test('spoken stop in controlled mode never creates another assistant response', async()=>{
+  const {instance}=assistant();
+  const events=[];
+  instance.voiceMode=true;instance.voiceEpoch=1;instance.realtimeTurn=0;
+  instance.realtimeClientTurnControl=true;instance.realtimeCancelled=new Set();
+  instance.sendRealtime=event=>events.push(event);
+  instance.handleRealtimeEvent({type:'input_audio_buffer.speech_started',item_id:'a'},1);
+  instance.handleRealtimeEvent({type:'input_audio_buffer.speech_stopped',item_id:'a'},1);
+  await instance.completeRealtimeTurn('a','Stopp',1);
+  await instance.completeRealtimeTurn('a','Stopp',1);
+  assert.equal(instance.voiceMode,true);
+  assert.equal(instance.history.length,1);
+  assert.equal(events.filter(x=>x.type==='response.create').length,0);
+});
+
+test('a late navigation result cannot move the user after a new utterance',async()=>{
+  let finish,navigated=0;
+  const {instance}=assistant({location:{pathname:'/',assign(){navigated++;}}});
+  instance.voiceMode=true;instance.voiceEpoch=1;instance.realtimeTurn=0;
+  instance.realtimeClientTurnControl=true;instance.realtimeCancelled=new Set();
+  instance.runVoiceCommand=()=>new Promise(resolve=>{finish=resolve;});
+  instance.handleRealtimeEvent({type:'input_audio_buffer.speech_started',item_id:'old'},1);
+  const pending=instance.completeRealtimeTurn('old','Öffne den Nature Explorer',1);
+  instance.handleRealtimeEvent({type:'input_audio_buffer.speech_started',item_id:'new'},1);
+  finish({ok:true,navigation:{href:'/pages/nature-explorer'}});
+  await pending;
+  assert.equal(navigated,0);
+});
+
+test('model navigation tools require an explicit current utterance in controlled mode',async()=>{
+  const {instance}=assistant();
+  const events=[];
+  instance.voiceMode=true;instance.voiceEpoch=1;instance.realtimeTurn=2;
+  instance.realtimeClientTurnControl=true;instance.realtimeCalls=new Set();
+  instance.realtimeInput={turn:2,text:'Welche Lampe ist gut?'};
+  instance.runVoiceCommand=()=>{throw Error('must not navigate');};
+  instance.sendRealtime=event=>events.push(event);
+  await instance.realtimeLookup([{name:'navigate_storefront',call_id:'x',arguments:'{"destination":"/pages/nature-explorer"}'}],1);
+  assert.equal(JSON.parse(events[0].item.output).ok,false);
+});
