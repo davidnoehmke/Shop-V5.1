@@ -43,7 +43,7 @@ export function toPublic(snapshot, fields, now) {
   const full = variantNodes.length > 0 && p.variants?.pageInfo?.hasNextPage === false;
   const usable = full && recent && prices.every(p=>p !== null);
   const scenario = Array.isArray(p.metafields?.nodes) ? p.metafields.nodes.find(m=>m?.namespace==="leaf_configurator" && m?.key==="role")?.value : null;
-  const role = roles.get(clean(fields?.get("leaf_configurator.role"))) || roles.get(clean(scenario)) || null;
+  const role = roles.get(clean(fields?.get("leaf_configurator.role"))) || roles.get(clean(scenario)) || (/^LED-Pflanzenleucht(e|en)$/i.test(clean(p.productType)) ? "plant-light" : null);
   const watts = Number(field("rated_power_w"));
   const state = v => v?.inventoryPolicy === "CONTINUE" || p.tracksInventory === false || v?.inventoryItem?.tracked === false || (typeof v?.inventoryQuantity === "number" && v.inventoryQuantity > 0) ? true : v?.inventoryPolicy === "DENY" && typeof v?.inventoryQuantity === "number" && (v?.inventoryItem?.tracked === true || p.tracksInventory === true) ? false : null;
   const states = variantNodes.map(state);
@@ -79,7 +79,7 @@ async function loadFromDatabase(env) {
   const snapshots = [];
   for(let i=0;i<HANDLES.length;i+=7) {
     snapshots.push(...(await Promise.all(HANDLES.slice(i,i+7).map(handle=>rows("shopify_resource_snapshots",{
-      select:"shopify_id,handle,captured_at,payloadHandle:payload->>handle,status:payload->>status,publishedAt:payload->>publishedAt,title:payload->>title,vendor:payload->>vendor,tracksInventory:payload->tracksInventory,variants:payload->variants,media:payload->media,metafields:payload->metafields",handle:"eq."+handle,resource_type:"eq.product",order:"captured_at.desc,id.desc",limit:"1"
+      select:"shopify_id,handle,captured_at,payloadHandle:payload->>handle,status:payload->>status,publishedAt:payload->>publishedAt,title:payload->>title,vendor:payload->>vendor,productType:payload->>productType,tracksInventory:payload->tracksInventory,variants:payload->variants,media:payload->media,metafields:payload->metafields",handle:"eq."+handle,resource_type:"eq.product",order:"captured_at.desc,id.desc",limit:"1"
     })))).flat());
   }
   const ids=snapshots.map(s=>s.shopify_id).filter(id=>typeof id==="string"&&/^gid:\/\/shopify\/Product\/\d+$/.test(id));
