@@ -1,8 +1,9 @@
 {% comment %}Best-of live sync: deploy the lighting configurator with the storefront.{% endcomment %}
 {% liquid
   assign section_id = 'LeafLighting-' | append: section.id
+  assign compare_lang = localization.language.iso_code
 %}
-<section id="{{ section_id }}" class="leaf-lighting page-width" data-lighting-configurator>
+<section id="{{ section_id }}" class="leaf-lighting page-width" data-lighting-configurator data-compare-lang="{{ compare_lang | escape }}">
   <header class="leaf-lighting__hero">
     <div>
       <p class="leaf-lighting__eyebrow">{{ 'lighting_configurator.eyebrow' | t }}</p>
@@ -14,6 +15,11 @@
     </div>
   </header>
 
+  <fieldset class="leaf-lighting__conditions" data-conditions hidden>
+    <legend>{% if compare_lang == 'en' %}Your growing conditions{% else %}Deine Pflanzenbedingungen{% endif %}</legend>
+    <div class="leaf-lighting__condition-fields" data-condition-fields></div>
+    <p data-condition-summary aria-live="polite"></p>
+  </fieldset>
   <div class="leaf-lighting__controls" aria-label="{{ 'lighting_configurator.filter_aria' | t }}">
     <label>
       <span>{{ 'lighting_configurator.use' | t }}</span>
@@ -41,10 +47,15 @@
   </div>
 
   <div class="leaf-lighting__resultbar">
-    <strong data-result-count>0 {{ 'lighting_configurator.result_other' | t }}</strong>
+    <strong data-result-count role="status">0 {{ 'lighting_configurator.result_other' | t }}</strong>
     <button type="button" class="leaf-lighting__reset" data-reset>{{ 'lighting_configurator.reset' | t }}</button>
   </div>
 
+  <section class="leaf-lighting__comparison" data-comparison hidden aria-labelledby="{{ section_id }}-compare">
+    <h2 id="{{ section_id }}-compare">{% if compare_lang == 'en' %}Compare selected lights{% else %}LEDs direkt vergleichen{% endif %}</h2>
+    <p data-compare-status role="status"></p>
+    <div class="leaf-lighting__compare-grid" data-compare-grid></div>
+  </section>
   <div class="leaf-lighting__grid" data-results>
     {% for block in section.blocks %}
       {% assign card_product = block.settings.product %}
@@ -59,8 +70,13 @@
         {% assign manufacturer = card_product.metafields.lighting.manufacturer.value %}
         {% assign mounting = card_product.metafields.lighting.mounting.value %}
         {% assign price_value = card_product.price | divided_by: 100.0 %}
-        <article class="leaf-lighting__card" data-card data-role="{{ role | escape }}" data-price="{{ price_value }}" data-watts="{{ watts }}" {{ block.shopify_attributes }}>
-          <a href="{{ card_product.url }}" class="leaf-lighting__media" aria-label="{{ card_product.title | escape }} {{ 'lighting_configurator.view' | t }}">
+        {% capture product_url %}{% render 'leaf-localized-url', url: card_product.url %}{% endcapture %}
+        {% assign ppfd = card_product.metafields.lighting.ppfd_reference.value %}
+        {% assign coverage = card_product.metafields.lighting.coverage_guidance.value %}
+        {% assign distance = card_product.metafields.lighting.recommended_distance.value %}
+        {% assign spectrum = card_product.metafields.lighting.spectrum.value %}
+        <article class="leaf-lighting__card" data-card data-role="{{ role | escape }}" data-price="{{ price_value }}" data-watts="{{ watts }}" data-mount="{{ mounting | escape }}" data-orderable="{{ card_product.available }}" {{ block.shopify_attributes }}>
+          <a href="{{ product_url | strip | escape }}" class="leaf-lighting__media" aria-label="{{ card_product.title | escape }} {{ 'lighting_configurator.view' | t }}">
             {% if card_product.featured_image %}
               {{ card_product.featured_image | image_url: width: 900, height: 900, crop: 'center' | image_tag: loading: 'lazy', widths: '360,540,720,900', sizes: '(max-width: 749px) 88vw, 32vw', alt: card_product.featured_image.alt | default: card_product.title }}
             {% else %}
@@ -68,8 +84,8 @@
             {% endif %}
           </a>
           <div class="leaf-lighting__body">
-            <div class="leaf-lighting__meta"><span>{{ manufacturer | default: card_product.vendor | escape }}</span><span>{{ card_product.price | money }}</span></div>
-            <h2><a href="{{ card_product.url }}">{{ card_product.title }}</a></h2>
+            <div class="leaf-lighting__meta"><span>{{ manufacturer | default: card_product.vendor | escape }}</span><span data-compare-price>{% if card_product.price_varies %}{% if compare_lang == 'en' %}From{% else %}Ab{% endif %} {% endif %}{{ card_product.price | money }}</span></div>
+            <h2><a href="{{ product_url | strip | escape }}">{{ card_product.title }}</a></h2>
             {% if primary_function != blank %}<p class="leaf-lighting__function">{{ primary_function | escape }}</p>{% elsif card_product.metafields.leafer.subtitle.value != blank %}<p class="leaf-lighting__function">{{ card_product.metafields.leafer.subtitle.value | escape }}</p>{% endif %}
             <dl>
               {% if watts > 0 %}<div><dt>{{ 'lighting_configurator.power' | t }}</dt><dd>{{ watts }} W</dd></div>{% endif %}
@@ -78,7 +94,15 @@
               {% if use_cases != blank %}<div><dt>{{ 'lighting_configurator.use' | t }}</dt><dd>{% render 'leaf-metafield-value', field: card_product.metafields.lighting.use_cases %}</dd></div>{% endif %}
               {% if mounting != blank %}<div><dt>{{ 'lighting_configurator.mounting' | t }}</dt><dd>{{ mounting | escape }}</dd></div>{% endif %}
             </dl>
-            <a class="button button--secondary" href="{{ card_product.url }}">{{ 'lighting_configurator.details' | t }}</a>
+            <div class="leaf-lighting__source-data" hidden>
+              {% if ppfd != blank %}<span data-spec="ppfd">{{ ppfd | escape }}</span>{% endif %}
+              {% if distance != blank %}<span data-spec="distance">{{ distance | escape }}</span>{% endif %}
+              {% if coverage != blank %}<span data-spec="coverage">{{ coverage | escape }}</span>{% endif %}
+              {% if spectrum != blank %}<span data-spec="spectrum">{{ spectrum | escape }}</span>{% endif %}
+            </div>
+            <p data-fit-note hidden></p>
+            <label class="leaf-lighting__select" data-compare-select hidden><input type="checkbox" data-compare-toggle> {% if compare_lang == 'en' %}Compare{% else %}Vergleichen{% endif %}</label>
+            <a class="button button--secondary" data-product-link href="{{ product_url | strip | escape }}">{{ 'lighting_configurator.details' | t }}</a>
           </div>
         </article>
       {% endif %}
@@ -104,6 +128,129 @@
   const empty = root.querySelector('[data-empty]');
   const reset = root.querySelector('[data-reset]');
 
+  if (root.dataset.compareReady === 'yes') return;
+  root.dataset.compareReady = 'yes';
+  const en = root.dataset.compareLang === 'en';
+  const tr = (de, english) => en ? english : de;
+  const conditions = root.querySelector('[data-conditions]');
+  const fields = root.querySelector('[data-condition-fields]');
+  const context = root.querySelector('[data-condition-summary]');
+  const panel = root.querySelector('[data-comparison]');
+  const grid = root.querySelector('[data-compare-grid]');
+  const status = root.querySelector('[data-compare-status]');
+  const chosen = new Set();
+  const maxCompare = 3;
+  function make(tag, label) {
+    const n = document.createElement(tag);
+    if (label !== undefined) n.textContent = label;
+    return n;
+  }
+  function field(name, label, options) {
+    const wrap = make('label', label);
+    const select = make('select');
+    select.name = name;
+    options.forEach(([value, name]) => {
+      const o = make('option', name); o.value = value; select.append(o);
+    });
+    wrap.append(select); fields.append(wrap);
+  }
+  const any = ['',tr('Noch offen','Not specified')];
+  field('plant',tr('Pflanze und Einsatz','Plant and application'),[any,
+    ['foliage',tr('Tropisch (Monstera, Alocasia)','Tropical foliage (Monstera, Alocasia)')],
+    ['sun',tr('Sukkulenten und Kakteen','Succulents and cacti')],
+    ['seed',tr('Anzucht und Jungpflanzen','Seedlings and young plants')],
+    ['winter',tr('Kübelpflanzen überwintern','Overwintering container plants')],
+    ['aquatic',tr('Aquarienpflanzen','Aquatic plants')]]);
+  field('day',tr('Tageslicht am Blatt','Daylight at leaf level'),[any,
+    ['bright',tr('Heller Standort','Bright location')],
+    ['mid',tr('Wenig Tageslicht','Limited daylight')],
+    ['low',tr('Kaum oder kein Tageslicht','Little or no daylight')]]);
+  field('scope',tr('Auszuleuchtende Fläche','Area to light'),[any,
+    ['single',tr('Einzelpflanze','One plant')],
+    ['wide',tr('Pflanzengruppe oder breite Krone','Plant group or wide canopy')],
+    ['shelf',tr('Regal oder Vitrine','Shelf or cabinet')]]);
+  field('mount',tr('Montage laut Produktdaten','Mounting per product data'),[any,
+    ['socket','E27'], ['stake',tr('Stab im Topf','Stake in pot')],
+    ['stand',tr('Standfuß','Stand')], ['suspended',tr('Hängen oder Clips','Hanging or clips')]]);
+  function guide(s) {
+    const profile = {
+      foliage: tr('Bei großen Blattkronen die oberen und unteren Blätter prüfen.','For large canopies, check both upper and lower leaves.'),
+      sun: tr('Lichtmenge am Blatt prüfen und neue Beleuchtung schrittweise einführen.','Check light at leaf level and introduce new lighting gradually.'),
+      seed: tr('Auf gleichmäßige Ausleuchtung über der Anzuchtfläche achten.','Aim for even coverage across the seed tray.'),
+      winter: tr('Lichtbedarf zusammen mit Art und Temperatur im Winterquartier beurteilen.','Assess lighting alongside species and overwintering temperature.'),
+      aquatic: tr('Licht für bepflanzte Aquarien separat vergleichen.','Compare lights made for planted aquariums separately.')
+    }[s.plant];
+    const day = {
+      bright: tr('Prüfe zuerst, an welchen Blättern Zusatzlicht fehlt.','First check which leaves lack supplemental light.'),
+      mid: tr('Prüfe den Lichtbedarf auch auf der vom Fenster abgewandten Seite.','Also check lighting on the side facing away from the window.'),
+      low: tr('Bei kaum Tageslicht die Lichtmenge am Blatt messen. Watt allein reichen nicht für eine Empfehlung.','With little daylight, measure light at leaf level. Wattage alone cannot establish suitability.')
+    }[s.day];
+    const scope = {
+      single: tr('Den Abstand am höchsten Blatt prüfen.','Check the distance at the highest leaf.'),
+      wide: tr('Bei einer breiten Fläche Mitte und Rand getrennt prüfen.','Check the centre and edges separately across a wide area.'),
+      shelf: tr('Abstand und Ausleuchtung je Regalebene prüfen.','Check distance and coverage on each shelf.')
+    }[s.scope];
+    return [profile,day,scope,s.mount&&tr('Die Montageauswahl zeigt nur eindeutig beschriebene Befestigungen. Unklare Daten werden nicht als passend gewertet.','The mounting filter shows clear matches only. Undocumented mounts are not treated as compatible.')].filter(Boolean).join(' ') || tr('Wähle Pflanze, Tageslicht, Fläche und Montage. Fehlende Messwerte werden nicht geschätzt.','Choose plant, daylight, area and mounting. Missing measurements are not estimated.');
+  }
+  function roomFit(card,s) {
+    if (s.plant === 'aquatic' && card.dataset.role !== 'aquascape') return false;
+    if (s.plant && s.plant !== 'aquatic' && card.dataset.role === 'aquascape') return false;
+    if (!s.mount) return true;
+    const patterns = {socket:/^e27\b/i,stake:/^(teleskopstab|stake|telescopic stake)/i,stand:/^(standfuß|standlösung|höhenverstellbare standlösung|floor stand|freestanding)/i,suspended:/^(abgehängt|abhängung|aufhängung|montageclips|hanging|suspended|clips)/i};
+    return patterns[s.mount]?.test((card.dataset.mount||'').trim()) || false;
+  }
+  const notGiven = tr('Keine Angabe','Not provided');
+  function renderComparison() {
+    grid.replaceChildren();
+    cards.forEach(card=>{
+      const checkbox=card.querySelector('[data-compare-toggle]');
+      checkbox.checked=chosen.has(card);
+      checkbox.disabled=chosen.size>=maxCompare&&!checkbox.checked;
+    });
+    if (!chosen.size) {
+      status.textContent=tr('Wähle bis zu drei LEDs aus der Liste.','Choose up to three LEDs from the list.');
+      return;
+    }
+    status.textContent=tr(chosen.size+' von 3 ausgewählt. PPFD-Werte nur bei gleichem Abstand und gleichen Messbedingungen vergleichen.',chosen.size+' of 3 selected. Compare PPFD only at the same distance and measurement conditions.');
+    chosen.forEach(card=>{
+      const box=make('article');
+      const product=card.querySelector('[data-product-link]');
+      const link=make('a',card.querySelector('h2').textContent.trim());link.href=product.href;
+      const title=make('h3');title.append(link);box.append(title);
+      if(card.hidden)box.append(make('p',tr('Außerhalb deiner aktuellen Filter.','Outside your current filters.')));
+      const spec=(n)=>card.querySelector('[data-spec="'+n+'"]')?.textContent.trim();
+      const w=Number(card.dataset.watts);
+      const rows=[
+        [tr('Preis','Price'),card.querySelector('[data-compare-price]')?.textContent.trim()],
+        [tr('Im Shop bestellbar','Orderable in shop'),card.dataset.orderable === 'true' ? tr('Ja','Yes') : card.dataset.orderable === 'false' ? tr('Nein','No') : null],
+        [tr('Leistungsaufnahme','Power draw'),w>0?w+' W':null],
+        [tr('Montage','Mounting'),card.dataset.mount],
+        [tr('Spektrum','Spectrum'),spec('spectrum')],
+        [tr('Abstand laut Produktangabe','Stated distance'),spec('distance')],
+        [tr('Ausleuchtung laut Produktangabe','Stated coverage'),spec('coverage')],
+        [tr('PPFD laut Produktangabe','Stated PPFD'),spec('ppfd')]
+      ];
+      const list=make('dl');
+      rows.forEach(([k,v])=>list.append(make('dt',k),make('dd',v?.trim()||notGiven)));
+      const remove=make('button',tr('Entfernen','Remove'));remove.type='button';
+      remove.addEventListener('click',()=>{chosen.delete(card);renderComparison();if(!card.hidden){card.querySelector('[data-compare-toggle]').focus();}else{fields.querySelector('select').focus();}});
+      box.append(list,remove);grid.append(box);
+    });
+  }
+  fields.addEventListener('change',apply);
+  cards.forEach(card=>{
+    const checkbox=card.querySelector('[data-compare-toggle]');
+    checkbox.setAttribute('aria-label',tr('Vergleichen: ','Compare: ')+card.querySelector('h2').textContent.trim());
+    checkbox.addEventListener('change',()=>{
+      if (!checkbox.checked) chosen.delete(card);
+      else if(chosen.size<maxCompare) chosen.add(card);
+      renderComparison();
+    });
+    card.querySelector('[data-compare-select]').hidden=false;
+  });
+  conditions.hidden=false;
+  panel.hidden=false;
+
   function powerMatch(watts, value) {
     if (value === 'all') return true;
     if (!Number.isFinite(watts) || watts <= 0) return false;
@@ -116,22 +263,33 @@
     const max = Number(price.value || 400);
     output.textContent = max;
     let visible = 0;
+    const setup = Object.fromEntries([...fields.querySelectorAll('select')].map(e=>[e.name,e.value]));
+    context.textContent = guide(setup);
     cards.forEach(card => {
       const r = card.dataset.role || '';
       const p = Number(card.dataset.price || 0);
       const w = Number(card.dataset.watts || 0);
-      const show = (role.value === 'all' || r === role.value) && p <= max && powerMatch(w, power.value);
+      const match = roomFit(card, setup);
+      const show = match && (role.value === 'all' || r === role.value) && p <= max && powerMatch(w, power.value);
+      const note = card.querySelector('[data-fit-note]');
+      note.hidden = !Object.values(setup).some(Boolean) || !show;
+      const documentedArea = card.querySelector('[data-spec="coverage"]')?.textContent.trim();
+      const documentedDistance = card.querySelector('[data-spec="distance"]')?.textContent.trim();
+      note.textContent = card.dataset.role === 'aquascape' ? tr('Einsatz: bepflanzte Aquarien','Use: planted aquariums') : (setup.day === 'low' && !card.querySelector('[data-spec="ppfd"]') ? tr('Lichtmenge am Blatt nicht belegt.','Light at leaf level is not documented.') : tr('Abstand und Ausleuchtung am Standort prüfen.','Check distance and coverage at your location.'));
+      if (setup.scope === 'wide' || setup.scope === 'shelf') note.textContent += ' ' + (documentedArea ? tr('Ausleuchtung: ','Coverage: ') + documentedArea : tr('Keine Flächenangabe vorhanden.','No coverage specification.'));
+      if (setup.scope && documentedDistance) note.textContent += ' ' + tr('Abstandsangabe: ','Distance guidance: ') + documentedDistance;
       card.hidden = !show;
       if (show) visible++;
     });
     const label = visible === 1 ? {{ 'lighting_configurator.result_one' | t | json }} : {{ 'lighting_configurator.result_other' | t | json }};
     count.textContent = `${visible} ${label}`;
     empty.hidden = visible !== 0;
+    renderComparison();
   }
 
   [role, price, power].forEach(el => el && el.addEventListener('input', apply));
   reset && reset.addEventListener('click', () => {
-    role.value = 'all'; price.value = 400; power.value = 'all'; apply();
+    role.value = 'all'; price.value = 400; power.value = 'all'; fields.querySelectorAll('select').forEach(e=>{e.selectedIndex=0;}); apply();
   });
   apply();
 })();
@@ -156,7 +314,9 @@
 @media(max-width:900px){.leaf-lighting__grid{grid-template-columns:repeat(2,minmax(0,1fr))}.leaf-lighting__hero{grid-template-columns:1fr}.leaf-lighting__controls{grid-template-columns:1fr}}
 @media(max-width:620px){.leaf-lighting__grid{grid-template-columns:1fr}.leaf-lighting h1{font-size: clamp(1.8rem, 3.2vw, 2.75rem)}.leaf-lighting__meter{grid-template-columns:repeat(2,1fr)}}
 
-@media(max-width:749px){.leaf-lighting__grid{grid-template-columns:1fr}.leaf-lighting__media{width:min(64vw,240px);margin-inline:auto;aspect-ratio:1/1}.leaf-lighting__card{padding-top:.8rem}}{% endstylesheet %}
+@media(max-width:749px){.leaf-lighting__grid{grid-template-columns:1fr}.leaf-lighting__media{width:min(64vw,240px);margin-inline:auto;aspect-ratio:1/1}.leaf-lighting__card{padding-top:.8rem}} 
+.leaf-lighting [hidden]{display:none!important}.leaf-lighting__conditions,.leaf-lighting__comparison{margin:1.5rem 0;padding:1.2rem;border:1px solid var(--border);min-width:0}.leaf-lighting__conditions legend{font-weight:750;padding-inline:.35rem}.leaf-lighting__condition-fields,.leaf-lighting__compare-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:1rem}.leaf-lighting__condition-fields label{display:grid;gap:.45rem}.leaf-lighting__condition-fields select{width:100%;min-height:44px;background:var(--surface);color:var(--text);border:1px solid var(--border);padding:.45rem}.leaf-lighting__select{display:flex;align-items:center;gap:.5rem;min-height:44px;cursor:pointer}.leaf-lighting__comparison article{min-width:0;padding:1rem;border:1px solid var(--border);overflow-wrap:anywhere}.leaf-lighting__comparison dl{display:grid;gap:.4rem}.leaf-lighting__comparison dt{font-weight:700}.leaf-lighting__comparison dd{margin:0}.leaf-lighting__comparison button{min-height:44px;cursor:pointer}.leaf-lighting [data-fit-note]{font-size:.92em}
+{% endstylesheet %}
 
 {% schema %}
 {
@@ -176,5 +336,3 @@
   "presets":[{"name":"Licht-Konfigurator"}]
 }
 {% endschema %}
-
-
