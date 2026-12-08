@@ -34,6 +34,29 @@ function inspect(path, response) {
   if (path.endsWith('/collections/pflanzenbeleuchtung') && !/class="led-highlight"/.test(visible)) issues.push('Lighting highlights not delivered');
   return issues;
 }
+function inspectNotFound(path, response) {
+  // The shared checks expect HTTP 200; these deliberate missing-page probes expect 404.
+  const issues = inspect(path, response).filter(issue => issue !== 'HTTP 404');
+  if (response.status !== 404) issues.push(`Expected HTTP 404, received ${response.status}`);
+  const main = /<main\b[^>]*>([\s\S]*?)<\/main>/i.exec(response.html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '').replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, ''))?.[1] || '';
+  const prefix = path.startsWith('/en/') ? '/en' : '';
+  const attribute = (tag, name) => new RegExp(`(?:^|\\s)${name}\\s*=\\s*["']([^"']*)["']`, 'i').exec(tag)?.[1];
+  const localTarget = (value, target, hash = '') => {
+    try {
+      const url = new URL(value, response.url);
+      return url.origin === origin && url.pathname.replace(/\/$/, '') === target && url.hash === hash;
+    } catch { return false; }
+  };
+  const recovery = [...main.matchAll(/<a\b[^>]*>/gi)].some(([tag]) => localTarget(attribute(tag, 'href'), prefix, '#LeafAdvisor'));
+  if (!recovery) issues.push('Localized 404 advisor recovery link missing');
+  const search = [...main.matchAll(/<form\b([^>]*)>([\s\S]*?)<\/form>/gi)].some(([, tag, body]) =>
+    (attribute(tag, 'method') || 'get').toLowerCase() === 'get' &&
+    localTarget(attribute(tag, 'action'), `${prefix}/search`) &&
+    [...body.matchAll(/<input\b[^>]*>/gi)].some(([input]) => attribute(input, 'name') === 'q')
+  );
+  if (!search) issues.push('Localized 404 search form missing');
+  return issues;
+}
 async function main() {
   const get = createRequester();
   const results = [];
@@ -53,12 +76,13 @@ async function main() {
     const path = locale === 'en' ? '/en/this-page-must-not-exist-leaf-release' : '/this-page-must-not-exist-leaf-release';
     try {
       const r = await get(new URL(path, origin));
-      const issues = r.status === 404 && /<main\b/.test(r.html) && /<leaf-guided-advisor\b/.test(r.html) && !/Liquid (?:error|syntax error)/i.test(r.html) ? [] : ['Expected rendered HTTP 404 with advisor'];
+      const issues = inspectNotFound(path, r);
       results.push({path,status:r.status,issues});
+      console.log(`${issues.length ? 'FAIL' : 'PASS'} ${path}${issues.length ? ': ' + issues.join('; ') : ''}`);
     } catch (e) { results.push({path,status:0,issues:[e.message]}); }
   }
   fs.writeFileSync(process.env.RELEASE_REPORT || '/tmp/leaf-release.json',JSON.stringify({source_sha:process.env.VERIFIED_SHA || null,verification:'public behavior and product-world delivery; no byte-identical commit assertion',results},null,2));
   if (results.some(r=>r.issues.length)) process.exitCode=1;
 }
-module.exports={inspect,routes};
+module.exports={inspect,inspectNotFound,routes};
 if (require.main===module) main().catch(e=>{console.error(e.message);process.exitCode=1;});
