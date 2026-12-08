@@ -17,7 +17,7 @@ import {
   readBoundedJson,
   validatePhotoRequest,
   validateReport,
-} from '../../../supabase/functions/plant-photo-analysis-v2/contract.mjs';
+} from '../lib/plant-photo-contract.server.mjs';
 
 export async function loader() {
   return Response.json(

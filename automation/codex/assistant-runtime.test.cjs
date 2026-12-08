@@ -507,7 +507,7 @@ test('explicit bilingual shop navigation, scroll and scenario controls do not tu
   const {instance}=assistant();
   assert.equal(instance.matchVoiceCommand('Öffne den LED Finder.').destination,'/pages/pflanzenlicht-konfigurator');
   assert.equal(instance.matchVoiceCommand('Show me the plant lights').destination,'/collections/pflanzenbeleuchtung');
-  assert.equal(instance.matchVoiceCommand('Öffne den Substratkonfigurator').destination,'/pages/substrat-konfigurator');
+  assert.equal(instance.matchVoiceCommand('Öffne den Substratkonfigurator').destination,'/products/leafer-substrat-konfigurator');
   assert.equal(instance.matchVoiceCommand('Scrolle nach unten').control,'scroll_down');
   assert.equal(instance.matchVoiceCommand('Nächster Schritt').value,1);
   assert.equal(instance.matchVoiceCommand('Welche LEDs brauche ich?'),null);
@@ -555,4 +555,32 @@ test('model navigation tools require an explicit current utterance in controlled
   instance.sendRealtime=event=>events.push(event);
   await instance.realtimeLookup([{name:'navigate_storefront',call_id:'x',arguments:'{"destination":"/pages/nature-explorer"}'}],1);
   assert.equal(JSON.parse(events[0].item.output).ok,false);
+});
+
+test('substrate voice navigation verifies the canonical product path in German and English', async () => {
+  const origin = 'https://leaferservice.com';
+  const requests = [];
+  let redirected = false;
+  const {instance} = assistant({
+    URL,
+    location: {origin, pathname: '/'},
+    fetch: async (href, options) => {
+      requests.push({href, method: options.method, credentials: options.credentials});
+      return {ok: true, url: redirected ? origin + '/products/other' : href};
+    },
+  });
+  const product = '/products/leafer-substrat-konfigurator';
+  for (const phrase of ['Öffne den Substratkonfigurator', 'Öffne den Substrat-Konfigurator', 'Öffne den Substrat Konfigurator', 'Open the substrate configurator']) {
+    assert.equal(instance.matchVoiceCommand(phrase).destination, product);
+  }
+  for (const [locale, phrase, path] of [['de', 'Öffne den Substratkonfigurator', product], ['en', 'Open the substrate configurator', '/en' + product]]) {
+    instance.dataset.locale = locale;
+    const result = await instance.runVoiceCommand(instance.matchVoiceCommand(phrase));
+    assert.equal(result.ok, true);
+    assert.equal(result.navigation.pathname, path);
+    assert.deepEqual(requests.at(-1), {href: origin + path, method: 'HEAD', credentials: 'same-origin'});
+  }
+  redirected = true;
+  assert.equal((await instance.runVoiceCommand(instance.matchVoiceCommand('Open the substrate configurator'))).ok, false);
+  assert.equal(instance.matchVoiceCommand('Which substrate should I use?'), null);
 });
