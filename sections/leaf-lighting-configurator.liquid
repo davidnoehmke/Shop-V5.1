@@ -15,6 +15,7 @@
     </div>
   </header>
 
+  <p data-catalog-status role="status" hidden></p>
   <fieldset class="leaf-lighting__conditions" data-conditions hidden>
     <legend>{% if compare_lang == 'en' %}Your growing conditions{% else %}Deine Pflanzenbedingungen{% endif %}</legend>
     <div class="leaf-lighting__condition-fields" data-condition-fields></div>
@@ -116,10 +117,10 @@
 </section>
 
 <script>
-(() => {
+(async () => {
   const root = document.getElementById({{ section_id | json }});
   if (!root) return;
-  const cards = [...root.querySelectorAll('[data-card]')];
+  let cards = [...root.querySelectorAll('[data-card]')];
   const role = root.querySelector('[data-filter="role"]');
   const price = root.querySelector('[data-filter="price"]');
   const power = root.querySelector('[data-filter="power"]');
@@ -145,6 +146,59 @@
     if (label !== undefined) n.textContent = label;
     return n;
   }
+  const catalogStatus=root.querySelector('[data-catalog-status]');
+  const results=root.querySelector('[data-results]');
+  catalogStatus.hidden=false;
+  catalogStatus.textContent=tr('LED-Daten werden geladen …','Loading LED catalogue …');
+
+  function catalogCard(p) {
+    const card=make('article');
+    card.className='leaf-lighting__card';card.setAttribute('data-card','');
+    card.dataset.role=p.role||'';card.dataset.watts=p.watts??'';card.dataset.price=p.minPrice??'';
+    card.dataset.mount=p.mount||'';card.dataset.socket=p.socket||'';
+    card.dataset.orderable=typeof p.orderable==='boolean'?String(p.orderable):'';
+    const url=(en?'/en':'')+'/products/'+p.handle;
+    if (p.image && /^https:\/\/(cdn\.shopify\.com|(?:www\.)?leaferservice\.com)\//i.test(p.image)) {
+      const media=make('a');media.href=url;media.className='leaf-lighting__media';media.setAttribute('aria-label',p.title);
+      const img=make('img');img.src=p.image;img.alt=p.title;img.loading='lazy';img.decoding='async';media.append(img);card.append(media);
+    }
+    const body=make('div');body.className='leaf-lighting__body';
+    const meta=make('div');meta.className='leaf-lighting__meta';const price=make('span');
+    price.setAttribute('data-compare-price','');
+    if(Number.isFinite(p.minPrice))price.textContent=(p.priceVaries?tr('Ab ','From '):'')+new Intl.NumberFormat(en?'en-IE':'de-DE',{style:'currency',currency:'EUR'}).format(p.minPrice);
+    else price.textContent=tr('Preis im Shop prüfen','Check price in shop');
+    meta.append(make('span',p.brand||''),price);body.append(meta);
+    const title=make('h2'),titleLink=make('a',p.title);titleLink.href=url;title.append(titleLink);body.append(title);
+    const list=make('dl');
+    [[tr('Leistung','Power'),p.watts?p.watts+' W':null],[tr('Montage','Mounting'),p.mount],[tr('Fassung','Socket'),p.socket],[tr('Einsatz','Use'),p.uses]].forEach(([label,value])=>{
+      if(!value)return;const item=make('div');item.append(make('dt',label),make('dd',value));list.append(item);
+    });
+    if(list.children.length)body.append(list);
+    for(const key of ['ppfd','distance','coverage','spectrum','cct']){
+      if(!p[key])continue;
+      const item=make('span',p[key]);item.dataset.spec=key;item.hidden=true;body.append(item);
+    }
+    const fit=make('p');fit.hidden=true;fit.setAttribute('data-fit-note','');body.append(fit);
+    const label=make('label');label.className='leaf-lighting__select';label.hidden=true;label.setAttribute('data-compare-select','');
+    const checkbox=make('input');checkbox.type='checkbox';checkbox.setAttribute('data-compare-toggle','');
+    label.append(checkbox,document.createTextNode(tr('Vergleichen','Compare')));body.append(label);
+    const link=make('a',tr('Details und aktuelle Kaufoptionen','Details and current buying options'));link.className='button button--secondary';link.href=url;link.setAttribute('data-product-link','');
+    body.append(link);card.append(body);return card;
+  }
+  let catalogueReady=false;
+  try {
+    const response=await fetch('https://vbqimcwaxcydegqlkkgw.supabase.co/functions/v1/lighting-comparison-catalog',{signal:AbortSignal.timeout(15000),credentials:'omit',headers:{apikey:'sb_publishable_25iJ4M8n-lOcpAMwrcSADg_2sA96tCU'}});
+    if(!response.ok)throw Error('catalog unavailable');
+    const p=await response.json();
+    if(p.source!=='supabase'||p.version!==1||!Array.isArray(p.products)||!p.products.length||p.products.length>14||
+      !p.products.every(x=>typeof x.title==='string'&&typeof x.handle==='string'&&/^[a-z0-9-]+$/.test(x.handle)))throw Error('invalid catalog');
+    results.replaceChildren(...p.products.map(catalogCard));
+    cards=[...results.querySelectorAll('[data-card]')];catalogueReady=true;
+    catalogStatus.textContent=tr('Katalogdaten aus Supabase. Preise und Bestellbarkeit anhand der letzten Synchronisierung, endgültige Angaben auf der Produktseite.','Catalogue from Supabase. Prices and orderability reflect the most recent sync; check the product page for current terms.');
+  } catch {
+    catalogStatus.textContent=tr('Der Supabase-Vergleich ist gerade nicht verfügbar. Unten siehst du die normale Shopliste.','The Supabase comparison is temporarily unavailable. The regular shop list remains below.');
+  }
+
   function field(name, label, options) {
     const wrap = make('label', label);
     const select = make('select');
@@ -197,6 +251,7 @@
     if (s.plant && s.plant !== 'aquatic' && card.dataset.role === 'aquascape') return false;
     if (!s.mount) return true;
     const patterns = {socket:/^e27\b/i,stake:/^(teleskopstab|stake|telescopic stake)/i,stand:/^(standfuß|standlösung|höhenverstellbare standlösung|floor stand|freestanding)/i,suspended:/^(abgehängt|abhängung|aufhängung|montageclips|hanging|suspended|clips)/i};
+    if(s.mount==='socket' && /^e27\b/i.test((card.dataset.socket||'').trim()))return true;
     return patterns[s.mount]?.test((card.dataset.mount||'').trim()) || false;
   }
   const notGiven = tr('Keine Angabe','Not provided');
@@ -225,7 +280,9 @@
         [tr('Im Shop bestellbar','Orderable in shop'),card.dataset.orderable === 'true' ? tr('Ja','Yes') : card.dataset.orderable === 'false' ? tr('Nein','No') : null],
         [tr('Leistungsaufnahme','Power draw'),w>0?w+' W':null],
         [tr('Montage','Mounting'),card.dataset.mount],
+        [tr('Fassung','Socket'),card.dataset.socket],
         [tr('Spektrum','Spectrum'),spec('spectrum')],
+        [tr('Farbtemperatur','Colour temperature'),spec('cct')],
         [tr('Abstand laut Produktangabe','Stated distance'),spec('distance')],
         [tr('Ausleuchtung laut Produktangabe','Stated coverage'),spec('coverage')],
         [tr('PPFD laut Produktangabe','Stated PPFD'),spec('ppfd')]
@@ -237,6 +294,7 @@
       box.append(list,remove);grid.append(box);
     });
   }
+  if (catalogueReady) {
   fields.addEventListener('change',apply);
   cards.forEach(card=>{
     const checkbox=card.querySelector('[data-compare-toggle]');
@@ -250,6 +308,7 @@
   });
   conditions.hidden=false;
   panel.hidden=false;
+  }
 
   function powerMatch(watts, value) {
     if (value === 'all') return true;
@@ -267,10 +326,10 @@
     context.textContent = guide(setup);
     cards.forEach(card => {
       const r = card.dataset.role || '';
-      const p = Number(card.dataset.price || 0);
+      const p = card.dataset.price ? Number(card.dataset.price) : null;
       const w = Number(card.dataset.watts || 0);
       const match = roomFit(card, setup);
-      const show = match && (role.value === 'all' || r === role.value) && p <= max && powerMatch(w, power.value);
+      const show = match && (role.value === 'all' || r === role.value) && (p===null ? max===Number(price.max) : p<=max) && powerMatch(w, power.value);
       const note = card.querySelector('[data-fit-note]');
       note.hidden = !Object.values(setup).some(Boolean) || !show;
       const documentedArea = card.querySelector('[data-spec="coverage"]')?.textContent.trim();
@@ -284,7 +343,7 @@
     const label = visible === 1 ? {{ 'lighting_configurator.result_one' | t | json }} : {{ 'lighting_configurator.result_other' | t | json }};
     count.textContent = `${visible} ${label}`;
     empty.hidden = visible !== 0;
-    renderComparison();
+    if(catalogueReady) renderComparison();
   }
 
   [role, price, power].forEach(el => el && el.addEventListener('input', apply));
