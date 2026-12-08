@@ -395,6 +395,30 @@
       entries.forEach(link => links.append(element('a', {class: 'nature-learning__chip', href: (language === 'en' ? '/en' : '') + link.path}, local(link.label) + ' ↗')));
       section.append(links); return section;
     }
+    // External discovery is deliberately separate from the reviewed publication sources.
+    function literatureResearch(topic = '') {
+      const en = language === 'en';
+      const tr = (de, english) => en ? english : de;
+      const field = element('input', {type: 'search', name: 'term', value: String(topic).trim().slice(0, 200),
+        maxlength: 200, required: true, autocomplete: 'off', placeholder: tr('z. B. Mycorrhiza', 'e.g. mycorrhiza')});
+      const form = element('form', {action: 'https://pubmed.ncbi.nlm.nih.gov/', method: 'get', target: '_blank', rel: 'noopener noreferrer'}, [
+        element('label', {}, [element('span', {}, tr('Forschungsfrage oder Suchbegriff (Englisch empfohlen)', 'Research question or search terms (English recommended)')), field]),
+        element('div', {class: 'nature-learning__chips'}, [
+          element('button', {type: 'submit', class: 'nature-learning__button nature-learning__button--quiet'}, tr('PubMed: Studien suchen ↗', 'PubMed: Find studies ↗')),
+          element('button', {type: 'submit', formaction: 'https://pmc.ncbi.nlm.nih.gov/search/', class: 'nature-learning__button nature-learning__button--quiet'}, tr('PMC: Volltexte suchen ↗', 'PMC: Find full text ↗')),
+        ]),
+      ]);
+      return element('details', {class: 'nature-learning__source-details nature-learning__no-print', 'data-nature-literature': ''}, [
+        element('summary', {}, tr('Life Sciences · Wissenschaftliche Literatur recherchieren', 'Life sciences · Explore scientific literature')),
+        element('p', {class: 'nature-learning__hint'}, tr(
+          'Externe Recherche, keine geprüften Belege für diese Erklärung. Treffer können Preprints, Korrekturen oder zurückgezogene Arbeiten enthalten. Prüfe Studiendesign, Publikationsstatus und Geltungsbereich.',
+          'External discovery, not verified evidence for this explanation. Results may include preprints, corrections or retracted work. Check study design, publication status and scope.')),
+        form,
+        element('p', {class: 'nature-learning__hint'}, tr(
+          'Erst beim Absenden wird der Suchbegriff an NCBI übertragen. Das Ergebnis öffnet sich in einem neuen Tab. Keine persönlichen Daten eingeben.',
+          'Only submitting sends the search term to NCBI. Results open in a new tab. Do not enter personal information.')),
+      ]);
+    }
     const sourceList = (ids, expanded = false) => {
       const unique = [...new Set(ids || [])].map(value => maps.sources.get(value)).filter(Boolean);
       const list = element('ul', {class: 'nature-learning__references'});
@@ -671,7 +695,7 @@
         }, 'nature-learning__chip')));
         detail.append(background);
       }
-      detail.append(quizBlock(lesson.quiz), sourceList(lesson.source_ids), markButton('lesson', lesson.id), plantLinks(lesson.plant_ids), ingredientLinks(lesson));
+      detail.append(quizBlock(lesson.quiz), sourceList(lesson.source_ids), literatureResearch(lesson.title.en), markButton('lesson', lesson.id), plantLinks(lesson.plant_ids), ingredientLinks(lesson));
       const index = pathway.lesson_ids.indexOf(lesson.id);
       const pager = element('nav', {class: 'nature-learning__pager nature-learning__no-print', 'aria-label': ui.pathwaySteps});
       if (index > 0) pager.append(button('← ' + ui.previous, () => { state.lesson = pathway.lesson_ids[index - 1]; renderLearn(); focusContent(panel.querySelector('[data-lesson-detail]')); }, 'nature-learning__button nature-learning__button--quiet'));
@@ -718,7 +742,7 @@
           element('section', {class: 'nature-learning__adaptations'}, [element('h4', {}, ui.adaptations), element('ul', {}, plant.adaptations.map(value => element('li', {}, local(value))))]),
           element('aside', {class: 'nature-learning__observation'}, [element('h4', {}, ui.observation), paragraphs(local(plant.observation))]),
           element('details', {class: 'nature-learning__misconception'}, [element('summary', {}, ui.misconception), paragraphs(local(plant.misconception))]),
-          quizBlock(plant.quiz), sourceList(plant.source_ids), markButton('plant', plant.id), ingredientLinks(plant));
+          quizBlock(plant.quiz), sourceList(plant.source_ids), literatureResearch(plant.scientific_name), markButton('plant', plant.id), ingredientLinks(plant));
         printTarget = detail; printTitle = local(plant.common_name); printButton.disabled = false;
         const currentLevel = plant.levels.find(value => value.id === state.level);
         narrationText = [local(plant.common_name), plant.scientific_name, local(plant.summary), local(currentLevel.title), local(currentLevel.text), ui.observation, local(plant.observation)].join('\n\n');
@@ -909,7 +933,7 @@
           element('h4', {class: 'nature-learning__variant-title'}, local(variant.label)),
           ...(bilingual(variant.timeline_label) ? [element('p', {class: 'nature-learning__hint'}, local(variant.timeline_label))] : []),
           paragraphs(local(variant.description)), scenarioVisual(scenario, variant), changes,
-          element('aside', {class: 'nature-learning__observation'}, [element('h4', {}, ui.exploreQuestion), paragraphs(local(variant.question))]), plantLinks(variant.plant_ids));
+          element('aside', {class: 'nature-learning__observation'}, [element('h4', {}, ui.exploreQuestion), paragraphs(local(variant.question))]), plantLinks(variant.plant_ids), literatureResearch(scenario.title.en + ' ' + variant.label.en));
         narrationText = [local(scenario.title), local(variant.label), bilingual(variant.narration) ? local(variant.narration) :
           [local(variant.description), ...variant.changes.map(change => local(change.label) + '. ' + local(change.text)), local(variant.question)].join('\n\n')].join('\n\n');
         window.dispatchEvent(new CustomEvent('leaf:nature-context', {detail: root.getLearningContext()}));
@@ -964,7 +988,7 @@
       }
       search.addEventListener('input', () => { state.sourceQuery = search.value; renderResults(); });
       kind.addEventListener('change', () => { state.sourceKind = kind.value; renderResults(); });
-      panel.replaceChildren(element('p', {class: 'nature-learning__lead'}, ui.sourceNote), element('div', {class: 'nature-learning__filters nature-learning__no-print'}, [
+      panel.replaceChildren(element('p', {class: 'nature-learning__lead'}, ui.sourceNote), literatureResearch(), element('div', {class: 'nature-learning__filters nature-learning__no-print'}, [
         element('label', {for: searchID}, [element('span', {}, ui.sourceSearch), search]),
         element('label', {for: kindID}, [element('span', {}, ui.sourceType), kind]),
       ]), count, content);
