@@ -9,7 +9,7 @@
     'ice-coast': ['ice-present', 'land-ice-loss', 'coastal-exposure'],
     'forest-water': ['intact', 'fragmented', 'degraded'],
     'soil-web': ['connected', 'disturbed', 'depleted'],
-    'earth-system': ['magnetic-shield', 'ozone-and-uv', 'carbon-and-height', 'living-carbon'],
+    'earth-system': ['magnetic-shield', 'ozone-and-uv', 'carbon-and-height', 'living-carbon', 'ozone-controls', 'ozone-recovery-conditions', 'ocean-carbon-uptake', 'ocean-carbonate-response'],
     'historic-aerosol': ["context","event","impact","recovery"],
     'historic-dust': ["context","event","impact","recovery"],
     'historic-tectonic': ["context","event","impact","recovery"],
@@ -832,6 +832,22 @@
         'carbon-and-height': {
           de: ['Mehr CO₂', 'Kühlere obere Stratosphäre', 'Bestimmte Ozonverluste bremsen sich'],
           en: ['More CO₂', 'Cooler upper stratosphere', 'Some ozone loss reactions slow down'],
+        },
+        'ozone-controls': {
+          de: ['Montrealer Protokoll', 'Weniger neue FCKW-Emissionen', 'Allmählich weniger Chlor und Brom in der Stratosphäre'],
+          en: ['Montreal Protocol', 'Lower new CFC emissions', 'Gradually less chlorine and bromine in the stratosphere'],
+        },
+        'ozone-recovery-conditions': {
+          de: ['Weniger ozonabbauende Stoffe', 'Langfristige Erholung', 'Polare Wetterbedingungen beeinflussen einzelne Jahre'],
+          en: ['Fewer ozone-depleting substances', 'Long-term recovery', 'Polar weather affects individual years'],
+        },
+        'ocean-carbon-uptake': {
+          de: ['CO₂ in der Luft', 'CO₂ im Wasser', 'Mehr Wasserstoffionen und niedrigerer pH-Wert'],
+          en: ['Atmospheric CO₂', 'CO₂ dissolved in water', 'More hydrogen ions and lower pH'],
+        },
+        'ocean-carbonate-response': {
+          de: ['Mehr Wasserstoffionen', 'Weniger verfügbares Carbonat', 'Kalkbildung kann schwieriger werden'],
+          en: ['More hydrogen ions', 'Less available carbonate', 'Calcification can become harder'],
         },
         'living-carbon': {
           de: ['Atmosphäre', 'CO₂-Austausch in beide Richtungen', 'Pflanzen, Böden und Ozean'],
