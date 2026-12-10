@@ -18,6 +18,7 @@ const VISUAL_STATES = new Map([
   ['ice-coast', new Set(['ice-present', 'land-ice-loss', 'coastal-exposure'])],
   ['forest-water', new Set(['intact', 'fragmented', 'degraded'])],
   ['soil-web', new Set(['connected', 'disturbed', 'depleted'])],
+  ['earth-system', new Set(['magnetic-shield', 'ozone-and-uv', 'carbon-and-height', 'living-carbon'])],
   ['historic-aerosol', new Set(["context","event","impact","recovery"])],
   ['historic-dust', new Set(["context","event","impact","recovery"])],
   ['historic-tectonic', new Set(["context","event","impact","recovery"])],
