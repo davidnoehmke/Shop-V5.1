@@ -40,7 +40,11 @@ test('both server-rendered reading editions have all content and resolving stabl
     assert.match(reading, /class="nature-learning__fallback" open/);
     for (const plant of pack.plants) assert.ok(reading.includes(plant.scientific_name));
     for (const source of pack.sources) assert.ok(reading.includes(source.url.replaceAll('&', '&amp;')));
-    for (const match of reading.matchAll(/href="([^"]*\/products\/[^"]+)"/g)) assert.ok(match[1].startsWith(language === 'en' ? '/en/products/' : '/products/'));
+    // Source citations may use "/products/" on another host (e.g. NOAA NCEI).
+    // Only the shop-relative product links are subject to the locale prefix.
+    for (const [, href] of reading.matchAll(/href="(\/[^"]+)"/g)) {
+      if (href.includes('/products/')) assert.ok(href.startsWith(language === 'en' ? '/en/products/' : '/products/'), href);
+    }
   }
 });
 
