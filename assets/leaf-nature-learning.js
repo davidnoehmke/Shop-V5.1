@@ -9,6 +9,7 @@
     'ice-coast': ['ice-present', 'land-ice-loss', 'coastal-exposure'],
     'forest-water': ['intact', 'fragmented', 'degraded'],
     'soil-web': ['connected', 'disturbed', 'depleted'],
+    'earth-system': ['magnetic-shield', 'ozone-and-uv', 'carbon-and-height', 'living-carbon'],
     'historic-aerosol': ["context","event","impact","recovery"],
     'historic-dust': ["context","event","impact","recovery"],
     'historic-tectonic': ["context","event","impact","recovery"],
@@ -817,6 +818,34 @@
       }
       return figure;
     }
+    function earthSystemPathway(variant) {
+      // Schematic causal paths, not a series of measured values or one chain of events.
+      const content = {
+        'magnetic-shield': {
+          de: ['Äußerer Erdkern', 'Erdmagnetfeld', 'Wege geladener Teilchen'],
+          en: ['Outer core', 'Earth’s magnetic field', 'Paths of charged particles'],
+        },
+        'ozone-and-uv': {
+          de: ['UV-Strahlung der Sonne', 'Absorption durch Ozon', 'Weniger UV am Boden'],
+          en: ['Solar ultraviolet radiation', 'Absorption by ozone', 'Less UV at the surface'],
+        },
+        'carbon-and-height': {
+          de: ['Mehr CO₂', 'Kühlere obere Stratosphäre', 'Bestimmte Ozonverluste bremsen sich'],
+          en: ['More CO₂', 'Cooler upper stratosphere', 'Some ozone loss reactions slow down'],
+        },
+        'living-carbon': {
+          de: ['Atmosphäre', 'CO₂-Austausch in beide Richtungen', 'Pflanzen, Böden und Ozean'],
+          en: ['Atmosphere', 'CO₂ exchange in both directions', 'Plants, soils and oceans'],
+        },
+      }[variant.visual_state];
+      if (!content) return null;
+      const title = language === 'en' ? 'Follow the connection' : 'Folge dem Zusammenhang';
+      const note = language === 'en' ? 'Schematic: not a measurement or prediction.' : 'Schematisch: keine Messung oder Prognose.';
+      return element('figure', {class: 'nature-learning__explanation', 'data-earth-system-pathway': variant.visual_state}, [
+        element('figcaption', {}, [element('strong', {}, title), element('p', {class: 'nature-learning__hint'}, note)]),
+        element('ol', {}, local(content).map(label => element('li', {}, label))),
+      ]);
+    }
     function renderScenarios() {
       resetView();
       const panel = panels.get('scenarios');
@@ -908,7 +937,9 @@
         variantContent.replaceChildren(element('p', {class: 'nature-learning__evidence-tag', 'data-evidence': variant.evidence_kind}, evidenceLabel),
           element('h4', {class: 'nature-learning__variant-title'}, local(variant.label)),
           ...(bilingual(variant.timeline_label) ? [element('p', {class: 'nature-learning__hint'}, local(variant.timeline_label))] : []),
-          paragraphs(local(variant.description)), scenarioVisual(scenario, variant), changes,
+          paragraphs(local(variant.description)),
+          ...(scenario.visual === 'earth-system' ? [earthSystemPathway(variant)].filter(Boolean) : []),
+          scenarioVisual(scenario, variant), changes,
           element('aside', {class: 'nature-learning__observation'}, [element('h4', {}, ui.exploreQuestion), paragraphs(local(variant.question))]), plantLinks(variant.plant_ids));
         narrationText = [local(scenario.title), local(variant.label), bilingual(variant.narration) ? local(variant.narration) :
           [local(variant.description), ...variant.changes.map(change => local(change.label) + '. ' + local(change.text)), local(variant.question)].join('\n\n')].join('\n\n');
