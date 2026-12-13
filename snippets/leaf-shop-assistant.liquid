@@ -87,6 +87,10 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10"/></svg>
   </button>
 
+  <button class="leaf-shop-assistant__voice-stop leaf-shop-assistant__interrupt" type="button" data-assistant-interrupt data-interrupt-dock hidden aria-label="{% if request.locale.iso_code == 'en' %}Interrupt and keep listening{% else %}Unterbrechen und weiter zuhören{% endif %}" title="{% if request.locale.iso_code == 'en' %}Interrupt{% else %}Unterbrechen{% endif %}">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="6" width="3" height="12"/><rect x="14" y="6" width="3" height="12"/></svg>
+  </button>
+
   <dialog class="leaf-shop-assistant__dialog" id="LeafShopAssistantPanel" aria-labelledby="LeafShopAssistantHeading" data-assistant-dialog>
     <div class="leaf-shop-assistant__panel">
       <header class="leaf-shop-assistant__header" data-assistant-drag>
@@ -136,6 +140,7 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6"/></svg>
           </button>
         </div>
+        <button class="leaf-shop-assistant__interrupt leaf-shop-assistant__interrupt-inline" type="button" data-assistant-interrupt hidden>{% if request.locale.iso_code == 'en' %}Interrupt · keep listening{% else %}Unterbrechen · weiter zuhören{% endif %}</button>
         <p class="leaf-shop-assistant__voice-status" data-assistant-voice-status aria-live="polite"></p>
         <div class="leaf-shop-assistant__form-actions">
           <a href="{{ assistant_advisor_href }}" class="leaf-shop-assistant__advisor" data-assistant-advisor>{{ 'shop_assistant.advisor' | t }}</a>
@@ -244,7 +249,12 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
     color: var(--accent);
     box-shadow: 0 4px 14px rgb(18 46 28 / .15);
   }
-  .leaf-shop-assistant__voice-stop[hidden] { display: none; }
+  .leaf-shop-assistant__voice-stop[hidden], .leaf-shop-assistant__interrupt[hidden] { display: none!important; }
+  .leaf-shop-assistant__interrupt-inline {
+    min-height: 44px; border: 1px solid var(--accent); color: var(--accent);
+    background: var(--background); border-radius: 9px; font-size: .76rem; font-weight: 720;
+  }
+  .leaf-shop-assistant__interrupt:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
   .leaf-shop-assistant__quick-actions { display: none; }
   @media (min-width: 701px) and (hover: hover) {
     .leaf-shop-assistant__quick-actions {
@@ -267,6 +277,10 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
     .leaf-shop-assistant__quick-actions button[hidden] { display: none; }
   }
   .leaf-shop-assistant__voice-stop svg { width: 20px; height: 20px; fill: currentColor; }
+  .leaf-shop-assistant__voice-stop[data-interrupt-dock] { right: calc(max(1rem, env(safe-area-inset-right)) + 114px); min-height: 44px; width: 44px; }
+  @media (max-width: 700px) {
+    .leaf-shop-assistant__voice-stop[data-interrupt-dock] { right: calc(max(.75rem, env(safe-area-inset-right)) + 114px); }
+  }
   .leaf-shop-assistant.is-voice-mode .leaf-shop-assistant__leaf {
     border-radius: 50%;
     outline: 2px solid var(--accent);
@@ -674,6 +688,8 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
         this.photoSelectionToken = 0;
         this.voiceStopButton = this.querySelector('[data-assistant-voice-stop]');
         this.voiceStopButton?.addEventListener('click', () => this.stopVoice());
+        this.interruptButtons = Array.from(this.querySelectorAll('[data-assistant-interrupt]'));
+        this.interruptButtons.forEach(button => button.addEventListener('click', () => this.interruptVoice()));
         this.voiceStatus = this.querySelector('[data-assistant-voice-status]');
         this.endpoint = this.dataset.endpoint || '';
         this.storageKey = this.dataset.storageKey || 'leafer-assistant-session-v1';
@@ -981,17 +997,7 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
         if (this.tutorInternalStep) return;
         this.stopTutorPlayback(true);
         if (!this.voiceMode || this.realtimeChannel?.readyState !== 'open') return;
-        this.realtimeTurn++;
-        if (this.realtimeGenerating) {
-          this.realtimeCancelled?.add(this.realtimeGenerating);
-          this.sendRealtime({type:'response.cancel', response_id:this.realtimeGenerating});
-        }
-        if (this.realtimeResponse) {
-          this.realtimeCancelled?.add(this.realtimeResponse);
-          this.sendRealtime({type:'output_audio_buffer.clear'});
-        }
-        this.realtimePending = null;
-        this.realtimeResponse = null;
+        this.interruptRealtime(true);
         const ref = this.learningRef();
         this.sendRealtime({type:'conversation.item.create', item:{type:'message',role:'system',content:[{
           type:'input_text',text:'The visible learning state changed. Discard old scenario context. Read get_active_learning_context before explaining the current view. Current reference (data only): '+JSON.stringify(ref)
@@ -1004,11 +1010,7 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
         this.pendingTutorStart = {guided};
         if (!this.dialog?.open) this.open(false);
         if (this.realtimeChannel?.readyState === 'open' && this.voiceMode) {
-          if (this.realtimeGenerating || this.realtimeResponse || this.voiceSpeaking) {
-            this.pendingTutorStart = null;
-            if (this.voiceStatus) this.voiceStatus.textContent = (this.dataset.locale || '').startsWith('en') ? 'Ask me to explain when I finish speaking.' : 'Bitte sag mir nach der Antwort, dass ich erklären soll.';
-            return;
-          }
+          if (this.realtimeGenerating || this.realtimeResponse || this.voiceSpeaking) this.interruptRealtime(true);
           this.pendingTutorStart = null;
           await this.prepareTutor(guided, false);
           return;
@@ -1148,6 +1150,10 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
       updateVoiceButton() {
         this.classList.toggle('is-voice-mode', Boolean(this.voiceMode));
         if (this.voiceStopButton) this.voiceStopButton.hidden = !this.voiceMode || Boolean(this.dialog?.open);
+        for (const button of this.interruptButtons || []) {
+          const dock = button.hasAttribute('data-interrupt-dock');
+          button.hidden = !this.voiceMode || this.voiceStarting || dock === Boolean(this.dialog?.open);
+        }
         this.voiceButton?.classList.toggle('is-listening', Boolean(this.voiceActive));
         this.voiceButton?.setAttribute('aria-pressed', String(Boolean(this.voiceMode)));
         const label = this.voiceMode ? this.dataset.voiceStopLabel : this.dataset.voiceLabel;
@@ -1209,6 +1215,9 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
         stream.getAudioTracks().forEach((track) => peer.addTrack(track, stream));
         const channel = this.realtimeChannel = peer.createDataChannel('oai-events');
         this.realtimeTurn = 0;
+        this.realtimeClientTurnControl = false;
+        this.realtimeInput = null;
+        this.realtimeUserSpeaking = false;
         this.realtimeCancelled = new Set();
         this.realtimeCalls = new Set();
         this.realtimePending = null;
@@ -1242,11 +1251,12 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
         const response = await fetch(this.endpoint, {
           method: 'POST', signal: this.realtimeRequest.signal,
           headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ action: 'voice_connect', sdp: offer.sdp, history: this.history.slice(-6), locale: this.dataset.locale || 'de', path: this.dataset.path || location.pathname, learning: this.learningRef() })
+          body: JSON.stringify({ action: 'voice_connect', client_turn_control: true, sdp: offer.sdp, history: this.history.slice(-6), locale: this.dataset.locale || 'de', path: this.dataset.path || location.pathname, learning: this.learningRef() })
         });
         const payload = await response.json();
         if (!active()) throw new DOMException('Stopped', 'AbortError');
         if (!response.ok || typeof payload.sdp !== 'string') throw new Error('voice_unavailable');
+        this.realtimeClientTurnControl = payload.capabilities?.client_turn_control === true;
         await peer.setRemoteDescription({ type: 'answer', sdp: payload.sdp });
         // Keep the connection deadline until the data channel opens.
         window.clearTimeout(this.realtimeConnectTimer);
@@ -1254,7 +1264,11 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
       }
 
       sendRealtime(event) {
-        if (this.voiceMode && this.realtimeChannel?.readyState === 'open') this.realtimeChannel.send(JSON.stringify(event));
+        if (!this.voiceMode || this.realtimeChannel?.readyState !== 'open') return;
+        if (event.type === 'response.create' && this.realtimeClientTurnControl) {
+          event = {...event, response: {...event.response, metadata: {...event.response?.metadata, leaf_turn: String(this.realtimeTurn)}}};
+        }
+        try { this.realtimeChannel.send(JSON.stringify(event)); } catch {}
       }
 
       realtimeListening() {
@@ -1268,44 +1282,146 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
         }, 180000);
       }
 
+      interruptRealtime(manual = true) {
+        this.stopTutorPlayback(false);
+        this.pauseLearningPlayback();
+        this.realtimeCancelled ||= new Set();
+        const generating = this.realtimeGenerating;
+        const playing = this.realtimeResponse;
+        if (generating) this.realtimeCancelled.add(generating);
+        if (playing) this.realtimeCancelled.add(playing);
+        // WebRTC automatically cancels/truncates on VAD speech_started. Explicit
+        // controls need the cancellation and buffer clear themselves.
+        if (manual) {
+          if (generating) this.sendRealtime({type:'response.cancel', response_id:generating});
+          if (playing || this.voiceSpeaking) this.sendRealtime({type:'output_audio_buffer.clear'});
+        }
+        if (this.realtimeAudio) this.realtimeAudio.muted = true;
+        window.clearTimeout(this.realtimeIdleTimer);
+        window.clearTimeout(this.realtimeTranscriptionTimer);
+        this.realtimeTurn = (this.realtimeTurn || 0) + 1;
+        this.realtimeInput = null;
+        this.realtimeUserSpeaking = false;
+        this.realtimeGenerating = null;
+        this.realtimeResponse = null;
+        this.realtimePending = null;
+        this.voiceSpeaking = false;
+        this.voiceActive = true;
+        if (manual) this.realtimeListening();
+        else if (this.voiceStatus) this.voiceStatus.textContent = this.dataset.voiceListeningLabel || '';
+        this.updateVoiceButton();
+      }
+
+      interruptVoice() {
+        if (!this.voiceMode) return;
+        if (this.realtimePeer || this.realtimeChannel) {
+          this.interruptRealtime(true);
+          return;
+        }
+        // Browser recognition and synthesis remain half-duplex to avoid echo.
+        // Interrupt explicitly without ending the conversation or losing history.
+        this.voiceCommandSerial = (this.voiceCommandSerial || 0) + 1;
+        this.voiceSpeechSerial = (this.voiceSpeechSerial || 0) + 1;
+        window.clearTimeout(this.voiceRestartTimer);
+        this.voiceRequest?.abort();
+        this.voiceSpeaking = false;
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        if (!this.voiceSending && !this.submit?.disabled) this.resumeVoice();
+        this.updateVoiceButton();
+      }
+
+      async completeRealtimeTurn(itemId, transcript, epoch) {
+        const input = this.realtimeInput;
+        if (!this.realtimeClientTurnControl || !input || input.handled || !this.voiceMode ||
+            epoch !== this.voiceEpoch || input.turn !== this.realtimeTurn ||
+            (input.itemId && itemId && input.itemId !== itemId)) return;
+        input.handled = true;
+        input.text = typeof transcript === 'string' ? transcript.trim().slice(0, 1600) : '';
+        this.realtimeUserSpeaking = false;
+        window.clearTimeout(this.realtimeTranscriptionTimer);
+        if (input.text) this.recordRealtimeMessage('user', input.text);
+        const current = () => this.voiceMode && epoch === this.voiceEpoch && input === this.realtimeInput && input.turn === this.realtimeTurn;
+        const command = this.matchVoiceCommand(input.text);
+        if (command?.control === 'interrupt') {
+          this.stopTutorPlayback(false);
+          this.realtimeListening();
+          return;
+        }
+        if (command?.control === 'tutor_resume' && this.tutor) {
+          const ready = await this.prepareTutor(this.tutor.guided, true);
+          if (!current() || ready) return;
+        } else if (command && command.control !== 'tutor_resume') {
+          let result;
+          try { result = await this.runVoiceCommand(command); } catch { result = {ok:false}; }
+          if (!current()) return;
+          if (result.navigation) {
+            this.saveVoiceHandoff(result.navigation);
+            location.assign(result.navigation.href);
+            return;
+          }
+          const en = (this.dataset.locale || '').startsWith('en');
+          const reply = result.ok ? (en ? 'Done.' : 'Erledigt.') : (en ? 'That action is not available here.' : 'Das ist hier gerade nicht möglich.');
+          this.sendRealtime({type:'response.create',response:{tool_choice:'none',instructions:'Say this brief status, then wait: '+reply}});
+          return;
+        }
+        // The server has committed the user audio. Ask for exactly one reply,
+        // even when optional input transcription failed.
+        if (current()) this.sendRealtime({type:'response.create'});
+      }
+
       handleRealtimeEvent(event, epoch) {
         if (!this.voiceMode || epoch !== this.voiceEpoch) return;
         if (event.type === 'response.created') {
-          this.realtimeGenerating = event.response?.id;
+          const id = event.response?.id;
+          if (this.realtimeClientTurnControl && (this.realtimeUserSpeaking || event.response?.metadata?.leaf_turn !== String(this.realtimeTurn))) {
+            if (id) {
+              this.realtimeCancelled.add(id);
+              this.sendRealtime({type:'response.cancel', response_id:id});
+            }
+            return;
+          }
+          this.realtimeGenerating = id;
           const token = event.response?.metadata?.leaf_tutor;
           if (token && this.tutorPending?.token === token) this.tutorPending.id = event.response.id;
         }
         if (event.type === 'input_audio_buffer.speech_started') {
-          this.stopTutorPlayback(false);
-          this.pauseLearningPlayback();
-          if (this.realtimeGenerating) this.realtimeCancelled.add(this.realtimeGenerating);
-          window.clearTimeout(this.realtimeIdleTimer);
-          this.realtimeTurn++;
-          if (this.realtimeResponse) this.realtimeCancelled.add(this.realtimeResponse);
-          this.realtimePending = null;
-          this.realtimeResponse = null;
-          this.voiceSpeaking = false;
-          this.voiceActive = true;
-          if (this.voiceStatus) this.voiceStatus.textContent = this.dataset.voiceListeningLabel || '';
+          this.interruptRealtime(false);
+          this.realtimeUserSpeaking = true;
+          this.realtimeInput = {itemId:event.item_id || null, turn:this.realtimeTurn, text:'', handled:false};
+        } else if (event.type === 'input_audio_buffer.speech_stopped') {
+          if (this.realtimeInput?.itemId && event.item_id && this.realtimeInput.itemId !== event.item_id) return;
+          this.realtimeUserSpeaking = false;
+          if (this.realtimeClientTurnControl && this.realtimeInput && !this.realtimeInput.handled) {
+            const input = this.realtimeInput;
+            window.clearTimeout(this.realtimeTranscriptionTimer);
+            this.realtimeTranscriptionTimer = window.setTimeout(() => {
+              if (this.realtimeInput === input) void this.completeRealtimeTurn(input.itemId, '', epoch);
+            }, 8000);
+          }
         } else if (event.type === 'output_audio_buffer.started') {
-          if (this.realtimeCancelled.has(event.response_id)) return;
+          if (this.realtimeCancelled.has(event.response_id) || this.realtimeUserSpeaking) return;
+          if (this.realtimeAudio) this.realtimeAudio.muted = false;
           this.realtimeResponse = event.response_id;
           this.voiceSpeaking = true;
           this.voiceActive = false;
           window.clearTimeout(this.realtimeIdleTimer);
           if (this.voiceStatus) this.voiceStatus.textContent = (this.voiceFallback ? this.dataset.voiceFallback : this.dataset.voiceSpeakingLabel) || '';
         } else if (event.type === 'output_audio_buffer.cleared') {
-          if (this.realtimeResponse && this.realtimeResponse !== event.response_id) return;
+          if (this.realtimeCancelled.has(event.response_id) || (this.realtimeResponse && this.realtimeResponse !== event.response_id)) return;
           if (event.response_id) this.realtimeCancelled.add(event.response_id);
           this.realtimePending = null;
+          this.realtimeResponse = null;
           this.voiceSpeaking = false;
           this.voiceActive = true;
         } else if (event.type === 'conversation.item.input_audio_transcription.completed') {
-          this.recordRealtimeMessage('user', event.transcript);
+          if (this.realtimeClientTurnControl) void this.completeRealtimeTurn(event.item_id, event.transcript, epoch);
+          else this.recordRealtimeMessage('user', event.transcript);
+        } else if (event.type === 'conversation.item.input_audio_transcription.failed') {
+          if (this.realtimeClientTurnControl) void this.completeRealtimeTurn(event.item_id, '', epoch);
         } else if (event.type === 'response.output_audio_transcript.done' && !this.realtimeCancelled.has(event.response_id)) {
           this.realtimePending = { id: event.response_id, text: event.transcript };
         } else if (event.type === 'output_audio_buffer.stopped') {
-          if (this.realtimeResponse && this.realtimeResponse !== event.response_id) return;
+          if (this.realtimeCancelled.has(event.response_id) || (this.realtimeResponse && this.realtimeResponse !== event.response_id)) return;
           if (this.realtimePending?.id === event.response_id && !this.realtimeCancelled.has(event.response_id)) this.recordRealtimeMessage('assistant', this.realtimePending.text);
           this.realtimePending = null;
           this.realtimeResponse = null;
@@ -1330,7 +1446,15 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
             if (calls.length) this.realtimeLookup(calls, epoch);
           }
         } else if (event.type === 'error') {
-          this.voiceError();
+          // A manual cancel may race with VAD's automatic cancellation. It is
+          // not a reason to destroy the microphone session.
+          const code = event.error?.code || '';
+          if (code === 'session_expired' || code === 'invalid_session') this.voiceError();
+          else if (code !== 'response_cancel_not_active' && !this.realtimeUserSpeaking && !this.realtimeResponse) {
+            this.realtimeGenerating = null;
+            this.realtimeListening();
+            if (this.voiceStatus) this.voiceStatus.textContent = this.dataset.error || this.dataset.voiceListeningLabel || '';
+          }
         }
         this.updateVoiceButton();
       }
@@ -1357,16 +1481,61 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
       }
 
       matchVoiceCommand(text) {
-        const words = text.trim().toLowerCase().replace(/[,!.?]/g, ' ');
-        const navigation = /^(?:öffne|zeig(?:e)?(?: mir)?|(?:wechsle|geh) (?:zu|zur|zum)|open|show(?: me)?|go to)\s+(?:den |die |the )?(nature explorer|naturatlas|startseite|home ?page)\s*$/.exec(words);
-        if (navigation) return {destination: /explorer|naturatlas/.test(navigation[1]) ? '/pages/nature-explorer' : '/'};
-        const control = /^(?:stell(?:e)?|setz(?:e)?|ändere|set|move)\s+(?:den |die |the )?(zoom|szenario|schritt|scenario|step)(?:[- ]?(?:regler|slider))?\s+(?:auf|to)\s+(\d+(?:[.,]\d+)?|eins|zwei|drei|vier|one|two|three|four)(?:\s*(?:fach|times|x|×))?\s*[.!?]?$/i.exec(text.trim());
+        const words = String(text || '').toLowerCase().trim().replace(/[,!.?]/g,' ').replace(/\s+/g,' ').replace(/^bitte /,'').replace(/ bitte$/,'').trim();
+        if (/^(?:stopp?|halt|warte(?: kurz)?|pause|unterbrechen|stop speaking|wait(?: a moment)?|pause speaking)$/.test(words)) return {control:'interrupt'};
+        if (/^(?:erklärung fortsetzen|weiter erklären|weiter erzählen|continue explaining|resume explanation)$/.test(words)) return {control:'tutor_resume'};
+        const scroll = {
+          'scroll nach unten':'scroll_down','scrolle nach unten':'scroll_down','scroll runter':'scroll_down','scroll down':'scroll_down',
+          'scroll nach oben':'scroll_up','scrolle nach oben':'scroll_up','scroll hoch':'scroll_up','scroll up':'scroll_up',
+          'ganz nach oben':'scroll_top','zum seitenanfang':'scroll_top','go to top':'scroll_top',
+          'ganz nach unten':'scroll_bottom','zum seitenende':'scroll_bottom','go to bottom':'scroll_bottom'
+        }[words];
+        if (scroll) return {control:scroll};
+        if (/^(?:nächster schritt|zum nächsten schritt|next step)$/.test(words)) return {control:'scenario_delta',value:1};
+        if (/^(?:vorheriger schritt|zum vorherigen schritt|previous step)$/.test(words)) return {control:'scenario_delta',value:-1};
+        const navigation = /^(?:öffne|öffne mir|zeig(?:e)?(?: mir)?|(?:wechsle|geh(?:e)?) (?:zu|zur|zum)|navigiere (?:zu|zur|zum)|open|show(?: me)?|go to)\s+(?:(?:den|die|das|der|the) )?(.+)$/.exec(words);
+        if (navigation) {
+          const aliases = {
+            'nature explorer':'/pages/nature-explorer','naturatlas':'/pages/nature-explorer','startseite':'/','home':'/','homepage':'/','home page':'/',
+            'pflanzenlicht-konfigurator':'/pages/pflanzenlicht-konfigurator','pflanzenlicht konfigurator':'/pages/pflanzenlicht-konfigurator','led finder':'/pages/pflanzenlicht-konfigurator','led-finder':'/pages/pflanzenlicht-konfigurator','lichtkonfigurator':'/pages/pflanzenlicht-konfigurator','plant light configurator':'/pages/pflanzenlicht-konfigurator',
+            'pflanzenbeleuchtung':'/collections/pflanzenbeleuchtung','pflanzenlampen':'/collections/pflanzenbeleuchtung','leds':'/collections/pflanzenbeleuchtung','plant lights':'/collections/pflanzenbeleuchtung',
+            'substratkonfigurator':'/products/leafer-substrat-konfigurator','substrat-konfigurator':'/products/leafer-substrat-konfigurator','substrat konfigurator':'/products/leafer-substrat-konfigurator','substrate configurator':'/products/leafer-substrat-konfigurator',
+            'interieur-konfigurator':'/pages/pflanzeninterieur-konfigurator','pflanzeninterieur-konfigurator':'/pages/pflanzeninterieur-konfigurator','interieur solutions':'/collections/interieur-solutions',
+            'zimmerpflanzen':'/collections/zimmerpflanzen-1','houseplants':'/collections/zimmerpflanzen-1','pflanzgefäße':'/collections/pflanzgefasse','planters':'/collections/pflanzgefasse',
+            'blog':'/blogs/leafers-nice2know-blog','ratgeber':'/blogs/leafers-nice2know-blog'
+          };
+          if (Object.prototype.hasOwnProperty.call(aliases,navigation[1])) return {destination:aliases[navigation[1]]};
+        }
+        const control = /^(?:stell(?:e)?|setz(?:e)?|ändere|set|move)\s+(?:den |die |the )?(zoom|szenario|schritt|scenario|step)(?:[- ]?(?:regler|slider))?\s+(?:auf|to)\s+(\d+(?:[.,]\d+)?|eins|zwei|drei|vier|one|two|three|four)(?:\s*(?:fach|times|x|×))?\s*[.!?]?$/i.exec(String(text || '').trim());
         if (!control) return null;
         const numbers = {eins:1,zwei:2,drei:3,vier:4,one:1,two:2,three:3,four:4};
-        return {control: /zoom/i.test(control[1]) ? 'globe_zoom' : 'scenario_step', value: numbers[control[2].toLowerCase()] ?? Number(control[2].replace(',', '.'))};
+        return {control:/zoom/i.test(control[1])?'globe_zoom':'scenario_step',value:numbers[control[2].toLowerCase()] ?? Number(control[2].replace(',','.'))};
+      }
+
+      explicitNavigationRequested(text) {
+        const words = String(text || '').trim().toLowerCase();
+        if (!words || /\b(?:nicht|keinesfalls|don't|do not|never)\b/.test(words)) return false;
+        return Boolean(this.matchVoiceCommand(words)?.destination) ||
+          /^(?:bitte\s+)?(?:(?:kannst du|würdest du|could you|can you|please)\s+)?(?:öffne|öffnen|navigiere|geh(?:e)? (?:zu|zur|zum)|wechsle (?:zu|zur|zum)|open|navigate to|go to)\b/i.test(words) ||
+          /^(?:bitte\s+)?(?:zeig(?:e)? mir|show me)\s+(?:die seite|den artikel|die kollektion|das produkt|the page|the article|the collection|the product)\b/i.test(words);
       }
 
       async runVoiceCommand(command) {
+        if (['scroll_down','scroll_up','scroll_top','scroll_bottom'].includes(command.control)) {
+          if (typeof document === 'undefined') return {ok:false};
+          const behavior = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+          if (this.dialog?.open) this.close();
+          if (command.control === 'scroll_top') window.scrollTo({top:0,behavior});
+          else if (command.control === 'scroll_bottom') window.scrollTo({top:document.documentElement.scrollHeight,behavior});
+          else window.scrollBy({top:(command.control === 'scroll_down'?1:-1)*window.innerHeight*.8,behavior});
+          return {ok:true};
+        }
+        if (command.control === 'scenario_delta') {
+          const ref = this.learningRef();
+          if (!ref || ![-1,1].includes(command.value)) return {ok:false};
+          command = {control:'scenario_step',value:ref.step+command.value};
+        }
+        if (command.control === 'interrupt' || command.control === 'tutor_resume') return {ok:false};
         if (command.control === 'globe_zoom') {
           return {ok: document.querySelector('leaf-soil-globe')?.setNatureZoom?.(command.value) === true};
         }
@@ -1389,9 +1558,15 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
       }
 
       async runBrowserVoiceCommand(command) {
-        const epoch = this.voiceEpoch;
-        const result = await this.runVoiceCommand(command);
-        if (!this.voiceMode || epoch !== this.voiceEpoch) return;
+        const epoch = this.voiceEpoch, serial = this.voiceCommandSerial || 0;
+        if (command.control === 'interrupt') {
+          if (this.input) this.input.value = '';
+          this.interruptVoice();
+          return;
+        }
+        let result;
+        try { result = await this.runVoiceCommand(command); } catch { result = {ok:false}; }
+        if (!this.voiceMode || epoch !== this.voiceEpoch || serial !== (this.voiceCommandSerial || 0)) return;
         if (this.input) this.input.value = '';
         if (result.navigation) {
           this.saveVoiceHandoff(result.navigation);
@@ -1426,7 +1601,9 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
               } else output = {ok:false};
             } else if (['navigate_storefront', 'adjust_learning_control'].includes(call.name)) {
               if (turn !== this.realtimeTurn || epoch !== this.voiceEpoch) return;
-              const result = await this.runVoiceCommand(args);
+              const allowed = call.name !== 'navigate_storefront' || !this.realtimeClientTurnControl ||
+                (this.realtimeInput?.turn === turn && this.explicitNavigationRequested(this.realtimeInput.text));
+              const result = allowed ? await this.runVoiceCommand(args) : {ok:false};
               if (!this.voiceMode || epoch !== this.voiceEpoch) return;
               const current = turn === this.realtimeTurn;
               if (current && result.navigation) {
@@ -1455,6 +1632,10 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
         this.stopTutorPlayback(true);
         this.pendingTutorStart = null;
         this.realtimeGenerating = null;
+        this.realtimeInput = null;
+        this.realtimeUserSpeaking = false;
+        this.realtimeClientTurnControl = false;
+        window.clearTimeout(this.realtimeTranscriptionTimer);
         window.clearTimeout(this.realtimeConnectTimer);
         window.clearTimeout(this.realtimeIdleTimer);
         this.realtimeRequest?.abort();
@@ -1496,6 +1677,9 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
       }
 
       stopVoice() {
+        this.voiceSpeechSerial = (this.voiceSpeechSerial || 0) + 1;
+        this.voiceCommandSerial = (this.voiceCommandSerial || 0) + 1;
+        this.voiceRequest?.abort();
         this.cleanupRealtime();
         this.voiceFallback = false;
         this.voiceMode = false;
@@ -1529,6 +1713,7 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
       speak(text, continueVoice = false) {
         if (!continueVoice && this.voiceMode) this.stopVoice();
         if (!('speechSynthesis' in window) || !text) return;
+        const serial = this.voiceSpeechSerial = (this.voiceSpeechSerial || 0) + 1;
         window.speechSynthesis.cancel();
         const epoch = this.voiceEpoch || 0;
         const spokenText = String(text)
@@ -1548,12 +1733,12 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
           this.voiceSpeaking = true;
           if (this.voiceStatus) this.voiceStatus.textContent = (this.voiceFallback ? this.dataset.voiceFallback : this.dataset.voiceSpeakingLabel) || '';
           utterance.onend = () => {
-            if (epoch !== (this.voiceEpoch || 0)) return;
+            if (epoch !== (this.voiceEpoch || 0) || serial !== this.voiceSpeechSerial) return;
             this.voiceSpeaking = false;
             this.voiceRestartTimer = window.setTimeout(() => this.resumeVoice(), 400);
           };
           utterance.onerror = () => {
-            if (epoch === (this.voiceEpoch || 0)) this.voiceError();
+            if (epoch === (this.voiceEpoch || 0) && serial === this.voiceSpeechSerial) this.voiceError();
           };
         }
         try { if (window.speechSynthesis.paused) window.speechSynthesis.resume(); window.speechSynthesis.speak(utterance); } catch { this.voiceError(); }
@@ -1632,6 +1817,8 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
 
         if (!speakResponse) this.stopVoice();
         const voiceEpoch = this.voiceEpoch || 0;
+        const voiceRequest = speakResponse ? new AbortController() : null;
+        if (voiceRequest) this.voiceRequest = voiceRequest;
         const priorHistory = this.history.slice(-6);
         const visibleMessage = requestMessage + (images.length ? ' · ' + images.length + ' ' + (images.length === 1 ? (this.dataset.photoSelected || '') : (this.dataset.photoSelectedPlural || '')) : '');
         this.appendMessage('user', visibleMessage);
@@ -1653,6 +1840,7 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
         try {
           const response = await fetch(this.endpoint, {
             method: 'POST',
+            signal: voiceRequest?.signal,
             headers: { 'content-type': 'application/json' },
             body: JSON.stringify({
               message: requestMessage,
@@ -1666,6 +1854,7 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
           });
           const payload = await response.json().catch(() => ({}));
           thinking.remove();
+          if (voiceRequest?.signal.aborted || (speakResponse && voiceEpoch !== (this.voiceEpoch || 0))) return;
           if (!response.ok || typeof payload.answer !== 'string') throw new Error('assistant_unavailable');
 
           this.appendMessage('assistant', payload.answer, payload.links);
@@ -1676,9 +1865,11 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
           if (images.length) this.clearPhotos();
         } catch {
           thinking.remove();
+          if (voiceRequest?.signal.aborted || (speakResponse && voiceEpoch !== (this.voiceEpoch || 0))) return;
           this.stopVoice();
           this.appendMessage('assistant', images.length ? (this.dataset.photoUnavailable || this.dataset.error || '') : (this.dataset.error || ''));
         } finally {
+          if (this.voiceRequest === voiceRequest) this.voiceRequest = null;
           this.submit.disabled = false;
           this.input.disabled = false;
           if (this.voiceButton) this.voiceButton.disabled = false;
