@@ -1,3 +1,4 @@
+import {useState} from 'react';
 import {useLoaderData} from 'react-router';
 import type {Route} from './+types/products.$handle';
 import {
@@ -70,7 +71,8 @@ async function loadCriticalData({context, params, request}: Route.LoaderArgs) {
 
   redirectIfHandleIsLocalized(request, {handle, data: product});
 
-  return {product};
+  const gallery = await storefront.query<{product: {images: {nodes: Array<{id: string; url: string; altText: string | null; width: number | null; height: number | null}>}} | null}>(PRODUCT_GALLERY_QUERY, {variables: {handle}}).catch(() => null);
+  return {product, gallery: gallery?.product?.images.nodes ?? []};
 }
 
 function loadDeferredData(_args: Route.LoaderArgs) {
@@ -78,7 +80,8 @@ function loadDeferredData(_args: Route.LoaderArgs) {
 }
 
 export default function Product() {
-  const {product} = useLoaderData<typeof loader>();
+  const {product, gallery} = useLoaderData<typeof loader>();
+  const [choice, setChoice] = useState<{variant: string; url: string} | null>(null);
 
   const selectedVariant = useOptimisticVariant(
     product.selectedOrFirstAvailableVariant,
@@ -97,6 +100,7 @@ export default function Product() {
     .filter(Boolean)
     .join(' · ');
 
+  const chosen = choice?.variant === selectedVariant?.id ? gallery.find(image => image.url === choice.url) : undefined;
   return (
     <div className="page-shell product-page">
       <Breadcrumbs
@@ -117,13 +121,14 @@ export default function Product() {
 
       <div className="product" data-product-id={product.id} data-variant-id={selectedVariant?.id}>
         <div className="product-media-column">
-          <ProductImage image={selectedVariant?.image} fallbackImage={product.featuredImage} locale="de" />
+          <ProductImage image={chosen ? null : selectedVariant?.image} fallbackImage={chosen ?? product.featuredImage} locale="de" />
+          {gallery.length > 1 && <div aria-label="Weitere Produktbilder" style={{display:"flex",gap:".5rem",overflowX:"auto",padding:".5rem 0"}}>{gallery.map(image => <button type="button" key={image.id} aria-label={image.altText || `Produktbild ${gallery.indexOf(image)+1}`} aria-pressed={(chosen?.url ?? selectedVariant?.image?.url ?? product.featuredImage?.url) === image.url} onClick={() => setChoice({variant:selectedVariant?.id ?? "",url:image.url})} style={{flex:"0 0 72px",height:72,padding:3,border:"1px solid currentColor",borderRadius:8,background:"transparent"}}><img src={image.url} alt="" loading="lazy" style={{width:"100%",height:"100%",objectFit:"contain"}} /></button>)}</div>}
         </div>
 
         <div className="product-main">
           {eyebrow ? <p className="page-eyebrow">{eyebrow}</p> : null}
           <h1>{product.title}</h1>
-          {product.description ? <p className="leaf-product-lead">{product.description.length>245 ? product.description.slice(0,242).trimEnd()+'…' : product.description}</p> : null}
+          {product.description ? <p className="leaf-product-lead">{product.description.length>160 ? product.description.slice(0,157).trimEnd()+'…' : product.description}</p> : null}
 
           <div className="product-price-block">
             <ProductPrice
@@ -142,7 +147,7 @@ export default function Product() {
 
           <p className="leaf-product-shipping"><a href="/policies/shipping-policy">Versandkosten und Lieferbedingungen</a></p>
           <div className="product-information">
-            <details open>
+            <details>
               <summary>Produktdetails</summary>
               <div
                 className="product-description rich-text"
@@ -304,5 +309,11 @@ const PILOT_VARIANT_QUERY = `#graphql
     node(id: $id) {
       ... on ProductVariant { id selectedOptions { name value } product { handle } }
     }
+  }
+` as const;
+
+const PRODUCT_GALLERY_QUERY = `#graphql
+  query ProductGallery($handle: String!, $country: CountryCode, $language: LanguageCode) @inContext(country: $country, language: $language) {
+    product(handle: $handle) { images(first: 8) { nodes { id url altText width height } } }
   }
 ` as const;
