@@ -1885,7 +1885,25 @@ img,
 .leaf-assistant__status,.leaf-assistant__privacy{margin:0;padding:0 1rem .7rem;color:var(--leaf-ink);font-size:.82rem;}
 .leaf-assistant__privacy{padding-bottom:1rem;}
 .leaf-assistant :focus-visible{outline:3px solid var(--leaf-ink);outline-offset:3px;}
-@media(max-width:600px){.leaf-assistant{right:max(.75rem,env(safe-area-inset-right));bottom:max(.75rem,env(safe-area-inset-bottom));}.leaf-assistant__panel{position:fixed;inset:.75rem .75rem 5.5rem .75rem;width:auto;max-height:none;}.leaf-assistant__trigger{width:58px;height:58px;}}
+@media(max-width:600px), (pointer:coarse) and (max-width:900px){
+  .leaf-assistant{right:max(.75rem,env(safe-area-inset-right));bottom:max(.75rem,env(safe-area-inset-bottom));transform:none;}
+  .leaf-assistant__panel{position:fixed;inset:auto max(.75rem,env(safe-area-inset-right)) max(.75rem,env(safe-area-inset-bottom)) max(.75rem,env(safe-area-inset-left));width:auto;max-height:calc(100dvh - max(.75rem,env(safe-area-inset-top)) - max(.75rem,env(safe-area-inset-bottom)));display:flex;flex-direction:column;overflow:auto;overscroll-behavior:contain;box-sizing:border-box;}
+  .leaf-assistant__header{gap:.5rem;padding:.65rem .75rem;flex-shrink:0;}
+  .leaf-assistant__header h2{font-size:1.1rem;margin:0;}
+  .leaf-assistant__header .page-eyebrow,.leaf-assistant__drag-handle{display:none;}
+  .leaf-assistant__window-actions button{width:44px;height:44px;}
+  .leaf-assistant__messages{min-height:3rem;flex:1 1 auto;display:flex;flex-direction:column;gap:.5rem;padding:.65rem;overflow:auto;overflow-wrap:anywhere;}
+  .leaf-assistant__message{max-width:95%;padding:.55rem .65rem;box-sizing:border-box;}
+  .leaf-assistant__message--user{align-self:flex-end;}
+  .leaf-assistant__links{padding:.4rem .65rem;flex-shrink:0;}
+  .leaf-assistant__composer{padding:.5rem .65rem;flex-shrink:0;}
+  .leaf-assistant__composer textarea{box-sizing:border-box;min-height:44px;font-size:16px;resize:none;}
+  .leaf-assistant__actions{gap:.4rem;margin-top:.35rem;flex-wrap:wrap;}
+  .leaf-assistant__actions button{min-height:44px;}
+  .leaf-assistant__status,.leaf-assistant__privacy{padding:0 .65rem .4rem;font-size:.75rem;overflow-wrap:anywhere;}
+  .leaf-assistant__minimized{min-width:0;max-width:calc(100vw - 2rem);}
+  .leaf-assistant__trigger{width:58px;height:58px;}
+}
 
 
 /* elho planter & watering world */
