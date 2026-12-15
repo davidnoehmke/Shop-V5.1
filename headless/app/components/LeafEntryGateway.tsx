@@ -58,6 +58,20 @@ export function LeafEntryGateway({locale, heroImage, stories = [], products = []
         </figure>
       </section>
 
+      <section className="leaf-entry__section" aria-labelledby="leaf-entry-light">
+        <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%, 280px),1fr))',gap:'clamp(1rem, 4vw, 3rem)',alignItems:'center',background:'#DFE8D6',borderRadius:'1rem',padding:'clamp(1.25rem, 4vw, 3rem)'}}>
+          <div>
+            <p className="leaf-entry__eyebrow">Light Studio</p>
+            <h2 id="leaf-entry-light">{locale === 'de' ? 'Licht, das Pflanzen wachsen lässt.' : 'Light that helps plants grow.'}</h2>
+            <p>{locale === 'de' ? 'Entdecke Pflanzenlicht für deinen Lieblingsplatz.' : 'Discover grow lights for your favourite space.'}</p>
+            <Link className="leaf-entry__button" style={{minHeight:44}} to={locale === 'de' ? '/welten/licht' : '/en/worlds/light'} prefetch="intent">{locale === 'de' ? 'LED-Welt entdecken' : 'Explore lighting'} <span aria-hidden="true">→</span></Link>
+          </div>
+          <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'.75rem'}}>
+            {(locale === 'de' ? ['Wohnraum','Überwinterung','Anzucht','Pflanzenregale'] : ['Living spaces','Overwintering','Propagation','Plant shelves']).map(label => <span key={label} style={{background:'#FBFAF6',padding:'1rem',borderRadius:'.5rem',overflowWrap:'anywhere'}}>{label}</span>)}
+          </div>
+        </div>
+      </section>
+
       <section id="leaf-anliegen" className="leaf-entry__section" aria-labelledby="leaf-entry-intents">
         <header className="leaf-entry__section-heading">
           <p className="leaf-entry__eyebrow">{text.step}</p>
