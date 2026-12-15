@@ -1,0 +1,38 @@
+name: Headless affected checks
+on:
+  push:
+    branches: ['headless/enterprise-foundation-2026-12-15']
+    paths: ['headless/**', '.github/workflows/headless-affected.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: headless-affected-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: headless
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: headless/package-lock.json
+      - run: npm ci
+      - name: Verify test selector
+        run: node --test tests/test-affected.test.mjs
+      - name: Run affected tests
+        env:
+          BASE_SHA: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+        run: node scripts/test-affected.mjs "$BASE_SHA" "$HEAD_SHA"
+      - run: npm run build:vercel
+      - run: npm run check:vercel
