@@ -31,10 +31,10 @@ export const ENTRY_INTENTS: Record<EntryLocale, readonly EntryIntent[]> = {
 
 export const ENTRY_COPY = {
   de: {
-    eyebrow: 'LEAFerservice / Deine Pflanzenwelt', title: 'Kleine Anf\u00e4nge.', titleEnd: 'Gro\u00dfe M\u00f6glichkeiten.',
+    eyebrow: 'Für dein Leben mit Pflanzen', title: 'Mach es dir', titleEnd: 'grüner.',
     intro: 'Eine Pflanze verstehen. Einen Lieblingsplatz gestalten. Oder einfach das richtige Substrat finden. Beginne mit dem, was dich bewegt.',
     explore: 'Meinen Einstieg finden', shop: 'Direkt zum Sortiment', trust: 'Ohne Anmeldung entdecken. Ohne Kaufzwang weiterdenken.',
-    imageCaption: 'Pflanzen. Wissen. Neue Perspektiven.', fallback: 'Hier beginnt deine Pflanzenwelt.',
+    imageCaption: 'Pflanzen entdecken. Wissen teilen. Freude am Wachsen.', fallback: 'Hier beginnt deine Pflanzenwelt.',
     question: 'Was f\u00fchrt dich heute zu uns?', questionHint: 'W\u00e4hle dein Anliegen. Du entscheidest, wie weit du gehen m\u00f6chtest.',
     step: '01 / Dein Anliegen', details: 'M\u00f6glichkeiten ansehen',
     knowledgeKicker: '02 / Entdecken & verstehen', knowledgeTitle: 'Mehr als sch\u00f6ne Bl\u00e4tter.',
@@ -51,10 +51,10 @@ export const ENTRY_COPY = {
     ],
   },
   en: {
-    eyebrow: 'LEAFerservice / Your plant world', title: 'Small beginnings.', titleEnd: 'More possibilities.',
+    eyebrow: 'For your life with plants', title: 'Make your world', titleEnd: 'greener.',
     intro: 'Understand a plant. Create a favourite corner. Or simply find the right substrate. Start with what matters to you.',
     explore: 'Find my starting point', shop: 'Go straight to the shop', trust: 'Explore without an account. Discover without a purchase.',
-    imageCaption: 'Plants. Knowledge. New perspectives.', fallback: 'Your plant world starts here.',
+    imageCaption: 'Discover plants. Share knowledge. Enjoy watching them grow.', fallback: 'Your plant world starts here.',
     question: 'What brings you here today?', questionHint: 'Choose your goal. You decide how far to take it.',
     step: '01 / Your starting point', details: 'See your options',
     knowledgeKicker: '02 / Discover & understand', knowledgeTitle: 'More than beautiful leaves.',
