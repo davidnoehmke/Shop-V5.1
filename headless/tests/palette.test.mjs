@@ -8,8 +8,8 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const read = (file) => readFileSync(path.join(root, file), 'utf8');
 const palette = read('app/styles/palette.css');
 const expected = {
-  cream: '#F5F0E6', sand: '#DDD1BE', sage: '#A3AD95',
-  eucalyptus: '#788C7B', olive: '#454D3D', taupe: '#A89B8B',
+  cream: '#FBFAF6', sand: '#F3F0E9', sage: '#DFE8D6',
+  eucalyptus: '#394F2D', olive: '#394F2D', taupe: '#6B6A63', ink: '#171717',
 };
 function files(dir) {
   return readdirSync(path.join(root, dir), {withFileTypes:true}).flatMap(
@@ -31,10 +31,10 @@ function contrast(a, b) {
   return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
 }
 
-test('the six approved colors are exact and defined only in the palette', () => {
+test('the approved storefront color tokens are exact and defined only in the palette', () => {
   const entries = [...palette.matchAll(/--leaf-([a-z]+):\s*(#[0-9A-F]{6});/g)];
   assert.deepEqual(Object.fromEntries(entries.map((m) => [m[1], m[2]])), expected);
-  assert.equal((palette.match(/#[0-9a-fA-F]{3,8}\b/g) || []).length, 6);
+  assert.equal((palette.match(/#[0-9a-fA-F]{3,8}\b/g) || []).length, Object.keys(expected).length);
   for (const file of files('app').filter((name) => name.endsWith('.css'))) {
     if (file.endsWith('palette.css')) continue;
     const css = read(file).replace(/\/\*[\s\S]*?\*\//g, '');
@@ -57,12 +57,14 @@ test('normal text combinations and derived light surfaces meet 4.5:1', () => {
   const olive = rgb(expected.olive);
   const cream = rgb(expected.cream);
   assert.ok(contrast(olive, cream) >= 7);
+  assert.ok(contrast(rgb(expected.ink), cream) >= 7);
   assert.ok(contrast(olive, rgb(expected.sand)) >= 4.5);
   for (const match of palette.matchAll(/--leaf-surface-[a-z]+:\s*color-mix\(in srgb, var\(--leaf-cream\) (\d+)%, var\(--leaf-([a-z]+)\)\)/g)) {
     const weight = Number(match[1]) / 100;
     const accent = rgb(expected[match[2]]);
     const surface = cream.map((v, i) => v * weight + accent[i] * (1 - weight));
     assert.ok(contrast(olive, surface) >= 4.5, match[0]);
+    assert.ok(contrast(rgb(expected.ink), surface) >= 4.5, match[0]);
   }
   assert.ok(contrast(rgb(expected.eucalyptus), cream) >= 3, 'control borders');
 });
