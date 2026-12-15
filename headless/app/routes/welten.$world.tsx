@@ -17,7 +17,7 @@ const WORLDS: Record<string, WorldDefinition> = {
   licht: {
     eyebrow: 'LEAF Campus · Light Studio',
     title: 'Licht verstehen, bevor du eine Lampe auswählst.',
-    intro: 'Fläche, Abstand, vorhandenes Tageslicht und Pflanzentyp bestimmen den sinnvollen Einstieg. Das Markenhaus Venso vertieft anschließend die passende Produktwelt.',
+    intro: 'Fläche, Abstand, vorhandenes Tageslicht und Pflanzentyp bestimmen den sinnvollen Einstieg. Entdecke passende Pflanzenleuchten nach Einsatzbereich und Hersteller.',
     house: 'Venso',
     houseHref: '/marken/venso',
     houseText: 'Pflanzenlicht als eigene Markeninszenierung mit technischen Daten, Anwendung und Produkten.',
@@ -83,6 +83,16 @@ export default function GermanWorld() {
         <h1>{world.title}</h1>
         <p>{world.intro}</p>
       </section>
+      {slug === "licht" && <section aria-labelledby="light-use-heading" style={{marginBlock:"1.5rem"}}>
+        <h2 id="light-use-heading">Welches Licht passt zu dir?</h2>
+        <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%, 240px),1fr))",gap:"1rem"}}>
+          {["Wohnraum","Überwinterung","Anzucht","Pflanzenregale"].map((label) => <div key={label} style={{padding:"1rem",border:"1px solid currentColor",borderRadius:".75rem"}}><h3>{label}</h3><Link style={{display:"inline-flex",alignItems:"center",minHeight:44}} to={world.collectionHref}>Leuchten entdecken →</Link></div>)}
+        </div>
+        <h2 style={{marginTop:"2rem"}}>Unsere Lichtmarken</h2>
+        <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%, 240px),1fr))",gap:"1rem"}}>
+          {[{name:"Venso",href:"/marken/venso"},{name:"NEUSIUS",href:"/search?q=Neusius&type=product"}].map(brand => <Link key={brand.name} to={brand.href} style={{display:"flex",alignItems:"center",minHeight:64,padding:"1rem",border:"1px solid currentColor",borderRadius:".75rem"}}>{brand.name} entdecken →</Link>)}
+        </div>
+      </section>}
       <section className="leaf-experience-world__house">
         <div>
           <p className="page-eyebrow">Markenhaus</p>
