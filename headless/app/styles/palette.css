@@ -1,17 +1,17 @@
 /*
  * LEAFerservice canonical storefront palette.
- * Botanical Minimalism – Warm Sage & Cream, approved 2026-10-30.
+ * Botanical Minimalism – storefront theme alignment, 2026-12-15.
  * Add no independent UI colors: use these tokens or their transparent mixes.
  */
 :root {
-  --leaf-cream: #F5F0E6;
-  --leaf-sand: #DDD1BE;
-  --leaf-sage: #A3AD95;
-  --leaf-eucalyptus: #788C7B;
-  --leaf-olive: #454D3D;
-  --leaf-taupe: #A89B8B;
+  --leaf-cream: #FBFAF6;
+  --leaf-sand: #F3F0E9;
+  --leaf-sage: #DFE8D6;
+  --leaf-eucalyptus: #394F2D;
+  --leaf-olive: #394F2D;
+  --leaf-taupe: #6B6A63;
 
-  --leaf-ink: var(--leaf-olive);
+  --leaf-ink: #171717;
   --leaf-surface-sand: color-mix(in srgb, var(--leaf-cream) 65%, var(--leaf-sand));
   --leaf-surface-sage: color-mix(in srgb, var(--leaf-cream) 75%, var(--leaf-sage));
   --leaf-surface-water: color-mix(in srgb, var(--leaf-cream) 85%, var(--leaf-eucalyptus));
