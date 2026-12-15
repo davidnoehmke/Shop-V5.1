@@ -132,6 +132,7 @@ export default function Product() {
             />
           </div>
 
+          <p className="leaf-product-availability" role="status">{selectedVariant?.availableForSale ? "Online bestellbar" : "Derzeit nicht verfügbar"}</p>
           <div className="product-purchase">
             <ProductForm
               productOptions={productOptions}
@@ -139,6 +140,7 @@ export default function Product() {
             />
           </div>
 
+          <p className="leaf-product-shipping"><a href="/policies/shipping-policy">Versandkosten und Lieferbedingungen</a></p>
           <div className="product-information">
             <details open>
               <summary>Produktdetails</summary>
