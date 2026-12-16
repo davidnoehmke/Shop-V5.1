@@ -9,7 +9,7 @@ import styles from '~/styles/nature-explorer.css?url';
 export const links = () => [{rel: 'stylesheet', href: styles}];
 
 type LocalText = {de: string; en: string};
-type AtlasPlant = {id: string; scientific_name: string; family: string; common_name: LocalText; summary: LocalText; native_range: LocalText; source_ids: string[]};
+type AtlasPlant = {id: string; scientific_name: string; family: string; biome?: string; common_name: LocalText; summary: LocalText; native_range: LocalText; source_ids: string[]};
 type AtlasSource = {id: string; label: string; url: string};
 async function publishedPlants(env: Env) {
   if (!env.SUPABASE_URL || !env.SUPABASE_PUBLISHABLE_KEY) return null;
@@ -72,7 +72,7 @@ export default function NatureExplorer() {
   const normalize = (value: string) => value.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase();
   const terms = normalize(query).split(/\s+/).filter(Boolean);
   const matches = regions.filter(r => terms.every(term => normalize([r.title_de, r.title_en, r.summary_de, r.explorer_data?.summary_en].filter(Boolean).join(' ')).includes(term)));
-  const plantMatches = (botanical?.plants ?? []).filter(p => terms.every(term => normalize([p.scientific_name,p.family,p.common_name?.de,p.common_name?.en,p.native_range?.de,p.native_range?.en].filter(Boolean).join(' ')).includes(term)));
+  const plantMatches = (botanical?.plants ?? []).filter(p => terms.every(term => normalize([p.scientific_name,p.family,p.biome,p.common_name?.de,p.common_name?.en,p.native_range?.de,p.native_range?.en].filter(Boolean).join(' ')).includes(term)));
   const details = station?.explorer_data ?? region?.explorer_data;
   const title = station ? (english && details?.title_en || station.title_de) :
     region ? (english && region.title_en || region.title_de) : t('Die Erde erkunden', 'Explore the Earth');
@@ -139,10 +139,13 @@ export default function NatureExplorer() {
             <h2>{t('Wissenschaftlicher Pflanzenatlas', 'Scientific plant atlas')}</h2>
             {!botanical ? <p>{t('Pflanzendaten vorübergehend nicht verfügbar.', 'Plant data temporarily unavailable.')}</p> : <>
               <p>{plantMatches.length} {t('Pflanzenprofile', 'plant profiles')}</p>
-              {plantMatches.map(p => <details key={p.id}>
+              {plantMatches.map(p => <details key={p.id} id={'plant-' + p.id}>
                 <summary>{p.scientific_name} · {english ? p.common_name?.en : p.common_name?.de}</summary>
                 <p>{p.family} · {english ? p.native_range?.en : p.native_range?.de}</p>
                 <p>{english ? p.summary?.en : p.summary?.de}</p>
+                {p.biome && <p>{t('Biom', 'Biome')}: <Link to={link() + '?q=' + encodeURIComponent(p.biome)}>{p.biome}</Link></p>}
+                {p.family && <p><Link to={link() + '?q=' + encodeURIComponent(p.family)}>{t('Weitere Arten dieser Familie', 'Other species in this family')}</Link></p>}
+                {p.biome && <p>{t('Weitere Pflanzen desselben Bioms', 'Other plants in the same biome')}: {(botanical.plants.filter(other => other.id !== p.id && other.biome === p.biome).slice(0, 5)).map(other => <span key={other.id}><Link to={link() + '?q=' + encodeURIComponent(other.scientific_name)}>{other.scientific_name}</Link>{' · '}</span>)}</p>}
                 {botanical.sources.filter(s => Array.isArray(p.source_ids) && p.source_ids.includes(s.id) && https(s.url)).map(s => <p key={s.id}><a href={s.url}>{s.label}</a></p>)}
               </details>)}
             </>}
