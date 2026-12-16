@@ -16,22 +16,22 @@ export async function loader({context, request}: Route.LoaderArgs) {
   const more = url.searchParams.get('info') === '1';
   const validSlug = (value: string | null) => value === null || /^[a-z0-9][a-z0-9-]{0,100}$/.test(value);
   if (!validSlug(regionId) || !validSlug(stationId) || (stationId && !regionId)) {
-    throw new Response('Station nicht gefunden', {status: 404});
+    throw new Response(english ? 'Stop not found' : 'Station nicht gefunden', {status: 404});
   }
   const [regions, stations] = await Promise.all([
     publishedRegions(context.env), regionId ? regionStations(context.env, regionId) : Promise.resolve([]),
   ]).catch(() => {throw new Response(english ? 'Atlas temporarily unavailable' : 'Atlas vorübergehend nicht verfügbar', {status: 503});});
   const region = regions.find((item) => item.slug === regionId);
   const station = stations.find((item) => item.slug === stationId);
-  if ((regionId && !region) || (stationId && !station)) throw new Response('Station nicht gefunden', {status: 404});
+  if ((regionId && !region) || (stationId && !station)) throw new Response(english ? 'Stop not found' : 'Station nicht gefunden', {status: 404});
   return data({regions, stations, region, station, english, more}, {headers: {'Cache-Control': 'no-store'}});
 }
 
 export const meta: Route.MetaFunction = ({data: page}) => {
   if (!page) return [{title: 'Nature Explorer | LEAFerservice'}];
   const {english, station, region} = page;
-  const title = (english && (station?.explorer_data.title_en || region?.title_en)) || station?.title_de || region?.title_de || 'Nature Explorer';
-  const description = (english && (station?.explorer_data.teaser_en || region?.explorer_data.summary_en)) || station?.teaser_de || region?.summary_de ||
+  const title = (english && (station?.explorer_data?.title_en || region?.title_en)) || station?.title_de || region?.title_de || 'Nature Explorer';
+  const description = (english && (station?.explorer_data.teaser_en || region?.explorer_data?.summary_en)) || station?.teaser_de || region?.summary_de ||
     (english ? 'Explore plant habitats and measured soil profiles.' : 'Erkunde Pflanzenstandorte und gemessene Bodenprofile.');
   return [{title: title + ' | LEAFerservice'}, {name: 'description', content: description}];
 };
@@ -110,7 +110,7 @@ export default function NatureExplorer() {
             {path === '/products/leafer-substrat-konfigurator' ? t('Eigene Substratmischung planen', 'Plan your substrate mix') : path.split('/').pop()?.replaceAll('-', ' ')} ↗
           </Link>)}
           <nav className="nature-atlas__actions" aria-label={t('Erkunden', 'Explore')}>
-            {!more && nextUrl && <Link viewTransition className="nature-atlas__next" to={nextUrl}>{next ? (english && next.explorer_data.title_en || next.title_de) :
+            {!more && nextUrl && <Link viewTransition className="nature-atlas__next" to={nextUrl}>{next ? (english && next.explorer_data?.title_en || next.title_de) :
               (english && regions[0]?.title_en || regions[0]?.title_de)} →</Link>}
             {!more && region && !nextUrl && <Link className="nature-atlas__next" to={link()}>{t('Zur Welt', 'World view')} →</Link>}
             <Link className="nature-atlas__info" to={link(region?.slug, station?.slug, !more)}>
