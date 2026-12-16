@@ -1,3 +1,4 @@
+import {useEffect, useRef, useState} from 'react';
 import {data, Link, useLoaderData} from 'react-router';
 import type {Route} from './+types/pages.nature-explorer';
 import {publishedRegions, regionStations} from '~/lib/nature-explorer.server';
@@ -65,6 +66,30 @@ const earth: Photo = {
 };
 function https(value?: string) {
   try {return value && new URL(value).protocol === 'https:' ? value : undefined;} catch {return undefined;}
+}
+
+function PlantNarration({text, english}: {text: string; english: boolean}) {
+  const [available, setAvailable] = useState(false);
+  const [speaking, setSpeaking] = useState(false);
+  const active = useRef<SpeechSynthesisUtterance | null>(null);
+  useEffect(() => {
+    setAvailable('speechSynthesis' in window && 'SpeechSynthesisUtterance' in window);
+    return () => { if (active.current) { active.current.onend = null; active.current.onerror = null; window.speechSynthesis.cancel(); active.current = null; } };
+  }, []);
+  if (!available || !text) return null;
+  function toggle() {
+    if (active.current) { window.speechSynthesis.cancel(); active.current = null; setSpeaking(false); return; }
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = english ? 'en-US' : 'de-DE';
+    const finish = () => { if (active.current === utterance) { active.current = null; setSpeaking(false); } };
+    utterance.onend = finish;
+    utterance.onerror = finish;
+    active.current = utterance;
+    setSpeaking(true);
+    window.speechSynthesis.speak(utterance);
+  }
+  return <button type="button" onClick={toggle} aria-pressed={speaking}>{speaking ? (english ? 'Stop reading' : 'Vorlesen stoppen') : (english ? 'Read aloud' : 'Vorlesen')}</button>;
 }
 
 export default function NatureExplorer() {
@@ -149,6 +174,7 @@ export default function NatureExplorer() {
                 <summary>{p.scientific_name} · {english ? p.common_name?.en : p.common_name?.de}</summary>
                 <p>{p.family} · {english ? p.native_range?.en : p.native_range?.de}</p>
                 <p>{english ? p.summary?.en : p.summary?.de}</p>
+                <PlantNarration key={p.id + String(english)} english={english} text={[p.scientific_name, english ? p.common_name?.en : p.common_name?.de, english ? p.native_range?.en : p.native_range?.de, english ? p.summary?.en : p.summary?.de].filter(Boolean).join('. ')} />
                 {p.biome && <p>{t('Biom', 'Biome')}: <Link to={link() + '?q=' + encodeURIComponent(p.biome)}>{p.biome}</Link></p>}
                 {p.family && <p><Link to={link() + '?q=' + encodeURIComponent(p.family)}>{t('Weitere Arten dieser Familie', 'Other species in this family')}</Link></p>}
                 {p.biome && <p>{t('Weitere Pflanzen desselben Bioms', 'Other plants in the same biome')}: {(botanical.plants.filter(other => other.id !== p.id && other.biome === p.biome).slice(0, 5)).map(other => <span key={other.id}><Link to={link() + '?q=' + encodeURIComponent(other.scientific_name)}>{other.scientific_name}</Link>{' · '}</span>)}</p>}
