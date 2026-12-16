@@ -31,7 +31,7 @@ export const meta: Route.MetaFunction = ({data: page}) => {
   if (!page) return [{title: 'Nature Explorer | LEAFerservice'}];
   const {english, station, region} = page;
   const title = (english && (station?.explorer_data?.title_en || region?.title_en)) || station?.title_de || region?.title_de || 'Nature Explorer';
-  const description = (english && (station?.explorer_data.teaser_en || region?.explorer_data?.summary_en)) || station?.teaser_de || region?.summary_de ||
+  const description = (english && (station?.explorer_data?.teaser_en || region?.explorer_data?.summary_en)) || station?.teaser_de || region?.summary_de ||
     (english ? 'Explore plant habitats and measured soil profiles.' : 'Erkunde Pflanzenstandorte und gemessene Bodenprofile.');
   return [{title: title + ' | LEAFerservice'}, {name: 'description', content: description}];
 };
@@ -65,8 +65,9 @@ export default function NatureExplorer() {
     station ? (index > 0 ? link(region?.slug, stations[index - 1].slug) : link(region?.slug)) :
     region ? link() : (english ? '/en' : '/');
   const photo = region ? details?.media : earth;
-  const sources = station?.source_citations ?? region?.source_citations ?? [];
-  const paths = (station?.related_paths ?? []).filter((path) => typeof path === 'string' && isShopLearningPath(path));
+  const rawSources = station?.source_citations ?? region?.source_citations;
+  const sources = Array.isArray(rawSources) ? rawSources : [];
+  const paths = (Array.isArray(station?.related_paths) ? station.related_paths : []).filter((path) => typeof path === 'string' && isShopLearningPath(path));
   const stepLabel = station ? t('Station', 'Stop') + ' ' + (index + 1) + ' / ' + stations.length :
     region ? t('Region', 'Region') : t('Welt', 'World');
   return (
@@ -97,7 +98,7 @@ export default function NatureExplorer() {
           </p>}
           {more && <div className="nature-atlas__refs">
             {details?.plot_id && <span>{details.plot_id} · {details.observed_on}</span>}
-            {sources.filter((s) => https(s?.url)).map((s) => <a href={s.url} key={s.url}>{s.label || t('Fachquelle', 'Source')} ↗</a>)}
+            {sources.filter((s, i, all) => https(s?.url) && all.findIndex((other) => other?.url === s.url) === i).map((s) => <a href={s.url} key={s.url}>{s.label || t('Fachquelle', 'Source')} ↗</a>)}
             {!region && <a href="https://commons.wikimedia.org/wiki/File:Land_ocean_ice_2048.jpg">{t('Erdtextur', 'Globe texture')} · NASA / Reto Stöckli ↗</a>}
             {photo && <span>{t('Bild', 'Image')} · <a href={https(photo.source)}>{photo.credit}</a> · <a href={https(photo.license_url)}>{photo.license}</a> · WebP</span>}
           </div>}
