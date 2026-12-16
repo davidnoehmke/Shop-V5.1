@@ -14,6 +14,7 @@ export async function loader({context, request}: Route.LoaderArgs) {
   const regionId = url.searchParams.get('region');
   const stationId = url.searchParams.get('station');
   const more = url.searchParams.get('info') === '1';
+  const query = (url.searchParams.get('q') ?? '').trim().slice(0, 120);
   const validSlug = (value: string | null) => value === null || /^[a-z0-9][a-z0-9-]{0,100}$/.test(value);
   if (!validSlug(regionId) || !validSlug(stationId) || (stationId && !regionId)) {
     throw new Response(english ? 'Stop not found' : 'Station nicht gefunden', {status: 404});
@@ -24,7 +25,7 @@ export async function loader({context, request}: Route.LoaderArgs) {
   const region = regions.find((item) => item.slug === regionId);
   const station = stations.find((item) => item.slug === stationId);
   if ((regionId && !region) || (stationId && !station)) throw new Response(english ? 'Stop not found' : 'Station nicht gefunden', {status: 404});
-  return data({regions, stations, region, station, english, more}, {headers: {'Cache-Control': 'no-store'}});
+  return data({regions, stations, region, station, english, more, query}, {headers: {'Cache-Control': 'no-store'}});
 }
 
 export const meta: Route.MetaFunction = ({data: page}) => {
@@ -47,9 +48,12 @@ function https(value?: string) {
 }
 
 export default function NatureExplorer() {
-  const {regions, stations, station, region, english, more} = useLoaderData<typeof loader>();
+  const {regions, stations, station, region, english, more, query} = useLoaderData<typeof loader>();
   const t = (de: string, en: string) => english ? en : de;
   const link = (r?: string, s?: string, info = false) => explorerUrl(english, r, s, info);
+  const normalize = (value: string) => value.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase();
+  const terms = normalize(query).split(/\s+/).filter(Boolean);
+  const matches = regions.filter(r => terms.every(term => normalize([r.title_de, r.title_en, r.summary_de, r.explorer_data?.summary_en].filter(Boolean).join(' ')).includes(term)));
   const details = station?.explorer_data ?? region?.explorer_data;
   const title = station ? (english && details?.title_en || station.title_de) :
     region ? (english && region.title_en || region.title_de) : t('Die Erde erkunden', 'Explore the Earth');
@@ -102,6 +106,16 @@ export default function NatureExplorer() {
             {!region && <a href="https://commons.wikimedia.org/wiki/File:Land_ocean_ice_2048.jpg">{t('Erdtextur', 'Globe texture')} · NASA / Reto Stöckli ↗</a>}
             {photo && <span>{t('Bild', 'Image')} · <a href={https(photo.source)}>{photo.credit}</a> · <a href={https(photo.license_url)}>{photo.license}</a> · WebP</span>}
           </div>}
+          {!region && !more && <form className="nature-atlas__select" action={link()} role="search">
+            <label htmlFor="nature-search">{t('Regionen und Lebensräume suchen', 'Search regions and habitats')}</label>
+            <input id="nature-search" name="q" type="search" maxLength={120} defaultValue={query} />
+            <button type="submit">{t('Suchen', 'Search')}</button>
+          </form>}
+          {!region && !more && query && <section aria-label={t('Suchergebnisse', 'Search results')}>
+            <p role="status">{matches.length} {t('Regionen gefunden', 'regions found')}</p>
+            <ul>{matches.map(r => <li key={r.slug}><Link to={link(r.slug)}>{english && r.title_en || r.title_de}</Link></li>)}</ul>
+            {!matches.length && <p>{t('Versuche einen anderen Suchbegriff.', 'Try another search term.')}</p>}
+          </section>}
           {!region && !more && regions.length > 1 && <form className="nature-atlas__select" action={link()}>
             <select name="region" aria-label={t('Region auswählen', 'Choose region')}>{regions.map(r => <option value={r.slug} key={r.slug}>{english && r.title_en || r.title_de}</option>)}</select>
             <button type="submit">{t('Erkunden', 'Explore')}</button>
