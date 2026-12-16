@@ -12,6 +12,24 @@ export const links = () => [{rel: 'stylesheet', href: styles}];
 type LocalText = {de: string; en: string};
 type AtlasPlant = {id: string; scientific_name: string; family: string; biome?: string; common_name: LocalText; summary: LocalText; native_range: LocalText; source_ids: string[]};
 type AtlasSource = {id: string; label: string; url: string};
+const knowledgeKeys = ['biomes','levels','lessons','glossary','pathways','scenarios','sources'] as const;
+type KnowledgeKey = typeof knowledgeKeys[number];
+type KnowledgeItem = Record<string, unknown>;
+function isRecord(value: unknown): value is KnowledgeItem {
+  return !!value && typeof value === 'object' && !Array.isArray(value);
+}
+function localized(value: unknown, english: boolean): string {
+  if (typeof value === 'string') return value;
+  if (isRecord(value)) {
+    const result = value[english ? 'en' : 'de'] ?? value[english ? 'de' : 'en'];
+    return typeof result === 'string' ? result : '';
+  }
+  return '';
+}
+function itemTitle(item: KnowledgeItem, english: boolean) {
+  return localized(item.title ?? item.term ?? item.label ?? item.common_name ?? item.id, english);
+}
+
 async function publishedPlants(env: Env) {
   if (!env.SUPABASE_URL || !env.SUPABASE_PUBLISHABLE_KEY) return null;
   try {
@@ -19,10 +37,10 @@ async function publishedPlants(env: Env) {
     url.search = new URLSearchParams({select:'snapshot',order:'published_at.desc',limit:'1'}).toString();
     const response = await fetch(url, {headers:{apikey:env.SUPABASE_PUBLISHABLE_KEY},signal:AbortSignal.timeout(4500)});
     if (!response.ok) return null;
-    const payload = await response.json() as {snapshot?: {plants?: AtlasPlant[]; sources?: AtlasSource[]}}[];
+    const payload = await response.json() as {snapshot?: {plants?: AtlasPlant[]; sources?: AtlasSource[]} & Partial<Record<KnowledgeKey, unknown>>}[];
     const snapshot = payload[0]?.snapshot;
     if (!Array.isArray(snapshot?.plants)) return null;
-    return {plants:snapshot.plants.filter(p => p && typeof p.id === 'string' && typeof p.scientific_name === 'string'),sources:Array.isArray(snapshot.sources)?snapshot.sources:[]};
+    return {plants:snapshot.plants.filter(p => p && typeof p.id === 'string' && typeof p.scientific_name === 'string'),sources:Array.isArray(snapshot.sources)?snapshot.sources:[], blocks: knowledgeKeys.map(key => ({key, available: Array.isArray(snapshot[key]), items: Array.isArray(snapshot[key]) ? (snapshot[key] as unknown[]).filter(isRecord) : []}))};
   } catch {return null;}
 }
 
@@ -92,6 +110,22 @@ function PlantNarration({text, english}: {text: string; english: boolean}) {
   return <button type="button" onClick={toggle} aria-pressed={speaking}>{speaking ? (english ? 'Stop reading' : 'Vorlesen stoppen') : (english ? 'Read aloud' : 'Vorlesen')}</button>;
 }
 
+function KnowledgeValue({value, english, references}: {value: unknown; english: boolean; references: Map<string, {title: string; href: string}>}) {
+  if (value == null) return null;
+  if (typeof value === 'string') {
+    const ref = references.get(value);
+    return ref ? <a href={ref.href}>{ref.title}</a> : https(value) ? <a href={value}>{value}</a> : <>{value}</>;
+  }
+  if (typeof value === 'number' || typeof value === 'boolean') return <>{String(value)}</>;
+  if (Array.isArray(value)) return <ul>{value.map((entry, index) => <li key={index}><KnowledgeValue value={entry} english={english} references={references}/></li>)}</ul>;
+  if (isRecord(value)) {
+    const local = localized(value, english);
+    if (local) return <>{local}</>;
+    return <dl>{Object.entries(value).map(([key, entry]) => <div key={key}><dt>{key.replaceAll('_',' ')}</dt><dd><KnowledgeValue value={entry} english={english} references={references}/></dd></div>)}</dl>;
+  }
+  return null;
+}
+
 export default function NatureExplorer() {
   const {regions, stations, station, region, english, more, query, botanical, plantPage} = useLoaderData<typeof loader>();
   const t = (de: string, en: string) => english ? en : de;
@@ -100,6 +134,12 @@ export default function NatureExplorer() {
   const terms = normalize(query).split(/\s+/).filter(Boolean);
   const matches = regions.filter(r => terms.every(term => normalize([r.title_de, r.title_en, r.summary_de, r.explorer_data?.summary_en].filter(Boolean).join(' ')).includes(term)));
   const plantMatches = (botanical?.plants ?? []).filter(p => terms.every(term => normalize([p.scientific_name,p.family,p.biome,p.common_name?.de,p.common_name?.en,p.native_range?.de,p.native_range?.en].filter(Boolean).join(' ')).includes(term)));
+  const blockLabels: Record<KnowledgeKey, [string,string]> = {biomes:['Biome','Biomes'],levels:['Lernstufen','Learning levels'],lessons:['Lerneinheiten','Lessons'],glossary:['Glossar','Glossary'],pathways:['Lernpfade','Learning paths'],scenarios:['Szenarien','Scenarios'],sources:['Quellen','Sources']};
+  const references = new Map<string, {title: string; href: string}>();
+  for (const block of botanical?.blocks ?? []) for (const item of block.items) {
+    if (typeof item.id === 'string') references.set(item.id, {title:itemTitle(item, english),href:link() + '#knowledge-' + block.key + '-' + encodeURIComponent(item.id)});
+  }
+  for (const plant of botanical?.plants ?? []) references.set(plant.id,{title:plant.scientific_name,href:link() + '?q=' + encodeURIComponent(plant.scientific_name) + '#plant-atlas'});
   const pageCount = Math.max(1, Math.ceil(plantMatches.length / 20));
   const currentPage = Math.min(plantPage, pageCount);
   const visiblePlants = plantMatches.slice((currentPage - 1) * 20, currentPage * 20);
@@ -131,7 +171,7 @@ export default function NatureExplorer() {
         <Link to={link()}>Nature Explorer</Link>
         <Link to={english ? '/en' : '/'}>Shop ↗</Link>
       </header>
-      <div className="nature-atlas__stage" key={(station?.slug ?? region?.slug ?? 'world') + String(more)}>
+      <div id="nature-globe" className="nature-atlas__stage" key={(station?.slug ?? region?.slug ?? 'world') + String(more)}>
         {photo && /^\/nature\/[\w-]+\.webp$/.test(photo.path) && (
           <figure className={'nature-atlas__photo' + (!region ? ' nature-atlas__photo--earth' : '')}>
              {region ? <img src={photo.path} alt={english ? photo.caption_en : photo.caption_de} fetchPriority="high" /> :
@@ -157,7 +197,7 @@ export default function NatureExplorer() {
             {photo && <span>{t('Bild', 'Image')} · <a href={https(photo.source)}>{photo.credit}</a> · <a href={https(photo.license_url)}>{photo.license}</a> · WebP</span>}
           </div>}
           {!region && !more && <form className="nature-atlas__select" action={link()} role="search">
-            <label htmlFor="nature-search">{t('Regionen und Lebensräume suchen', 'Search regions and habitats')}</label>
+            <label htmlFor="nature-search">{t('Wissen, Pflanzen und Regionen suchen', 'Search knowledge, plants and regions')}</label>
             <input id="nature-search" name="q" type="search" maxLength={120} defaultValue={query} />
             <button type="submit">{t('Suchen', 'Search')}</button>
           </form>}
@@ -186,6 +226,22 @@ export default function NatureExplorer() {
                 {currentPage < pageCount && <Link to={pageLink(currentPage + 1)}>{t('Nächste Seite', 'Next page')}</Link>}
               </nav>}
             </>}
+          </section>}
+          {!region && !more && botanical && <section id="knowledge-library" aria-label={t('Wissensbibliothek','Knowledge library')}>
+            <h2>{t('Wissensbibliothek','Knowledge library')}</h2>
+            <nav aria-label={t('Wissensbereiche','Knowledge sections')}><ul><li><a href="#plant-atlas">{t('Pflanzen','Plants')} ({botanical.plants.length})</a></li>{botanical.blocks.map(block => <li key={block.key}><a href={'#knowledge-' + block.key}>{t(...blockLabels[block.key])} ({block.items.length})</a></li>)}</ul></nav>
+            {botanical.blocks.map(block => {
+              const filtered = block.items.filter(item => terms.every(term => normalize(JSON.stringify(item)).includes(term)));
+              return <section key={block.key} id={'knowledge-' + block.key}>
+                <h3>{t(...blockLabels[block.key])} ({filtered.length}/{block.items.length})</h3>
+                {!block.available && <p>{t('Wissensblock nicht verfügbar.','Knowledge block unavailable.')}</p>}
+                {filtered.map((item,index) => <details key={String(item.id ?? index)} id={'knowledge-' + block.key + '-' + encodeURIComponent(String(item.id ?? index))}>
+                  <summary>{itemTitle(item,english) || String(index+1)}</summary>
+                  {Object.entries(item).filter(([key]) => !['id','title','term','label'].includes(key)).map(([key,value]) => <div key={key}><strong>{key.replaceAll('_',' ')}</strong><KnowledgeValue value={value} english={english} references={references}/></div>)}
+                  {block.key === 'scenarios' && <p><a href="#nature-globe">{t('Zum Globus','Go to globe')}</a></p>}
+                </details>)}
+              </section>;
+            })}
           </section>}
           {!region && !more && regions.length > 1 && <form className="nature-atlas__select" action={link()}>
             <select name="region" aria-label={t('Region auswählen', 'Choose region')}>{regions.map(r => <option value={r.slug} key={r.slug}>{english && r.title_en || r.title_de}</option>)}</select>
