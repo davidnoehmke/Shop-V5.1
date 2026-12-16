@@ -32,18 +32,20 @@ export async function loader({context, request}: Route.LoaderArgs) {
   const stationId = url.searchParams.get('station');
   const more = url.searchParams.get('info') === '1';
   const query = (url.searchParams.get('q') ?? '').trim().slice(0, 120);
+  const requestedPage = Number(url.searchParams.get('plant_page') ?? '1');
+  const plantPage = Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
   const validSlug = (value: string | null) => value === null || /^[a-z0-9][a-z0-9-]{0,100}$/.test(value);
   if (!validSlug(regionId) || !validSlug(stationId) || (stationId && !regionId)) {
     throw new Response(english ? 'Stop not found' : 'Station nicht gefunden', {status: 404});
   }
   const [regions, stations, botanical] = await Promise.all([
     publishedRegions(context.env), regionId ? regionStations(context.env, regionId) : Promise.resolve([]),
-    publishedPlants(context.env),
+    !regionId && !more ? publishedPlants(context.env) : Promise.resolve(null),
   ]).catch(() => {throw new Response(english ? 'Atlas temporarily unavailable' : 'Atlas vorübergehend nicht verfügbar', {status: 503});});
   const region = regions.find((item) => item.slug === regionId);
   const station = stations.find((item) => item.slug === stationId);
   if ((regionId && !region) || (stationId && !station)) throw new Response(english ? 'Stop not found' : 'Station nicht gefunden', {status: 404});
-  return data({regions, stations, region, station, english, more, query, botanical}, {headers: {'Cache-Control': 'no-store'}});
+  return data({regions, stations, region, station, english, more, query, botanical, plantPage}, {headers: {'Cache-Control': 'no-store'}});
 }
 
 export const meta: Route.MetaFunction = ({data: page}) => {
@@ -66,13 +68,17 @@ function https(value?: string) {
 }
 
 export default function NatureExplorer() {
-  const {regions, stations, station, region, english, more, query, botanical} = useLoaderData<typeof loader>();
+  const {regions, stations, station, region, english, more, query, botanical, plantPage} = useLoaderData<typeof loader>();
   const t = (de: string, en: string) => english ? en : de;
   const link = (r?: string, s?: string, info = false) => explorerUrl(english, r, s, info);
   const normalize = (value: string) => value.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase();
   const terms = normalize(query).split(/\s+/).filter(Boolean);
   const matches = regions.filter(r => terms.every(term => normalize([r.title_de, r.title_en, r.summary_de, r.explorer_data?.summary_en].filter(Boolean).join(' ')).includes(term)));
   const plantMatches = (botanical?.plants ?? []).filter(p => terms.every(term => normalize([p.scientific_name,p.family,p.biome,p.common_name?.de,p.common_name?.en,p.native_range?.de,p.native_range?.en].filter(Boolean).join(' ')).includes(term)));
+  const pageCount = Math.max(1, Math.ceil(plantMatches.length / 20));
+  const currentPage = Math.min(plantPage, pageCount);
+  const visiblePlants = plantMatches.slice((currentPage - 1) * 20, currentPage * 20);
+  const pageLink = (page: number) => link() + '?' + new URLSearchParams({q:query,plant_page:String(page)}).toString() + '#plant-atlas';
   const details = station?.explorer_data ?? region?.explorer_data;
   const title = station ? (english && details?.title_en || station.title_de) :
     region ? (english && region.title_en || region.title_de) : t('Die Erde erkunden', 'Explore the Earth');
@@ -135,11 +141,11 @@ export default function NatureExplorer() {
             <ul>{matches.map(r => <li key={r.slug}><Link to={link(r.slug)}>{english && r.title_en || r.title_de}</Link></li>)}</ul>
             {!matches.length && <p>{t('Versuche einen anderen Suchbegriff.', 'Try another search term.')}</p>}
           </section>}
-          {!region && !more && <section aria-label={t('Pflanzenatlas', 'Plant atlas')}>
+          {!region && !more && <section id="plant-atlas" aria-label={t('Pflanzenatlas', 'Plant atlas')}>
             <h2>{t('Wissenschaftlicher Pflanzenatlas', 'Scientific plant atlas')}</h2>
             {!botanical ? <p>{t('Pflanzendaten vorübergehend nicht verfügbar.', 'Plant data temporarily unavailable.')}</p> : <>
               <p>{plantMatches.length} {t('Pflanzenprofile', 'plant profiles')}</p>
-              {plantMatches.map(p => <details key={p.id} id={'plant-' + p.id}>
+              {visiblePlants.map(p => <details key={p.id} id={'plant-' + p.id}>
                 <summary>{p.scientific_name} · {english ? p.common_name?.en : p.common_name?.de}</summary>
                 <p>{p.family} · {english ? p.native_range?.en : p.native_range?.de}</p>
                 <p>{english ? p.summary?.en : p.summary?.de}</p>
@@ -148,6 +154,11 @@ export default function NatureExplorer() {
                 {p.biome && <p>{t('Weitere Pflanzen desselben Bioms', 'Other plants in the same biome')}: {(botanical.plants.filter(other => other.id !== p.id && other.biome === p.biome).slice(0, 5)).map(other => <span key={other.id}><Link to={link() + '?q=' + encodeURIComponent(other.scientific_name)}>{other.scientific_name}</Link>{' · '}</span>)}</p>}
                 {botanical.sources.filter(s => Array.isArray(p.source_ids) && p.source_ids.includes(s.id) && https(s.url)).map(s => <p key={s.id}><a href={s.url}>{s.label}</a></p>)}
               </details>)}
+              {pageCount > 1 && <nav aria-label={t('Pflanzenseiten', 'Plant pages')}>
+                {currentPage > 1 && <Link to={pageLink(currentPage - 1)}>{t('Vorherige Seite', 'Previous page')}</Link>}
+                <p>{t('Seite', 'Page')} {currentPage} / {pageCount}</p>
+                {currentPage < pageCount && <Link to={pageLink(currentPage + 1)}>{t('Nächste Seite', 'Next page')}</Link>}
+              </nav>}
             </>}
           </section>}
           {!region && !more && regions.length > 1 && <form className="nature-atlas__select" action={link()}>
