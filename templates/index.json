@@ -293,7 +293,6 @@
     },
     "home_guides": {
       "type": "home-guides",
-      "disabled": true,
       "settings": {
         "eyebrow": "Wissen passend zu deinem Projekt",
         "heading": "Verstehen, bevor du entscheidest",

@@ -30,3 +30,5 @@ Current main inspected at f5a08abfcbe9c1b3456a43843baaa2e67a28b513. Build on tha
 - GitHub main is source for production storefront. Shopify commerce remains in service until a separate verified replacement. No deletion of older branches, PRs or rollback deployments until evidence exists.
 
 This is an integration candidate, not confirmation of full feature parity or production deployment.
+
+- Reconciled upstream main `098e1aac`: preserve the newly enabled Shopify home-guides section and its exact position in the Liquid regression test.
