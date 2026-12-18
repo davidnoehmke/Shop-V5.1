@@ -2,10 +2,10 @@ name: Headless Venso pilot
 
 on:
   pull_request:
-    paths: ['headless/**', '.github/workflows/headless-pilot.yml']
+    paths: ['headless/**', 'supabase/functions/plant-photo-analysis-v2/contract.mjs', '.github/workflows/headless-pilot.yml']
   push:
     branches: ['pilot/venso-hydrogen-oxygen']
-    paths: ['headless/**', '.github/workflows/headless-pilot.yml']
+    paths: ['headless/**', 'supabase/functions/plant-photo-analysis-v2/contract.mjs', '.github/workflows/headless-pilot.yml']
   workflow_dispatch:
 
 permissions:
