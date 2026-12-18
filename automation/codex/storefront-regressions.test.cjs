@@ -67,17 +67,18 @@ test('dedicated mixer supports bounded auto-balance and visual drag ordering', (
   assert.match(liquid, /data-order=/);
   // Preserve the storefront's core hierarchy without binding it to a generated app section ID.
   const activeSections = index.order.filter(id => !index.sections[id].disabled);
-  assert.deepEqual(activeSections.map(id => index.sections[id].type), ['leaf-conversion-home', 'apps', 'leaf-botanical-room']);
+  assert.deepEqual(activeSections.map(id => index.sections[id].type), ['leaf-conversion-home', 'leaf-botanical-room', 'apps', 'leaf-led-home-finder']);
   assert.equal(activeSections[0], 'leaf_conversion');
-  assert.equal(activeSections[2], 'leaf_worlds');
-  const reviews = index.sections[activeSections[1]];
+  assert.equal(activeSections[1], 'leaf_worlds');
+  assert.equal(activeSections[3], 'leaf_led_finder');
+  const reviews = index.sections[activeSections[2]];
   assert.ok(reviews.block_order.some(id => {
     const block = reviews.blocks[id];
     return block && block.disabled !== true && /^shopify:\/\/apps\/loox-reviews\/blocks\/loox-testimonial-carousel-section\//.test(block.type);
   }), 'the active app section must retain an enabled Loox testimonial carousel');
   assert.ok(!index.order.includes('leaf_christmas_2026'));
   assert.ok(!Object.values(index.sections).some(section => section.type === 'leaf-christmas'));
-  assert.equal(index.sections.leaf_led_finder.disabled, true);
+  assert.notEqual(index.sections.leaf_led_finder.disabled, true);
   assert.equal(index.sections.leaf_conversion.settings.show_hero_actions, true);
   assert.equal(index.sections.leaf_worlds.settings.compact_navigation, true);
   assert.equal(index.sections.leaf_led_finder.type, 'leaf-led-home-finder');
