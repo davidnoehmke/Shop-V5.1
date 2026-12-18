@@ -11,3 +11,21 @@ test('German plain text and approved sources only',async()=>{const f=fixture(goo
 test('English locale',async()=>{const f=fixture(good(),'en');assert.equal(await f.run(),true);assert.equal(f.area.children[0].children[0].children[0].textContent,'Watering');});
 test('private or unmatched data never replaces fallback',async()=>{const f=fixture({...good(),published:false});assert.equal(await f.run(),false);assert.equal(f.root.hidden,true);assert.equal(f.area.children.length,0);});
 test('unknown slug never sent upstream',async()=>{const f=fixture(good(),'en',{handle:'other-product'});assert.equal(await f.run(),false);assert.equal(f.gotRequest(),false);});
+
+test('adds answer accordion, one recommendation, and only allowed local resources',async()=>{
+ const p=good(), d=p.locale.de;
+ d.recommendation='Trieb locker führen.';
+ d.faq=[{q:'Braucht sie einen Stab?',a:'Nur je nach Wuchs.'}];
+ d.resources=[{kind:'article',path:'/blogs/ratgeber/substrat',label:'Substrat lesen'},
+ {kind:'product',path:'/products/kokosstab',label:'Kokosstab'},
+ {kind:'product',path:'//remote.example/products/x',label:'Extern'},
+ {kind:'guide',path:'/checkout',label:'Checkout'},
+ {kind:'product',path:'/pages/falscher-typ',label:'Falscher Typ'},
+ {kind:'article',path:'/blogs/ratgeber/substrat',label:'Doppelt'}];
+ const f=fixture(p);assert.equal(await f.run(),true);
+ const nodes=f.area.children[0].children;
+ const linkPaths=nodes.filter(n=>n.tag==='ul').flatMap(n=>n.children.map(e=>e.children[0].href));
+ assert.deepEqual(linkPaths,['https://www.rhs.org.uk/plants/hoya','/blogs/ratgeber/substrat','/products/kokosstab']);
+ assert.equal(nodes.filter(n=>n.tag==='details').length,2);
+ assert.ok(nodes.some(n=>n.textContent==='Trieb locker führen.'));
+});
