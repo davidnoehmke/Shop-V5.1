@@ -20,7 +20,7 @@ export function renderProfiles(profiles) {
       const ph=x.photo, refs=[...new Set([...(x.taxon_source?[x.taxon_source]:[]),...x.sources])];
       const refLinks=refs.map(url=>{let src=url.split('/')[2].replace(/^www\./,'');return `<li><a href="${valid(url)}">${esc(src)}</a></li>`;}).join('');
       return `<article class="leaf-cultivars__card" id="nature-care-${esc(x.handle)}" aria-labelledby="nature-care-title-${esc(x.handle)}">
-  <figure><img src="${valid(ph.url,/^https:\/\/cdn\.shopify\.com\//)}" alt="${esc(photo+': '+x.title)}" loading="lazy" decoding="async" width="360" height="270"><figcaption>${esc(photo)}: ${esc(ph.creator)} · <a href="${valid(ph.source)}">${esc(original)}</a> · <a href="${valid(ph.license_url)}">${esc(ph.license)}</a></figcaption></figure>
+  <figure><img src="${valid(ph.url,/^https:\/\/cdn\.shopify\.com\//)}" alt="${esc(photo+': '+x.title)}" loading="lazy" decoding="async" width="360" height="270"><figcaption>${esc(photo)}: ${esc(ph.creator)} · <a href="${valid(ph.source)}">${esc(original)}</a> · <a href="${valid(ph.license_url)}">${esc(ph.license)}</a>${ph.modified ? ' · '+esc(lang==='de'?ph.modified:'Reference reproduction; original linked.') : ''}</figcaption></figure>
   <div class="leaf-cultivars__copy"><h3 id="nature-care-title-${esc(x.handle)}">${esc(x.title)}</h3><p class="leaf-cultivars__taxon"><i translate="no">${esc(x.species)}</i>${x.cultivar?' · '+esc(x.cultivar):''}</p>
   <p>${esc(x.care[lang])}</p>
   ${existing.has(x.species_id)?`<p><a href="#nature-plant-${esc(x.species_id)}">${esc(atlas)}</a></p>`:''}

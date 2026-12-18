@@ -1,0 +1,8 @@
+{%- assign leaf_deep_profile_handles = 'alea-garden-monstera-obliqua|alea-garden-anthurium-pallidiflorum|alea-garden-aglaonema-pictum-tricolor|alea-garden-philodendron-micans|alea-garden-philodendron-pastazanum|alea-garden-philodendron-tortum|alea-garden-philodendron-melanocrhysum|alea-garden-hoya-callistophylla|alea-garden-hoya-serpens|alea-garden-epipremnum-giganteum' | split: '|' -%}
+{%- if leaf_deep_profile_handles contains product.handle -%}
+  <section class="product-seo-details__knowledge" data-leaf-plant-profile data-handle="{{ product.handle | escape }}" data-product-id="{{ product.id }}" data-locale="{{ request.locale.iso_code | slice: 0, 2 | escape }}" aria-labelledby="LeafPlantProfile-{{ section_id | escape }}" hidden>
+    <h3 id="LeafPlantProfile-{{ section_id | escape }}">{% if request.locale.iso_code == 'de' %}Pflanzenwissen und Pflege im Detail{% else %}Plant knowledge and detailed care{% endif %}</h3>
+    <div data-leaf-plant-profile-content></div>
+  </section>
+  <script src="{{ 'leaf-plant-deep-profile.js' | asset_url }}" defer="defer"></script>
+{%- endif -%}
