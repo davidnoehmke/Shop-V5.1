@@ -50,6 +50,44 @@ function mountPlantDetails(root, dependencies) {
         }
         fragments.append(heading,list);
       }
+      const sectionTitle=(label)=>{
+        const h=document.createElement('h4');h.textContent=label;fragments.append(h);
+      };
+      const recommendation=txt(details.recommendation,700);
+      if(recommendation){
+        sectionTitle(lang==='de'?'Konkrete Anbauempfehlung':'Practical growing recommendation');
+        const p=document.createElement('p');p.textContent=recommendation;fragments.append(p);
+      }
+      const faq=Array.isArray(details.faq)?details.faq.slice(0,6).map(row=>[txt(row?.q,200),txt(row?.a,1100)]).filter(row=>row[0]&&row[1]):[];
+      if(faq.length){
+        sectionTitle(lang==='de'?'Häufige Fragen zu dieser Pflanze':'Frequently asked questions about this plant');
+        for(const [q,a] of faq){
+          const el=document.createElement('details'), summary=document.createElement('summary'), paragraph=document.createElement('p');
+          el.className='product-seo-details__description';
+          paragraph.className='product-seo-details__description-body rte';
+          summary.textContent=q;paragraph.textContent=a;el.append(summary,paragraph);fragments.append(el);
+        }
+      }
+      const allowedResources={
+        article:/^(?:\/en)?\/blogs\/[a-z0-9-]+\/[a-z0-9-]+$/,
+        guide:/^(?:\/en)?\/pages\/[a-z0-9-]+$/,
+        product:/^(?:\/en)?\/products\/[a-z0-9-]+$/,
+        overview:/^(?:\/en)?\/collections\/[a-z0-9-]+$/
+      };
+      const resources=Array.isArray(details.resources)?details.resources.slice(0,10):[];
+      const asList=(kinds,label)=>{
+        const seen=new Set(), list=document.createElement('ul');
+        for(const row of resources){
+          if(!row||!kinds.includes(row.kind)||typeof row.path!=='string'||row.path.length>220)continue;
+          const path=row.path,name=txt(row.label,160);
+          if(!name||!allowedResources[row.kind].test(path)||seen.has(path))continue;
+          seen.add(path);const li=document.createElement('li'), a=document.createElement('a');
+          a.href=path;a.textContent=name;li.append(a);list.append(li);
+        }
+        if(seen.size){sectionTitle(label);fragments.append(list);}
+      };
+      asList(['article','guide'],lang==='de'?'Passende Ratgeber':'Related guides');
+      asList(['product','overview'],lang==='de'?'Optional passendes Zubehör':'Optional products and accessories');
       const note=txt(details.note,400);
       if(note){const text=document.createElement('p');text.textContent=note;fragments.append(text);}
       target.replaceChildren(fragments);root.hidden=false;return true;
