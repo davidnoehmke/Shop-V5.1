@@ -1,18 +1,18 @@
 import {readFile, writeFile} from 'node:fs/promises';
 import {pathToFileURL} from 'node:url';
 
-// Export the ten approved knowledge_entities.attributes->'nature_explorer_profile'
+// Export the approved knowledge_entities.attributes->'nature_explorer_profile'
 // objects from Supabase as a JSON array, in display order. Usage:
 // node automation/nature-learning/project-cultivars.mjs export.json
 export function renderProfiles(profiles) {
   const esc = (s) => String(s).replace(/[&<>"'{}]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','{':'&#123;','}':'&#125;'}[c]));
   const valid = (u, allowed) => {const uri = String(u); if(!/^https:\/\/[^/?#]+\//.test(uri)||/[\s"<>]/.test(uri)||allowed&&!allowed.test(uri)) throw new Error('Unsupported profile URL');return esc(uri);};
-  if (!Array.isArray(profiles)||profiles.length!==10||new Set(profiles.map(x=>x.handle)).size!==10||new Set(profiles.map(x=>x.species_id)).size!==9) throw new Error('Expected ten unique profiles across nine species');
+  if (!Array.isArray(profiles)||profiles.length<1||profiles.length>100||new Set(profiles.map(x=>x.handle)).size!==profiles.length) throw new Error('Expected 1–100 unique houseplant profiles');
   for(const x of profiles) if(!/^alea-garden-[a-z0-9-]+$/.test(x.handle)||x.product_path!==`/products/${x.handle}`||!x.care?.de?.trim()||!x.care?.en?.trim()||!x.photo?.creator||!x.photo?.license||!x.sources?.length) throw new Error('Incomplete plant profile');
   const existing = new Set(['monstera-deliciosa','alocasia-macrorrhizos','zamioculcas-zamiifolia']);
   const copy = {
-    de: ['Zimmerpflanzen: zehn Pflegeprofile','Pflege und natürliche Herkunft sind nicht dasselbe. Hier findest du Kulturformen und Arten für die Wohnung; die Fotos zeigen Referenzpflanzen, keine Liefercharge.','Referenzfoto','Originalfoto','Quellen','Art im Pflanzenatlas','Optional zum 10er-Pack'],
-    en: ['Houseplants: ten care profiles','Indoor care and native habitats are not the same. Explore cultivated forms and species for growing indoors. Photos show reference plants, not the stock you would receive.','Reference photo','Original photo','Sources','Species in the plant atlas','Optional: view the 10-pack']
+    de: ['Zimmerpflanzen: Pflegeprofile','Pflege und natürliche Herkunft sind nicht dasselbe. Hier findest du Kulturformen und Arten für die Wohnung; die Fotos zeigen Referenzpflanzen, keine Liefercharge.','Referenzfoto','Originalfoto','Quellen','Art im Pflanzenatlas','Optional zum 10er-Pack'],
+    en: ['Houseplants: care profiles','Indoor care and native habitats are not the same. Explore cultivated forms and species for growing indoors. Photos show reference plants, not the stock you would receive.','Reference photo','Original photo','Sources','Species in the plant atlas','Optional: view the 10-pack']
   };
   const branch = (lang) => {
     const [title,intro,photo,original,sources,atlas,offer] = copy[lang], prefix = lang === 'en' ? '/en' : '';
