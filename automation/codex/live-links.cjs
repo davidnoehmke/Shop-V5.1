@@ -68,17 +68,47 @@ function createRequester({fetchImpl = fetch, pause = ms => new Promise(resolve =
   };
 }
 const get = createStorefrontRequester();
+const focusedPaths = [
+  '/', '/en/', '/collections/pflanzenbeleuchtung', '/en/collections/pflanzenbeleuchtung',
+  ...['', '/en'].flatMap(locale => [
+    '/pages/venso-pflanzenlampen-kaufberatung',
+    '/pages/pflanzenlicht-konfigurator',
+    '/collections/venso',
+    '/products/sunlite-7w-led-pflanzenlampe-mit-teleskopstab',
+    '/products/venso-sunlite-xl-25w-led-pflanzenlampe',
+    '/products/venso-grow-light-flexia-12w-pflanzenlampe-mit-klemme',
+    '/products/venso-e27-pflanzenlampe-indoor-plants-7w-15w',
+    '/products/venso-grow-light-winter-e27-pflanzenlampe-7w-15w',
+    '/products/venso-grow-light-cultura-e27-pflanzenlampe-7w-15w',
+    '/products/venso-plant-sun-7w-led-pflanzenlampe',
+    '/products/venso-plant-sun-xl-20w-led-pflanzenlampe',
+    '/products/venso-led-wall-spot-pflanzenleuchte-60-150-cm',
+  ].map(path => locale + path)),
+];
+
+function isIncomplete(result) {
+  return result.status === 0 || result.status === 429 || result.status >= 500;
+}
+
 async function main() {
   const preview = process.env.GITHUB_EVENT_PATH ? previewReference(JSON.parse(fs.readFileSync(process.env.GITHUB_EVENT_PATH, 'utf8'))) : null;
   console.log(preview ? `Checking verified theme preview ${preview.themeId} for ${preview.sha}` : 'Checking public production storefront');
   const todo = new Set(['/', '/en/', '/cart', '/en/cart', '/search', '/en/search']);
-  const sitemap = await get(`${origin}/sitemap.xml`);
-  if (sitemap.status !== 200) throw new Error('Sitemap unavailable');
-  const maps = [...sitemap.html.matchAll(/<loc>(.*?)<\/loc>/g)].map(m => decode(m[1]));
-  for (const map of maps) {
-    if (new URL(map).origin !== origin) throw new Error('External sitemap');
-    const r = await get(map); if (r.status !== 200) throw new Error(`Sitemap HTTP ${r.status}`);
-    for (const m of r.html.matchAll(/<loc>(.*?)<\/loc>/g)) { const path = route(m[1]); if (path) { todo.add(path); if (!path.startsWith('/en')) todo.add(path === '/' ? '/en/' : `/en${path}`); } }
+  // Keep the full crawl for an explicitly verified theme candidate; otherwise a PR
+  // checks a bounded, bilingual set of storefront and VENSO entry points.
+  const focused = process.argv.includes('--focused') && !preview;
+  if (focused) {
+    todo.clear();
+    focusedPaths.forEach(path => todo.add(path));
+  } else {
+    const sitemap = await get(`${origin}/sitemap.xml`);
+    if (sitemap.status !== 200) throw new Error('Sitemap unavailable');
+    const maps = [...sitemap.html.matchAll(/<loc>(.*?)<\/loc>/g)].map(m => decode(m[1]));
+    for (const map of maps) {
+      if (new URL(map).origin !== origin) throw new Error('External sitemap');
+      const r = await get(map); if (r.status !== 200) throw new Error(`Sitemap HTTP ${r.status}`);
+      for (const m of r.html.matchAll(/<loc>(.*?)<\/loc>/g)) { const path = route(m[1]); if (path) { todo.add(path); if (!path.startsWith('/en')) todo.add(path === '/' ? '/en/' : `/en${path}`); } }
+    }
   }
   const seen = new Set(), results = [], sources = new Map();
   let complete = true;
@@ -91,17 +121,19 @@ async function main() {
         const r = await get(previewUrl(new URL(path, origin), preview));
         results.push({path, status:r.status, final:new URL(r.url).pathname, issues:findings(path,r.status,r.url,r.html,preview?.themeId)});
         if (r.status === 429 || r.status >= 500) complete = false;
-        if (r.status === 200) for (const target of links(r.html,r.url)) { todo.add(target); if (!sources.has(target)) sources.set(target,new Set()); sources.get(target).add(path); }
+        if (!focused && r.status === 200) for (const target of links(r.html,r.url)) { todo.add(target); if (!sources.has(target)) sources.set(target,new Set()); sources.get(target).add(path); }
       } catch (e) { results.push({path,status:0,issues:[e.message]}); complete = false; }
     }));
     if (seen.size % 50 === 0) console.log(`Verified ${seen.size} public routes`);
     if (!complete) break;
   }
   const failures = results.filter(r => r.issues.length).map(r => ({...r,sources:[...(sources.get(r.path)||[])].slice(0,8)}));
-  const report = {mode: preview ? 'preview' : 'production', preview, complete: complete && !results.some(r => r.status === 0 || r.status === 429 || r.status >= 500), checked:results.length, failures, results};
+  const unavailable = failures.filter(isIncomplete);
+  const broken = failures.filter(r => !isIncomplete(r));
+  const report = {mode: preview ? 'preview' : 'production', scope: focused ? 'focused' : 'full', preview, complete: complete && unavailable.length === 0, checked:results.length, failures, unavailable, broken, results};
   fs.writeFileSync(process.env.LINK_REPORT || '/tmp/leaf-live-links.json',JSON.stringify(report,null,2));
-  console.log(JSON.stringify({complete,checked:results.length,failures},null,2));
+  console.log(JSON.stringify({scope:report.scope,complete:report.complete,checked:results.length,broken,unavailable},null,2));
   if (!complete || failures.length) process.exitCode = 1;
 }
-module.exports = {route,links,findings,createRequester};
+module.exports = {route,links,findings,createRequester,focusedPaths,isIncomplete};
 if (require.main === module) main().catch(e => { console.error(e.message); process.exitCode=1; });
