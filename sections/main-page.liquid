@@ -11,9 +11,9 @@
       <h1>{{ page.title | escape }}</h1>
     </header>
   {% endunless %}
-  {% if page.handle == 'venso-pflanzenlampen-kaufberatung' %}<p><a href="#venso-led-finder">Zum interaktiven LED-Vergleich und 3-Fragen-Finder</a></p>{% endif %}
+  {% if page.handle == 'venso-pflanzenlampen-kaufberatung' and localization.language.iso_code == 'de' %}<p><a href="#venso-led-finder">Zum interaktiven LED-Vergleich und 3-Fragen-Finder</a></p>{% endif %}
   {% if page.content != blank %}<div class="main-page__content rte">{{ page.content }}</div>{% endif %}
-  {% if page.handle == 'venso-pflanzenlampen-kaufberatung' %}{% render 'leaf-venso-finder' %}{% endif %}
+  {% if page.handle == 'venso-pflanzenlampen-kaufberatung' and localization.language.iso_code == 'de' %}{% render 'leaf-venso-finder' %}{% endif %}
 </article>
 
 {% stylesheet %}
