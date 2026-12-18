@@ -26,7 +26,7 @@
     <h3>Dein direkter Vergleich</h3>
     <p data-v-count role="status" aria-atomic="true">Wähle bis zu drei LEDs.</p>
     <div data-v-compare class="leaf-venso__compare"></div>
-    <p>PPFD-Werte sind nur bei vergleichbarem Abstand und gleichen Messbedingungen direkt vergleichbar. Die passende Lichtmenge hängt auch von Pflanzenart und Tageslicht ab. Aktuelle Preise und Kaufoptionen findest du auf der jeweiligen Produktseite.</p>
+    <p>Die Leistungsbalken zeigen elektrische Nennleistung in Watt, nicht die Lichtmenge am Blatt. PPFD-Werte sind nur bei vergleichbarem Abstand und gleichen Messbedingungen direkt vergleichbar. Die passende Lichtmenge hängt auch von Pflanzenart und Tageslicht ab. Aktuelle Preise und Kaufoptionen findest du auf der jeweiligen Produktseite.</p>
   </div>
   <noscript><p>Für den interaktiven Vergleich ist JavaScript nötig. Nutze alternativ die Kaufberatung und den statischen Vergleich auf dieser Seite.</p></noscript>
   <a class="button button--secondary" href="{{ routes.root_url }}{% if routes.root_url != '/' %}/{% endif %}collections/venso">Alle VENSO Pflanzenlampen entdecken</a>
@@ -38,5 +38,14 @@
 .leaf-venso form{display:grid;gap:1rem;margin-block:1rem}.leaf-venso form label{display:grid;gap:.4rem;font-weight:600}.leaf-venso select{width:100%;min-width:0;min-height:44px;font:inherit;background:var(--background,#fff);color:inherit;border:1px solid var(--border,#698267);border-radius:8px;padding:.65rem}
 .leaf-venso__cards,.leaf-venso__compare,[data-v-recommendations]{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));gap:1rem}
 .leaf-venso__card{background:var(--background,#fff);border:1px solid var(--border,#dce1d6);border-radius:var(--radius-large,20px);padding:1rem;min-width:0;overflow-wrap:anywhere;display:flex;flex-direction:column;gap:.6rem}.leaf-venso__card h4{margin:0;font-size:1.05rem;line-height:1.3}.leaf-venso__card img{width:100%;aspect-ratio:4/3;object-fit:contain;display:block}.leaf-venso__card label{display:flex;align-items:center;gap:.5rem;min-height:44px;cursor:pointer}.leaf-venso__card input{width:20px;height:20px;accent-color:#244c3c}.leaf-venso__card dl{margin:0}.leaf-venso__card dt{font-weight:600}.leaf-venso__card dd{margin:0 0 .6rem}.leaf-venso :focus-visible{outline:2px solid currentColor;outline-offset:3px}.leaf-venso__card a{margin-top:auto}.leaf-venso form button{white-space:normal}.leaf-venso a{overflow-wrap:anywhere}
+
+.leaf-venso{background:linear-gradient(145deg,#f7f6ef,#e8eee1);box-shadow:0 12px 40px #173a2610}
+.leaf-venso__quiz{background:#fff;border-color:#cdd8c9}
+.leaf-venso__card{border-color:#d0dace;box-shadow:0 4px 14px #143c2210;transition:box-shadow .2s,transform .2s}
+.leaf-venso__card:focus-within{box-shadow:0 0 0 2px #38634c}
+.leaf-venso__card meter{width:100%;height:14px;accent-color:#38634c}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){.leaf-venso__card:hover{transform:translateY(-3px);box-shadow:0 10px 24px #143c2220}}
+@media(min-width:840px){.leaf-venso form{grid-template-columns:repeat(3,minmax(0,1fr));align-items:end}.leaf-venso form label{align-self:start}}
+@media(prefers-reduced-motion:reduce){.leaf-venso__card{transition:none}}
 </style>
 <script src="{{ 'leaf-venso-finder.js' | asset_url }}" defer></script>
