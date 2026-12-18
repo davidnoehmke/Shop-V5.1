@@ -12,10 +12,13 @@
   data-language="{{ request.locale.iso_code | escape }}"
   aria-label="{{ 'nature_learning.label' | t }}"
 >
+  {% assign leaf_cultivar_jump_language = request.locale.iso_code | slice: 0, 2 %}
+  <p><a href="#NatureCultivars">{% if leaf_cultivar_jump_language == 'de' %}Zu den Zimmerpflanzen-Pflegeprofilen{% else %}See houseplant care profiles{% endif %}</a></p>
   <div class="nature-learning__load-status">
     <p data-nature-learning-status role="status" aria-live="polite" hidden></p>
     <button class="nature-learning__button" type="button" data-nature-learning-retry hidden>{{ 'nature_learning.retry' | t }}</button>
   </div>
   <div class="nature-learning__app" data-nature-learning-app hidden></div>
   {% render 'leaf-nature-learning-overview' %}
+  {% render 'leaf-nature-cultivars' %}
 </section>
