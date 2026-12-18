@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {toPublic,handle} from '../../supabase/functions/venso-landing-catalog/index.ts';
+const id='venso-sunlite-xl-25w-led-pflanzenlampe',now=Date.now();
+const snapshot={handle:id,payload:{handle:id,status:'ACTIVE',publishedAt:'2026-01-01',title:'VENSO XL',vendor:'Venso',media:{nodes:[{mediaContentType:'IMAGE',image:{url:'https://cdn.shopify.com/test.jpg'}}]}}};
+const p=toPublic(snapshot,new Map([['lighting.rated_power_w',25],['lighting.ppfd_reference','460 µmol/m²/s bei 10 cm']]),now);
+assert.equal(p.watts,25);assert.equal(p.ppfd,'460 µmol/m²/s bei 10 cm');assert(!('minPrice' in p));assert(!('orderable' in p));assert.equal(toPublic({...snapshot,payload:{...snapshot.payload,status:'DRAFT'}},null,now),null);assert.equal(toPublic({...snapshot,handle:'other'},null,now),null);
+assert.equal((await handle(new Request('https://example.test',{headers:{origin:'https://bad.test'}}),{})).status,403);
+assert.equal((await handle(new Request('https://example.test',{method:'POST'}),{})).status,405);
+assert.equal((await handle(new Request('https://example.test'),{})).status,401);
+console.log('PASS safe public projection, active whitelist, CORS, method and key guards');

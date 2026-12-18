@@ -1,6 +1,7 @@
-import {useLoaderData} from 'react-router';
+import {Link, useLoaderData} from 'react-router';
+import {Image, Money} from '@shopify/hydrogen';
 import type {Route} from './+types/_index';
-import {LeafEntryGateway} from '~/components/LeafEntryGateway';
+import {LeafAtrium} from '~/components/LeafAtrium';
 import {loadEntryHomepage} from '~/lib/entry-home.server';
 import entryStyles from '~/styles/entry-gateway.css?url';
 
@@ -189,6 +190,4 @@ export default function Homepage() {
       </aside>
     </main>
   );
-  const {substrateCollection, stories, heroImage} = useLoaderData<typeof loader>();
-  return <LeafEntryGateway locale="de" heroImage={heroImage} stories={stories} products={substrateCollection?.products.nodes ?? []} />;
 }

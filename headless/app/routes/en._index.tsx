@@ -1,6 +1,6 @@
-import {useLoaderData} from 'react-router';
+import {Link} from 'react-router';
 import type {Route} from './+types/en._index';
-import {LeafEntryGateway} from '~/components/LeafEntryGateway';
+import {LeafAtrium} from '~/components/LeafAtrium';
 import {loadEntryHomepage} from '~/lib/entry-home.server';
 import entryStyles from '~/styles/entry-gateway.css?url';
 
@@ -119,6 +119,4 @@ export default function EnglishHome() {
       </section>
     </main>
   );
-  const {substrateCollection, stories, heroImage} = useLoaderData<typeof loader>();
-  return <LeafEntryGateway locale="en" heroImage={heroImage} stories={stories} products={substrateCollection?.products.nodes ?? []} />;
 }
