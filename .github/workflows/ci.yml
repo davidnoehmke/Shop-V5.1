@@ -6,6 +6,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: '17 2 * * *' # UTC
 
 permissions:
   contents: read
@@ -28,16 +30,34 @@ jobs:
         with:
           node-version: '24'
       - name: Audit public sitemap and internal links
-        # A PR-bound verified theme preview is a release candidate and must be clean.
-        # Without a leaf-preview marker this only audits the already-live storefront;
-        # pre-existing production rendering issues must not block unrelated headless changes.
-        continue-on-error: ${{ !contains(github.event.pull_request.body, '<!-- leaf-preview') }}
-        run: node automation/codex/live-links.cjs
+        run: node automation/codex/live-links.cjs --focused
       - name: Preserve DE/EN link report
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: public-de-en-links
+          path: /tmp/leaf-live-links.json
+          if-no-files-found: warn
+
+  full-live-links:
+    name: Nightly full DE/EN storefront audit
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
+        with:
+          node-version: '24'
+      - name: Audit the public sitemap and internal links
+        run: node automation/codex/live-links.cjs
+      - name: Preserve full audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nightly-public-de-en-links
           path: /tmp/leaf-live-links.json
           if-no-files-found: warn
 
