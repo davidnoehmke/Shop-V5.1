@@ -100,6 +100,7 @@
     "shop_label": "Shop",
     "shop_substrates": "Substrate & Zusätze",
     "shop_lighting": "Pflanzenbeleuchtung",
+    "shop_venso_guide": "VENSO-Kaufberatung",
     "shop_vessels": "Pflanzgefäße",
     "shop_care": "Pflege & Zubehör",
     "shop_grow": "Anzucht & Aussaat",
@@ -1628,7 +1629,7 @@
   },
   "nature_explorer": {
     "heading": "Entdecke die Lebensräume deiner Pflanzen.",
-    "intro": "Erkunde mit dem LEAF Nature Explorer, wie Klima, Boden und Pflanzen zusammenwirken. Entdecke 50 Pflanzen in vier Lernstufen, zwölf Lerneinheiten und fünf animierte Szenarien – mit Quellen, optionaler Sprachausgabe und einem Globus zum Hineinzoomen. Alle Lerninhalte sind frei zugänglich, ohne Anmeldung.",
+    "intro": "Entdecke, wie Klima, Boden und Pflanzen zusammenwirken: mit interaktiven Szenarien, geführten Lernpfaden und einem Pflanzenatlas. Erkunde den Globus, lies die Quellen oder hör dir ausgewählte Erklärungen an. Kostenlos und ohne Anmeldung.",
     "explore": "Lebensräume entdecken",
     "seo": {
       "title": "Nature Explorer: 50 Pflanzen und Klima verstehen | LEAFerservice",
