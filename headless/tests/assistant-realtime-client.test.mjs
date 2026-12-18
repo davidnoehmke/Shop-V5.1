@@ -4,6 +4,7 @@ import {stripTypeScriptTypes} from 'node:module';
 import vm from 'node:vm';
 import test from 'node:test';
 import * as conversation from '../app/lib/assistant-conversation.ts';
+import * as transport from '../app/lib/assistant-transport.ts';
 
 const source = readFileSync(new URL('../app/components/LeafAssistant.tsx', import.meta.url), 'utf8');
 const logic = source.slice(source.indexOf('type ChatMessage ='), source.indexOf('  return (\n    <div role="complementary"'))
@@ -17,7 +18,7 @@ function harness() {
   let peers = 0, tracks = 0, stopped = 0, channel;
   const hooks = [], layout = [], sent = [], requests = [], transitions = [];
   const scope = vm.createContext({
-    ...conversation, URL, AbortController,
+    ...conversation, ...transport, URL, AbortController, setTimeout, clearTimeout,
     useLocation: () => location,
     useNavigate: () => async path => { transitions.push(path); location = {pathname: path}; render(); },
     useState(initial) {const i = index++; if (!hooks[i]) hooks[i] = {value: typeof initial === 'function' ? initial() : initial}; return [hooks[i].value, v => {hooks[i].value = typeof v === 'function' ? v(hooks[i].value) : v;}];},
@@ -129,5 +130,23 @@ test('a late audio-end for an interrupted reply does not erase the next reply', 
   assert.equal(a.pendingTranscriptRef.current.text, 'Neue Antwort');
   h.channel.emit({type: 'output_audio_buffer.stopped', response_id: 'new'});
   assert.equal(a.historyRef.current[0].content, 'Neue Antwort');
+  a.stopVoice();
+});
+
+test('a late navigation from a prior interrupted response is ignored', async () => {
+  const h = harness();
+  const a = h.render();
+  const setup = a.startVoice();
+  h.resolveMic();
+  await setup;
+  h.channel.open();
+  h.channel.emit({type: 'response.created', response: {id: 'stale'}});
+  h.channel.emit({type: 'input_audio_buffer.speech_started'});
+  h.channel.emit({type: 'response.done', response: {id: 'stale', status: 'completed', output: [
+    {type: 'function_call', status: 'completed', call_id: 'stale-nav', name: 'navigate_storefront', arguments: '{"destination":"/raumplaner-3d"}'},
+  ]}});
+  await tick();
+  assert.equal(h.transitions.length, 0);
+  assert.ok(h.sent.some(e => e?.item?.call_id === 'stale-nav' && JSON.parse(e.item.output).error === 'interrupted'));
   a.stopVoice();
 });

@@ -4,6 +4,7 @@ import {Link, useLocation, useNavigate} from 'react-router';
 import {ASSISTANT_COPY, type AssistantStatus} from '~/lib/assistant-copy';
 import {localizedPath} from '~/lib/locale-path';
 import {conversationLocale, conversationPath, createVoiceRun, routeContextEvent} from '~/lib/assistant-conversation';
+import {assistantDeadline, ASSISTANT_REQUEST_TIMEOUT_MS, ASSISTANT_VOICE_START_TIMEOUT_MS, microphoneFailure} from '~/lib/assistant-transport';
 
 type ChatMessage = {role: 'user' | 'assistant'; content: string};
 type AssistantLink = {label: string; href: string};
@@ -38,10 +39,11 @@ export function LeafAssistant() {
   const [position, setPosition] = useState<Position>({x: 0, y: 0});
   const [voiceActive, setVoiceActive] = useState(false);
   const [connecting, setConnecting] = useState(false);
+  const [needsPlayback, setNeedsPlayback] = useState(false);
   const [busy, setBusy] = useState(false);
   const [input, setInput] = useState('');
   const [status, setStatus] = useState<AssistantStatus | ''>('');
-  const statusText = status ? text.statuses[status] : '';
+  const statusText = needsPlayback ? text.statuses.playbackBlocked : status ? text.statuses[status] : '';
   const [links, setLinks] = useState<AssistantLink[]>([]);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const historyRef = useRef<ChatMessage[]>([]);
@@ -54,10 +56,12 @@ export function LeafAssistant() {
   const pendingTranscriptRef = useRef<{id: string; text: string} | null>(null);
   const cancelledRef = useRef(new Set<string>());
   const callsRef = useRef(new Set<string>());
+  const responseTurnsRef = useRef(new Map<string, number>());
   const turnRef = useRef(0);
   const [voiceRun] = useState(createVoiceRun);
   const routeSentRef = useRef<string | null>(null);
   const textRequestRef = useRef<AbortController | null>(null);
+  const voiceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const assistantStyle = {'--leaf-assistant-x': `${position.x}px`, '--leaf-assistant-y': `${position.y}px`} as CSSProperties;
 
@@ -145,15 +149,24 @@ export function LeafAssistant() {
   async function api(body: Record<string, unknown>, signal?: AbortSignal): Promise<any> {
     const pathname = conversationPath(routeRef.current.pathname);
     if (!pathname) throw new Error('assistant_unavailable');
-    const response = await fetch('/api/assistant', {
-      method: 'POST',
-      headers: {'content-type': 'application/json'},
-      body: JSON.stringify({...body, locale: conversationLocale(pathname), path: pathname}),
-      signal,
-    });
-    const payload: any = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(payload?.error || 'assistant_unavailable');
-    return payload;
+    const deadline = assistantDeadline(signal, ASSISTANT_REQUEST_TIMEOUT_MS);
+    try {
+      const response = await fetch('/api/assistant', {
+        method: 'POST',
+        headers: {'content-type': 'application/json'},
+        body: JSON.stringify({...body, locale: conversationLocale(pathname), path: pathname}),
+        signal: deadline.signal,
+      });
+      const payload: any = await response.json();
+      if (!response.ok) throw new Error(typeof payload?.error === 'string' ? payload.error : 'assistant_unavailable');
+      if (!payload || typeof payload !== 'object') throw new Error('assistant_unavailable');
+      return payload;
+    } catch (error) {
+      if (deadline.timedOut()) throw new Error('assistant_timeout');
+      throw error;
+    } finally {
+      deadline.dispose();
+    }
   }
 
   async function executeNavigation(destination: unknown) {
@@ -170,24 +183,35 @@ export function LeafAssistant() {
     event?.preventDefault();
     const message = input.trim();
     if (!message || busy || textRequestRef.current || connecting || channelRef.current?.readyState === 'open') return;
+    const previousHistory = historyRef.current;
     append('user', message);
     setInput('');
+    setLinks([]);
     const request = new AbortController();
     textRequestRef.current = request;
     setBusy(true);
     setStatus('thinking');
+    let outcome: AssistantStatus | '' = '';
     try {
-      const payload = await api({message, history: historyRef.current.slice(0, -1)}, request.signal);
-      if (request.signal.aborted) return;
-      if (typeof payload.answer === 'string') append('assistant', payload.answer);
-      setLinks(Array.isArray(payload.links) ? payload.links.filter((item: any) => safePath(item?.href)) : []);
-    } catch {
-      if (!request.signal.aborted) append('assistant', text.retry);
+      const payload = await api({message, history: previousHistory}, request.signal);
+      request.signal.throwIfAborted();
+      if (typeof payload.answer !== 'string' || !payload.answer.trim()) throw new Error('assistant_unavailable');
+      append('assistant', payload.answer);
+      setLinks(Array.isArray(payload.links) ? payload.links.filter((item: any) =>
+        typeof item?.label === 'string' && item.label.trim() && safePath(item.href)) : []);
+    } catch (error) {
+      if (textRequestRef.current === request) {
+        historyRef.current = previousHistory;
+        setMessages(messages => messages.slice(0, -1));
+        setInput(draft => draft || message);
+        outcome = request.signal.aborted ? 'textCancelled' :
+          error instanceof Error && error.message === 'assistant_timeout' ? 'textTimeout' : 'textFailed';
+      }
     } finally {
       if (textRequestRef.current === request) {
         textRequestRef.current = null;
         setBusy(false);
-        setStatus('');
+        setStatus(outcome);
       }
     }
   }
@@ -252,6 +276,8 @@ export function LeafAssistant() {
       responseRef.current = null;
       pendingTranscriptRef.current = null;
       setStatus('listening');
+    } else if (event.type === 'response.created' && typeof event.response?.id === 'string') {
+      responseTurnsRef.current.set(event.response.id, turnRef.current);
     } else if (event.type === 'output_audio_buffer.started') {
       if (cancelledRef.current.has(event.response_id)) return;
       responseRef.current = event.response_id || null;
@@ -269,8 +295,11 @@ export function LeafAssistant() {
       pendingTranscriptRef.current = null;
       responseRef.current = null;
       setStatus('listening');
-    } else if (event.type === 'response.done' && event.response?.status === 'completed') {
-      const turn = turnRef.current;
+    } else if (event.type === 'response.done') {
+      const id = event.response?.id;
+      const turn = responseTurnsRef.current.get(id) ?? turnRef.current;
+      responseTurnsRef.current.delete(id);
+      if (event.response?.status !== 'completed') return;
       const calls = (event.response.output || []).filter((item: any) => item.type === 'function_call' && item.status === 'completed');
       for (const call of calls) await handleToolCall(call, signal, turn);
       if (calls.length && voiceRun.isCurrent(signal) && turn === turnRef.current) sendRealtime({type: 'response.create'});
@@ -295,6 +324,12 @@ export function LeafAssistant() {
     setOpen(true);
     setMinimized(false);
     setStatus('connecting');
+    voiceTimerRef.current = setTimeout(() => {
+      if (!voiceRun.isCurrent(signal)) return;
+      stopVoice();
+      setStatus('voiceTimeout');
+    }, ASSISTANT_VOICE_START_TIMEOUT_MS);
+    let microphoneAcquired = false;
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
         audio: {echoCancellation: true, noiseSuppression: true, autoGainControl: true},
@@ -304,6 +339,7 @@ export function LeafAssistant() {
         return;
       }
       streamRef.current = stream;
+      microphoneAcquired = true;
       const peer = new RTCPeerConnection();
       peerRef.current = peer;
       const audio = document.createElement('audio');
@@ -312,8 +348,12 @@ export function LeafAssistant() {
       audioRef.current = audio;
       peer.ontrack = (event) => {
         if (!voiceRun.isCurrent(signal)) return;
-        audio.srcObject = event.streams[0];
-        audio.play().catch(() => { if (voiceRun.isCurrent(signal)) setStatus('playbackBlocked'); });
+        audio.srcObject = event.streams[0] ?? new MediaStream([event.track]);
+        audio.play().catch(() => {
+          if (!voiceRun.isCurrent(signal)) return;
+          setNeedsPlayback(true);
+          setStatus('playbackBlocked');
+        });
       };
       stream.getAudioTracks().forEach((track) => peer.addTrack(track, stream));
       const channel = peer.createDataChannel('oai-events');
@@ -330,6 +370,7 @@ export function LeafAssistant() {
       });
       channel.addEventListener('open', () => {
         if (!voiceRun.isCurrent(signal)) return;
+        clearVoiceTimer();
         setConnecting(false);
         setVoiceActive(true);
         setStatus('listening');
@@ -355,15 +396,38 @@ export function LeafAssistant() {
         history: historyRef.current.slice(-MAX_HISTORY),
       }, signal);
       if (!voiceRun.isCurrent(signal)) return;
+      if (typeof payload.sdp !== 'string' || !payload.sdp.trim()) throw new Error('voice_unavailable');
       await peer.setRemoteDescription({type: 'answer', sdp: payload.sdp});
-    } catch {
+    } catch (error) {
       if (!voiceRun.isCurrent(signal)) return;
       stopVoice();
-      setStatus('connectionFailed');
+      const code = error instanceof Error ? error.message : '';
+      setStatus(!microphoneAcquired ? microphoneFailure(error) :
+        code === 'assistant_timeout' ? 'voiceTimeout' :
+        code === 'voice_unavailable' || code === 'assistant_unavailable' ? 'unavailable' : 'connectionFailed');
+    }
+  }
+
+  function clearVoiceTimer() {
+    if (voiceTimerRef.current !== null) clearTimeout(voiceTimerRef.current);
+    voiceTimerRef.current = null;
+  }
+
+  async function restoreAudio() {
+    const audio = audioRef.current;
+    if (!audio) return;
+    try {
+      await audio.play();
+      if (audioRef.current !== audio) return;
+      setNeedsPlayback(false);
+      setStatus(responseRef.current ? 'speaking' : 'listening');
+    } catch {
+      if (audioRef.current === audio) setStatus('playbackBlocked');
     }
   }
 
   function stopVoice() {
+    clearVoiceTimer();
     voiceRun.stop();
     routeSentRef.current = null;
     channelRef.current?.close();
@@ -382,8 +446,10 @@ export function LeafAssistant() {
     turnRef.current = 0;
     cancelledRef.current.clear();
     callsRef.current.clear();
+    responseTurnsRef.current.clear();
     setConnecting(false);
     setVoiceActive(false);
+    setNeedsPlayback(false);
     setStatus('');
   }
 
@@ -530,7 +596,9 @@ export function LeafAssistant() {
               <button type="button" disabled={busy} className={voiceActive ? 'is-active' : ''} onClick={() => void startVoice()}>
                 {voiceActive || connecting ? text.stopVoice : text.startVoice}
               </button>
-              <button type="submit" disabled={busy || voiceActive || connecting || !input.trim()}>{text.send}</button>
+              {busy ? <button type="button" onClick={() => textRequestRef.current?.abort()}>{text.cancelText}</button> :
+                <button type="submit" disabled={voiceActive || connecting || !input.trim()}>{text.send}</button>}
+              {needsPlayback && <button type="button" onClick={() => { void restoreAudio(); }}>{text.enablePlayback}</button>}
             </div>
           </form>
           <p className="leaf-assistant__status" role="status">{statusText}</p>
