@@ -1,9 +1,12 @@
 import type {Route} from './+types/api.assistant';
-import {assistantDeadline, ASSISTANT_PROXY_TIMEOUT_MS} from '~/lib/assistant-transport';
+import {assistantDeadline, assistantServerTiming, ASSISTANT_PROXY_TIMEOUT_MS} from '~/lib/assistant-transport';
 
 const ENDPOINT = 'https://vbqimcwaxcydegqlkkgw.supabase.co/functions/v1/storefront-assistant';
-const errorResponse = (error: string, status: number) =>
-  Response.json({error}, {status, headers: {'cache-control': 'no-store'}});
+const errorResponse = (error: string, status: number, timing?: string) =>
+  Response.json({error}, {status, headers: {
+    'cache-control': 'no-store',
+    ...(timing ? {'server-timing': timing} : {}),
+  }});
 
 export async function action({request}: Route.ActionArgs) {
   if (request.method !== 'POST') return errorResponse('method_not_allowed', 405);
@@ -11,6 +14,7 @@ export async function action({request}: Route.ActionArgs) {
   if (!contentType.includes('application/json')) return errorResponse('invalid_content_type', 415);
   if (Number(request.headers.get('content-length')) > 100_000) return errorResponse('payload_too_large', 413);
 
+  const receiveStart = performance.now();
   let raw: string;
   try {
     raw = await request.text();
@@ -20,6 +24,8 @@ export async function action({request}: Route.ActionArgs) {
     return errorResponse('invalid_request', 400);
   }
 
+  const upstreamStart = performance.now();
+  const timing = () => assistantServerTiming(upstreamStart - receiveStart, performance.now() - upstreamStart);
   const deadline = assistantDeadline(request.signal, ASSISTANT_PROXY_TIMEOUT_MS);
   try {
     if (deadline.signal.aborted) return errorResponse('request_cancelled', 408);
@@ -40,12 +46,13 @@ export async function action({request}: Route.ActionArgs) {
       headers: {
         'content-type': upstream.headers.get('content-type') || 'application/json; charset=utf-8',
         'cache-control': 'no-store',
+        'server-timing': timing(),
       },
     });
   } catch {
-    if (deadline.timedOut()) return errorResponse('assistant_timeout', 504);
+    if (deadline.timedOut()) return errorResponse('assistant_timeout', 504, timing());
     if (request.signal.aborted) return errorResponse('request_cancelled', 408);
-    return errorResponse('assistant_unavailable', 502);
+    return errorResponse('assistant_unavailable', 502, timing());
   } finally {
     deadline.dispose();
   }

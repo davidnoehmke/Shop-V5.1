@@ -4,7 +4,7 @@ import {Link, useLocation, useNavigate} from 'react-router';
 import {ASSISTANT_COPY, type AssistantStatus} from '~/lib/assistant-copy';
 import {localizedPath} from '~/lib/locale-path';
 import {conversationLocale, conversationPath, createVoiceRun, routeContextEvent} from '~/lib/assistant-conversation';
-import {assistantDeadline, ASSISTANT_REQUEST_TIMEOUT_MS, ASSISTANT_VOICE_START_TIMEOUT_MS, microphoneFailure} from '~/lib/assistant-transport';
+import {assistantDeadline, ASSISTANT_REQUEST_TIMEOUT_MS, ASSISTANT_SLOW_REPLY_NOTICE_MS, ASSISTANT_VOICE_START_TIMEOUT_MS, microphoneFailure} from '~/lib/assistant-transport';
 
 type ChatMessage = {role: 'user' | 'assistant'; content: string};
 type AssistantLink = {label: string; href: string};
@@ -191,6 +191,9 @@ export function LeafAssistant() {
     textRequestRef.current = request;
     setBusy(true);
     setStatus('thinking');
+    const slowReply = setTimeout(() => {
+      if (textRequestRef.current === request && !request.signal.aborted) setStatus('textSlow');
+    }, ASSISTANT_SLOW_REPLY_NOTICE_MS);
     let outcome: AssistantStatus | '' = '';
     try {
       const payload = await api({message, history: previousHistory}, request.signal);
@@ -208,6 +211,7 @@ export function LeafAssistant() {
           error instanceof Error && error.message === 'assistant_timeout' ? 'textTimeout' : 'textFailed';
       }
     } finally {
+      clearTimeout(slowReply);
       if (textRequestRef.current === request) {
         textRequestRef.current = null;
         setBusy(false);

@@ -1,3 +1,4 @@
+export const ASSISTANT_SLOW_REPLY_NOTICE_MS = 8_000;
 export const ASSISTANT_PROXY_TIMEOUT_MS = 27_000;
 export const ASSISTANT_REQUEST_TIMEOUT_MS = 29_000;
 export const ASSISTANT_VOICE_START_TIMEOUT_MS = 35_000;
@@ -28,4 +29,10 @@ export function microphoneFailure(error: unknown) {
   if (name === 'NotFoundError' || name === 'DevicesNotFoundError' || name === 'OverconstrainedError') return 'micMissing';
   if (name === 'NotReadableError' || name === 'TrackStartError' || name === 'AbortError') return 'micBusy';
   return 'connectionFailed';
+}
+
+// Only locally computed durations are exposed; never forward provider headers or user data.
+export function assistantServerTiming(receiveMs: number, upstreamMs: number) {
+  const format = (value: number) => Number.isFinite(value) ? Math.max(0, Math.round(value)) : 0;
+  return `assistant_receive;dur=${format(receiveMs)}, assistant_upstream;dur=${format(upstreamMs)}`;
 }
