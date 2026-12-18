@@ -62,7 +62,7 @@
         "prod_alocasia": {
           "type": "product",
           "settings": {
-            "product": "leafer-alocasia-mix"
+            "product": "anzucht-pro-set"
           }
         },
         "prod_elho": {
@@ -107,37 +107,6 @@
         "products_title_de": "Ausgewählte Produkte",
         "products_title_en": "Selected products"
       }
-    },
-    "1796347726f7fb4517": {
-      "type": "apps",
-      "blocks": {
-        "loox_reviews_loox_testimonial_carousel_section_VyARgk": {
-          "type": "shopify://apps/loox-reviews/blocks/loox-testimonial-carousel-section/5c3b337f-fd14-4df5-b1d6-80ec13e6e28e",
-          "settings": {
-            "maxWidth": 1100,
-            "desktopFontSize": 32,
-            "mobileFontSize": 20,
-            "maxNumberOfCharacters": 100,
-            "quoteMarkIcon": "style-1",
-            "reviewerNameColor": "#000000",
-            "textColor": "#000000",
-            "starsColor": "",
-            "quotesIconColor": "#eaeaea",
-            "arrows_iconColor": "#000000",
-            "arrows_hideOnMobile": true,
-            "pagination_active": false,
-            "pagination_selectedDotColor": "#000000",
-            "pagination_dotColor": "#000000",
-            "autoplay_active": true,
-            "autoplay_duration": 2,
-            "productIds": ""
-          }
-        }
-      },
-      "block_order": [
-        "loox_reviews_loox_testimonial_carousel_section_VyARgk"
-      ],
-      "settings": {}
     },
     "leaf_worlds": {
       "type": "leaf-botanical-room",
@@ -237,9 +206,39 @@
         "knowledge_blog": "leafers-nice2know-blog"
       }
     },
+    "1796347726f7fb4517": {
+      "type": "apps",
+      "blocks": {
+        "loox_reviews_loox_testimonial_carousel_section_VyARgk": {
+          "type": "shopify://apps/loox-reviews/blocks/loox-testimonial-carousel-section/5c3b337f-fd14-4df5-b1d6-80ec13e6e28e",
+          "settings": {
+            "maxWidth": 1100,
+            "desktopFontSize": 32,
+            "mobileFontSize": 20,
+            "maxNumberOfCharacters": 100,
+            "quoteMarkIcon": "style-1",
+            "reviewerNameColor": "#000000",
+            "textColor": "#000000",
+            "starsColor": "",
+            "quotesIconColor": "#eaeaea",
+            "arrows_iconColor": "#000000",
+            "arrows_hideOnMobile": true,
+            "pagination_active": false,
+            "pagination_selectedDotColor": "#000000",
+            "pagination_dotColor": "#000000",
+            "autoplay_active": true,
+            "autoplay_duration": 2,
+            "productIds": ""
+          }
+        }
+      },
+      "block_order": [
+        "loox_reviews_loox_testimonial_carousel_section_VyARgk"
+      ],
+      "settings": {}
+    },
     "leaf_led_finder": {
       "type": "leaf-led-home-finder",
-      "disabled": true,
       "settings": {}
     },
     "leaf_soil_globe": {
@@ -351,8 +350,8 @@
   },
   "order": [
     "leaf_conversion",
-    "1796347726f7fb4517",
     "leaf_worlds",
+    "1796347726f7fb4517",
     "leaf_led_finder",
     "leaf_soil_globe",
     "trust",
