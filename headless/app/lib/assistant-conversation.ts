@@ -1,0 +1,50 @@
+export type ConversationLocale = 'de' | 'en';
+
+// Only public shop routes have microphone access to this assistant. Never pass
+// search terms, query strings, hashes or account/order paths to the model.
+const PUBLIC_ROUTE = /^\/(?:en\/)?(?:collections|products|blogs|marken|brands|welten|pages|policies)(?:\/[a-z\d][a-z\d-]*)*\/?$/i;
+
+export function conversationPath(pathname: string): string | null {
+  if (pathname.length > 240) return null;
+  const path = pathname === '/' ? pathname : pathname.replace(/\/$/, '');
+  if (/^\/(?:en(?:\/(?:search|cart))?|search|cart)?$/.test(path) || PUBLIC_ROUTE.test(path)) return path;
+  return null;
+}
+
+export function conversationLocale(path: string): ConversationLocale {
+  return path === '/en' || path.startsWith('/en/') ? 'en' : 'de';
+}
+
+export function routeContextEvent(pathname: string) {
+  const path = conversationPath(pathname);
+  if (!path) return null;
+  return {
+    type: 'conversation.item.create',
+    item: {
+      type: 'message',
+      role: 'system',
+      content: [{type: 'input_text', text:
+        'The storefront changed pages. Current public pathname: ' + JSON.stringify(path) +
+        '. Use it to resolve references such as "this page". Keep the conversation and the visitor’s chosen language. For current shop facts still verify with lookup_leaf_knowledge. Do not speak or navigate solely because of this update.'}],
+    },
+  };
+}
+
+export function createVoiceRun() {
+  let active: AbortController | null = null;
+  return {
+    start() {
+      if (active) return null;
+      active = new AbortController();
+      return active.signal;
+    },
+    isCurrent(signal: AbortSignal) {
+      return !!active && active.signal === signal && !signal.aborted;
+    },
+    stop() {
+      const current = active;
+      active = null;
+      current?.abort();
+    },
+  };
+}

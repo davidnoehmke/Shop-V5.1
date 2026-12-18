@@ -23,6 +23,7 @@ import appStyles from '~/styles/app.css?url';
 import enterpriseMobileStyles from '~/styles/enterprise-mobile.css?url';
 import {PageLayout} from './components/PageLayout';
 import {LeafAssistant} from './components/LeafAssistant';
+import {conversationPath} from './lib/assistant-conversation';
 
 export type RootLoader = typeof loader;
 
@@ -188,33 +189,32 @@ export default function App() {
   const {pathname} = useLocation();
   const data = useRouteLoaderData<RootLoader>('root');
 
-  if (pathname.replace(/^\/en(?=\/)/, '').match(/^\/pages\/nature-(?:explorer|globe)$/)) return <main className="nature-shell"><Outlet /></main>;
-
-  if (!data) {
-    return <Outlet />;
-  }
+  const nature = /^\/pages\/nature-(?:explorer|globe)\/?$/.test(pathname.replace(/^\/en(?=\/)/, ''));
+  const content = nature
+    ? <main className="nature-shell"><Outlet /></main>
+    : data ? (
+      <Analytics.Provider cart={data.cart} shop={data.shop} consent={data.consent}>
+        <PageLayout {...data}>
+          <Outlet />
+          {data.naturePath === pathname && isShopLearningPath(pathname.replace(/^\/en(?=\/)/, '')) && (
+            <Suspense fallback={null}>
+              <Await resolve={data.natureLinks}>
+                {(items) => items.length ? <nav className="page-shell" aria-label={pathname.startsWith('/en/') ? 'Habitat guide' : 'Standortwissen'}>
+                  <h2>{pathname.startsWith('/en/') ? 'In the natural habitat' : 'Im natürlichen Lebensraum'}</h2>
+                  <ul>{items.map(s => <li key={s.slug}><Link to={explorerUrl(pathname.startsWith('/en/'), s.region_slug, s.slug)}>{pathname.startsWith('/en/') && s.title_en || s.title_de}</Link></li>)}</ul>
+                </nav> : null}
+              </Await>
+            </Suspense>
+          )}
+        </PageLayout>
+      </Analytics.Provider>
+    ) : <Outlet />;
 
   return (
-    <Analytics.Provider
-      cart={data.cart}
-      shop={data.shop}
-      consent={data.consent}
-    >
-      <PageLayout {...data}>
-        <Outlet />
-        {data.naturePath === pathname && isShopLearningPath(pathname.replace(/^\/en(?=\/)/, '')) && (
-          <Suspense fallback={null}>
-            <Await resolve={data.natureLinks}>
-              {(items) => items.length ? <nav className="page-shell" aria-label={pathname.startsWith('/en/') ? 'Habitat guide' : 'Standortwissen'}>
-                <h2>{pathname.startsWith('/en/') ? 'In the natural habitat' : 'Im natürlichen Lebensraum'}</h2>
-                <ul>{items.map(s => <li key={s.slug}><Link to={explorerUrl(pathname.startsWith('/en/'), s.region_slug, s.slug)}>{pathname.startsWith('/en/') && s.title_en || s.title_de}</Link></li>)}</ul>
-              </nav> : null}
-            </Await>
-          </Suspense>
-        )}
-      </PageLayout>
-      <LeafAssistant />
-    </Analytics.Provider>
+    <>
+      {content}
+      {conversationPath(pathname) !== null && <LeafAssistant />}
+    </>
   );
 }
 
@@ -242,4 +242,5 @@ export function ErrorBoundary() {
     </div>
   );
 }
+
 

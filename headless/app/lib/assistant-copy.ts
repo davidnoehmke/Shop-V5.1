@@ -12,7 +12,8 @@ export const ASSISTANT_COPY = {
     links: 'Passende Inhalte', message: 'Nachricht an LEAF',
     placeholder: 'z. B. „Finde den Artikel über braune Flecken“',
     startVoice: 'Mit LEAF sprechen', stopVoice: 'Sprachmodus stoppen', send: 'Senden',
-    privacy: 'Ohne Login nutzbar. LEAF ist ein KI-Assistent und kein Mensch.',
+    newConversation: 'Neues Gespräch',
+    privacy: 'LEAF ist ein KI-Assistent. Das Mikrofon startet erst auf Klick und stoppt, wenn du den Tab verlässt oder LEAF schließt. In diesem Tab bleibt dein Gespräch bis zum Neuladen oder bis zu einem neuen Gespräch erhalten.',
     retry: 'Das hat gerade nicht funktioniert. Versuch es bitte noch einmal.',
     statuses: {
       thinking: 'LEAF denkt …', listening: 'Ich höre zu …', speaking: 'LEAF spricht …',
@@ -36,7 +37,8 @@ export const ASSISTANT_COPY = {
     links: 'Related content', message: 'Message LEAF',
     placeholder: 'For example, “Find the article about brown spots”',
     startVoice: 'Talk to LEAF', stopVoice: 'Stop voice mode', send: 'Send',
-    privacy: 'No login required. LEAF is an AI assistant, not a person.',
+    newConversation: 'New conversation',
+    privacy: 'LEAF is an AI assistant. The microphone turns on only when you start voice and stops when you leave this tab or close LEAF. The conversation stays in this tab until you reload or start a new one.',
     retry: 'That did not work just now. Please try again.',
     statuses: {
       thinking: 'LEAF is thinking …', listening: 'I am listening …', speaking: 'LEAF is speaking …',
@@ -50,3 +52,4 @@ export const ASSISTANT_COPY = {
 } as const;
 
 export type AssistantStatus = keyof typeof ASSISTANT_COPY.de.statuses;
+
