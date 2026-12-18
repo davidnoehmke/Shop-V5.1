@@ -2,12 +2,19 @@ export type ConversationLocale = 'de' | 'en';
 
 // Only public shop routes have microphone access to this assistant. Never pass
 // search terms, query strings, hashes or account/order paths to the model.
-const PUBLIC_ROUTE = /^\/(?:en\/)?(?:collections|products|blogs|marken|brands|welten|pages|policies)(?:\/[a-z\d][a-z\d-]*)*\/?$/i;
+const PUBLIC_ROUTE = /^\/(?:en\/)?(?:collections|products|blogs|pages|policies)(?:\/[a-z\d][a-z\d-]*)*$/i;
+const PUBLIC_WORLD_OR_BRAND = /^\/(?:welten|marken|en\/(?:worlds|brands))\/[a-z\d][a-z\d-]*$/i;
+const PUBLIC_TOOLS = new Set([
+  '/raumplaner-3d', '/pflanzenlicht-vergleich', '/pflanzenlampe-stromkosten-rechner',
+  '/en/room-planner-3d', '/en/raumplaner-3d', '/en/substrate',
+  '/en/pflanzenlicht-vergleich', '/en/grow-light-electricity-cost-calculator',
+]);
 
 export function conversationPath(pathname: string): string | null {
   if (pathname.length > 240) return null;
   const path = pathname === '/' ? pathname : pathname.replace(/\/$/, '');
-  if (/^\/(?:en(?:\/(?:search|cart))?|search|cart)?$/.test(path) || PUBLIC_ROUTE.test(path)) return path;
+  if (/^\/(?:en(?:\/(?:search|cart))?|search|cart)?$/.test(path) ||
+      PUBLIC_ROUTE.test(path) || PUBLIC_WORLD_OR_BRAND.test(path) || PUBLIC_TOOLS.has(path)) return path;
   return null;
 }
 

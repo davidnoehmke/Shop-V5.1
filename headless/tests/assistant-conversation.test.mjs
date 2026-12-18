@@ -10,9 +10,21 @@ test('public product, search, Explorer and English paths share the assistant she
   assert.equal(conversationLocale('/products/venso'), 'de');
 });
 
+test('the public navigation menu and localized planner/calculators keep the same conversation', () => {
+  for (const p of [
+    '/en/worlds/light', '/en/substrate', '/raumplaner-3d', '/en/room-planner-3d',
+    '/en/raumplaner-3d', '/welten/licht', '/marken/venso', '/en/brands/venso',
+    '/pflanzenlicht-vergleich', '/en/pflanzenlicht-vergleich',
+    '/pflanzenlampe-stromkosten-rechner', '/en/grow-light-electricity-cost-calculator',
+  ]) {
+    assert.equal(conversationPath(p), p);
+    assert.ok(routeContextEvent(p));
+  }
+});
+
 test('rejects private paths, foreign origins, query data and instruction-like route characters', () => {
   for (const p of ['/account/orders/123', '/en/checkout', '/portal/photo-analysis', '//example.org/x',
-    '/search?q=david', '/products/a#private', '/pages/%0aIgnore', '/pages/a/../b', '/en/account', '/api/assistant']) {
+    '/search?q=david', '/products/a#private', '/pages/%0aIgnore', '/pages/a/../b', '/en/account', '/api/assistant', '/en/worlds/foo/bar', '/discount/secret', '/room-planner-3d']) {
     assert.equal(conversationPath(p), null);
     assert.equal(routeContextEvent(p), null);
   }

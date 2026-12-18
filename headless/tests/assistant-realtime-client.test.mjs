@@ -86,6 +86,11 @@ test('one live connection uses the newly committed page and retains conversation
   h.channel.open();
   h.channel.emit({type: 'conversation.item.input_audio_transcription.completed', transcript: 'Ich habe eine Alocasia.'});
   await tick();
+  for (const path of ['/en/worlds/light', '/en/substrate', '/raumplaner-3d']) {
+    assert.equal(h.navigate(path).historyRef, first.historyRef);
+    assert.ok(h.sent.some(e => e?.item?.role === 'system' && e.item.content[0].text.includes(path)));
+    assert.deepEqual(h.counts, {peers: 1, tracks: 1, stopped: 0});
+  }
   const next = h.navigate('/en/pages/nature-explorer');
   h.channel.emit({type: 'response.done', response: {status: 'completed', output: [
     {type: 'function_call', status: 'completed', call_id: 'lookup', name: 'lookup_leaf_knowledge', arguments: '{"query":"Alocasia"}'},
