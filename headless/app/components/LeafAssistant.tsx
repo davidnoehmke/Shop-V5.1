@@ -3,7 +3,7 @@ import type {CSSProperties, FormEvent, PointerEvent as ReactPointerEvent} from '
 import {Link, useLocation, useNavigate} from 'react-router';
 import {ASSISTANT_COPY, type AssistantStatus} from '~/lib/assistant-copy';
 import {localizedPath} from '~/lib/locale-path';
-import {conversationLocale, conversationPath, createVoiceRun, routeContextEvent} from '~/lib/assistant-conversation';
+import {conversationLocale, conversationPath, createVoiceRun, routeContextEvent, typedNavigationDestination} from '~/lib/assistant-conversation';
 import {assistantDeadline, ASSISTANT_REQUEST_TIMEOUT_MS, ASSISTANT_SLOW_REPLY_NOTICE_MS, ASSISTANT_VOICE_START_TIMEOUT_MS, microphoneFailure} from '~/lib/assistant-transport';
 
 type ChatMessage = {role: 'user' | 'assistant'; content: string};
@@ -183,6 +183,21 @@ export function LeafAssistant() {
     event?.preventDefault();
     const message = input.trim();
     if (!message || busy || textRequestRef.current || connecting || channelRef.current?.readyState === 'open') return;
+    const destination = typedNavigationDestination(message, locale);
+    if (destination) {
+      append('user', message);
+      setInput('');
+      setLinks([]);
+      setStatus('');
+      try {
+        const result = await executeNavigation(destination);
+        if (!result.ok) throw new Error('destination_not_allowed');
+        append('assistant', text.navigationDone);
+      } catch {
+        append('assistant', text.navigationFailed);
+      }
+      return;
+    }
     const previousHistory = historyRef.current;
     append('user', message);
     setInput('');

@@ -9,7 +9,7 @@ import * as transport from '../app/lib/assistant-transport.ts';
 const source = readFileSync(new URL('../app/components/LeafAssistant.tsx', import.meta.url), 'utf8');
 const logic = source.slice(source.indexOf('type ChatMessage ='), source.indexOf('  return (\n    <div role="complementary"'))
   .replace('export function LeafAssistant()', 'function LeafAssistant()') +
-  '  return {startVoice, stopVoice, handleRealtimeEvent, responseRef, pendingTranscriptRef, historyRef, executeNavigation, resetConversation};\n}';
+  '  return {startVoice, stopVoice, handleRealtimeEvent, responseRef, pendingTranscriptRef, historyRef, executeNavigation, resetConversation, submit, setInput};\n}';
 const component = stripTypeScriptTypes(logic);
 const tick = () => new Promise(resolve => setImmediate(resolve));
 
@@ -25,7 +25,7 @@ function harness() {
     useRef(initial) {const i = index++; return hooks[i] ||= {current: initial};},
     useEffect() {},
     useLayoutEffect(callback) {layout.push(callback);},
-    ASSISTANT_COPY: {de: {statuses: {}}, en: {statuses: {}}},
+    ASSISTANT_COPY: {de: {statuses: {}, navigationDone: 'Geöffnet.'}, en: {statuses: {}, navigationDone: 'Opened.'}},
     localizedPath: (path, current) => current.startsWith('/en/') && !path.startsWith('/en/') ? '/en' + path : path,
     window: {RTCPeerConnection: true},
     navigator: {mediaDevices: {getUserMedia: () => new Promise(r => {resolveMic = () => {
@@ -33,7 +33,7 @@ function harness() {
       r({getTracks: () => [track], getAudioTracks: () => [track]});
     };})}},
     document: {createElement: () => ({pause() {}, setAttribute() {}})},
-    fetch: async (_url, init) => {requests.push(JSON.parse(init.body)); return {ok: true, json: async () => ({sdp: 'answer'})};},
+    fetch: async (_url, init) => {requests.push(JSON.parse(init.body)); return {ok: true, json: async () => ({sdp: 'answer', answer: 'A knowledge reply.'})};},
     RTCPeerConnection: class {
       constructor() {peers++;}
       addEventListener() {}
@@ -149,4 +149,19 @@ test('a late navigation from a prior interrupted response is ignored', async () 
   assert.equal(h.transitions.length, 0);
   assert.ok(h.sent.some(e => e?.item?.call_id === 'stale-nav' && JSON.parse(e.item.output).error === 'interrupted'));
   a.stopVoice();
+});
+
+test('typed command changes the route without fetching, ordinary question still fetches', async () => {
+  const h = harness();
+  const first = h.render();
+  first.setInput('Bring mich zur Pflanzenlicht-Übersicht');
+  await h.render().submit();
+  assert.equal(h.transitions[0], '/collections/pflanzenbeleuchtung');
+  assert.equal(h.requests.length, 0);
+  assert.equal(first.historyRef.current[1].content, 'Geöffnet.');
+  h.render().setInput('Welche Pflanzenlampe passt zu meiner Strelitzie?');
+  await h.render().submit();
+  assert.equal(h.transitions.length, 1);
+  assert.equal(h.requests[0].path, '/collections/pflanzenbeleuchtung');
+  assert.match(h.requests[0].message, /Strelitzie/);
 });

@@ -55,3 +55,20 @@ export function createVoiceRun() {
     },
   };
 }
+
+const destinations = {
+  lights: {de: '/collections/pflanzenbeleuchtung', en: '/en/collections/pflanzenbeleuchtung'},
+  explorer: {de: '/pages/nature-explorer', en: '/en/pages/nature-explorer'},
+  room: {de: '/raumplaner-3d', en: '/en/room-planner-3d'},
+};
+
+export function typedNavigationDestination(message: string, locale: ConversationLocale) {
+  const clean = message.trim().toLowerCase().normalize('NFC').replace(/[‐‑–—]/g, '-').replace(/\s+/g, ' ');
+  const command = /^(?:bitte )?(?:bring(?:e)? mich(?: bitte)? (?:zur|zum|zu)|geh(?:e)? (?:zur|zum|zu)|öffne|zeig(?:e)? mir|please (?:take me to|go to|open|show me)|take me to|go to|navigate to|open|show me)(?: bitte)? (.+?)(?: bitte| please)?[.!]?$/.exec(clean);
+  if (!command) return null;
+  const target = command[1].replace(/^(?:die |den |das |der |dem |the )/, '');
+  if (/^(?:pflanzenlicht[- ]übersicht|pflanzenbeleuchtung|grow[- ]light overview|grow lights overview|plant lighting overview)$/.test(target)) return destinations.lights[locale];
+  if (target === 'nature explorer') return destinations.explorer[locale];
+  if (/^(?:3d[- ]raumplaner|raumplaner|3d[- ]room planner|room planner)$/.test(target)) return destinations.room[locale];
+  return null;
+}
