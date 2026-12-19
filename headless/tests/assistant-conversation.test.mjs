@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {conversationPath, conversationLocale, routeContextEvent, createVoiceRun} from '../app/lib/assistant-conversation.ts';
+import {conversationPath, conversationLocale, routeContextEvent, createVoiceRun, typedNavigationDestination} from '../app/lib/assistant-conversation.ts';
 
 test('public product, search, Explorer and English paths share the assistant shell', () => {
   for (const p of ['/', '/en', '/products/venso', '/pages/nature-explorer', '/en/pages/nature-globe', '/en/search', '/en/cart']) {
@@ -49,4 +49,16 @@ test('one connection at a time; delayed callbacks from stopped attempts stay inv
   assert.ok(run.isCurrent(second));
   assert.equal(run.isCurrent(first), false);
   run.stop();
+});
+
+test('only explicit DE/EN commands go to fixed public destinations', () => {
+  assert.equal(typedNavigationDestination('Bring mich zur Pflanzenlicht-Übersicht', 'de'), '/collections/pflanzenbeleuchtung');
+  assert.equal(typedNavigationDestination('Take me to the grow-light overview.', 'en'), '/en/collections/pflanzenbeleuchtung');
+  assert.equal(typedNavigationDestination('Öffne bitte den Nature Explorer!', 'de'), '/pages/nature-explorer');
+  assert.equal(typedNavigationDestination('Open the 3D room planner', 'en'), '/en/room-planner-3d');
+  for (const q of ['Welche Pflanzenlampe passt zu meiner Strelitzie?', 'Wie funktioniert der 3D-Raumplaner?',
+    'Open https://example.com', 'Öffne den Warenkorb', 'Open /account/orders', 'Open the grow-light overview and buy something',
+    'Show me which light fits my shelf', 'Open checkout', 'Pflanzenlicht-Übersicht']) {
+    assert.equal(typedNavigationDestination(q, 'de'), null, q);
+  }
 });
