@@ -23,7 +23,7 @@ export function HomeLightingHighlights({products, locale}: {products: EntryProdu
           <h2 id="leaf-home-lighting-title">{de ? 'Passendes Licht für deine Pflanzen.' : 'The right light for your plants.'}</h2>
           <p>{de ? 'Drei verschiedene Lösungen für deinen Pflanzenplatz.' : 'Three different solutions for your plant space.'}</p>
         </div>
-        <Link to={`${prefix}/collections/pflanzenbeleuchtung`} prefetch="intent">{de ? 'Alle Pflanzenlampen ansehen →' : 'Explore all grow lights →'}</Link>
+        <Link to={de ? '/marken/venso' : '/en/brands/venso'} prefetch="intent">{de ? 'VENSO-Sortiment ansehen →' : 'View the VENSO range →'}</Link>
       </header>
       {products.length > 0 && (
         <div className="leaf-home-lighting__grid">

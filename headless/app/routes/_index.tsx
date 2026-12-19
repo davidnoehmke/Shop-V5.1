@@ -35,7 +35,7 @@ export default function Homepage() {
             Entdecke ausgewählte LED-Pflanzenlampen für deine Zimmerpflanzen – vom kleinen Pflanzenplatz bis zur großen Monstera. Ergänze dein Setup mit passenden Substraten, Gefäßen und Pflege.
           </p>
           <div className="leaf-home-entry__actions">
-            <Link className="leaf-home-entry__assistant" to="/collections/pflanzenbeleuchtung" prefetch="intent">Pflanzenlampen entdecken</Link>
+            <Link className="leaf-home-entry__assistant" to="/marken/venso" prefetch="intent">VENSO-Pflanzenlampen entdecken</Link>
             <Link to="/pflanzenlicht-vergleich" prefetch="intent">Licht vergleichen</Link>
             <button type="button" onClick={openLeafAssistant}>Frag LEAF</button>
           </div>
@@ -58,7 +58,7 @@ export default function Homepage() {
       <HomeLightingHighlights locale="de" products={lightingProducts} />
 
       <nav className="leaf-mobile-shortcuts" aria-label="Schnelleinstieg in die Produktwelten">
-        <Link to="/collections/pflanzenbeleuchtung" prefetch="intent">Pflanzenlampen <span aria-hidden="true">↗</span></Link>
+        <Link to="/marken/venso" prefetch="intent">VENSO-Pflanzenlampen <span aria-hidden="true">↗</span></Link>
         <Link to="/products/leafer-substrat-konfigurator" prefetch="intent">Substrat mischen <span aria-hidden="true">↗</span></Link>
         <Link to="/raumplaner-3d" prefetch="intent">Raum planen <span aria-hidden="true">↗</span></Link>
         <Link to="/search" prefetch="intent">Produkte finden <span aria-hidden="true">↗</span></Link>

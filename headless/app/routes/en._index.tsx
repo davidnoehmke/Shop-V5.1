@@ -30,7 +30,7 @@ export default function EnglishHome() {
             Discover carefully selected LED grow lights for your houseplants, from a small plant corner to a large Monstera. Complete your setup with the right substrates, pots and care.
           </p>
           <div className="leaf-home-entry__actions">
-            <Link className="leaf-home-entry__assistant" to="/en/collections/pflanzenbeleuchtung" prefetch="intent">Explore grow lights</Link>
+            <Link className="leaf-home-entry__assistant" to="/en/brands/venso" prefetch="intent">Explore VENSO grow lights</Link>
             <Link to="/en/pflanzenlicht-vergleich" prefetch="intent">Compare lights</Link>
             <button type="button" onClick={openLeafAssistant}>Ask LEAF</button>
           </div>
