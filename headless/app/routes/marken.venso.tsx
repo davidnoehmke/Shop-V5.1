@@ -52,7 +52,7 @@ export default function VensoBrand() {
       <section className="venso-advice">
         <h2>Welches Licht passt zu deinem Aufbau?</h2>
         <p>Vergleiche den vorgesehenen Einsatz, die Montage und den empfohlenen Pflanzenabstand auf der Produktseite. Die Wattzahl allein beschreibt die Ausleuchtung nicht.</p>
-        <Link to="/collections/pflanzenbeleuchtung">Gesamte Pflanzenbeleuchtung ansehen →</Link>
+        <Link to="/pflanzenlicht-vergleich">Pflanzenlampen vergleichen →</Link>
       </section>
     </div>
   );
