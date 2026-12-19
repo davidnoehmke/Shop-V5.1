@@ -156,12 +156,12 @@ test('typed command changes the route without fetching, ordinary question still 
   const first = h.render();
   first.setInput('Bring mich zur Pflanzenlicht-Übersicht');
   await h.render().submit();
-  assert.equal(h.transitions[0], '/collections/pflanzenbeleuchtung');
+  assert.equal(h.transitions[0], '/welten/licht');
   assert.equal(h.requests.length, 0);
   assert.equal(first.historyRef.current[1].content, 'Geöffnet.');
   h.render().setInput('Welche Pflanzenlampe passt zu meiner Strelitzie?');
   await h.render().submit();
   assert.equal(h.transitions.length, 1);
-  assert.equal(h.requests[0].path, '/collections/pflanzenbeleuchtung');
+  assert.equal(h.requests[0].path, '/welten/licht');
   assert.match(h.requests[0].message, /Strelitzie/);
 });
