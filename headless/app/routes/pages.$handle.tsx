@@ -1,8 +1,10 @@
 import {useLoaderData, useLocation} from 'react-router';
 import type {Route} from './+types/pages.$handle';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
+import {isPlanterPage, planterSeo} from '~/lib/planter-seo';
 
 export const meta: Route.MetaFunction = ({data}) => {
+  if (data?.page && isPlanterPage(data.page.handle)) return planterSeo(data.page);
   return [{title: `${data?.page.seo?.title || data?.page.title || 'LEAFerservice'} | LEAFerservice`}];
 };
 
