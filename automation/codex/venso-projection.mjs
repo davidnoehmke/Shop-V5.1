@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
-import {toPublic,handle} from '../../supabase/functions/venso-landing-catalog/index.ts';
+import {toPublic,handle,recommendationAllowed} from '../../supabase/functions/venso-landing-catalog/index.ts';
 const id='venso-sunlite-xl-25w-led-pflanzenlampe',now=Date.now();
-const snapshot={handle:id,payload:{handle:id,status:'ACTIVE',publishedAt:'2026-01-01',title:'VENSO XL',vendor:'Venso',media:{nodes:[{mediaContentType:'IMAGE',image:{url:'https://cdn.shopify.com/test.jpg'}}]}}};
-const p=toPublic(snapshot,new Map([['lighting.rated_power_w',25],['lighting.ppfd_reference','460 µmol/m²/s bei 10 cm']]),now);
-assert.equal(p.watts,25);assert.equal(p.ppfd,'460 µmol/m²/s bei 10 cm');assert(!('minPrice' in p));assert(!('orderable' in p));assert.equal(toPublic({...snapshot,payload:{...snapshot.payload,status:'DRAFT'}},null,now),null);assert.equal(toPublic({...snapshot,handle:'other'},null,now),null);
+const gid='gid://shopify/Product/15546796278145';
+const approval={product_gid:gid,status:'trial',recommendation_allowed:true,image_allowed:false,valid_from:'2026-01-01',valid_until:new Date(now+10000).toISOString()};
+const snapshot={shopify_id:gid,handle:id,payload:{handle:id,status:'ACTIVE',publishedAt:'2026-01-01',title:'VENSO XL',vendor:'Venso',media:{nodes:[{mediaContentType:'IMAGE',image:{url:'https://cdn.shopify.com/test.jpg'}}]}}};
+const p=toPublic(snapshot,new Map([['lighting.rated_power_w',25],['lighting.ppfd_reference','460 µmol/m²/s bei 10 cm']]),now,approval);
+assert.equal(p.watts,25);assert.equal(p.image,null);assert.equal(toPublic(snapshot,null,now,{...approval,image_allowed:true,approved_image_url:'https://cdn.shopify.com/test.jpg'}).image,'https://cdn.shopify.com/test.jpg');assert.equal(toPublic(snapshot,null,now),null);assert.equal(toPublic(snapshot,null,now,{...approval,product_gid:'other'}),null);for(const status of ['pending','restricted','revoked'])assert.equal(recommendationAllowed({...approval,status},now),false);assert.equal(recommendationAllowed({...approval,valid_until:new Date(now).toISOString()},now),false);assert.equal(recommendationAllowed({...approval,valid_from:new Date(now+1000).toISOString()},now),false);assert.equal(p.ppfd,'460 µmol/m²/s bei 10 cm');assert(!('minPrice' in p));assert(!('orderable' in p));assert.equal(toPublic({...snapshot,payload:{...snapshot.payload,status:'DRAFT'}},null,now,approval),null);assert.equal(toPublic({...snapshot,handle:'other'},null,now),null);
 assert.equal((await handle(new Request('https://example.test',{headers:{origin:'https://bad.test'}}),{})).status,403);
 assert.equal((await handle(new Request('https://example.test',{method:'POST'}),{})).status,405);
 assert.equal((await handle(new Request('https://example.test'),{})).status,401);
