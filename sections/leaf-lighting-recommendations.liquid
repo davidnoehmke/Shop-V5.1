@@ -28,7 +28,10 @@
           assign card_title = block.settings.title_de
         endif
         assign card_title = card_title | default: lamp.title
-        assign card_image = block.settings.image | default: lamp_variant.featured_image | default: lamp.featured_image
+        assign card_image = block.settings.image | default: lamp_variant.featured_image
+        if card_image == blank and lamp.variants.size == 1
+          assign card_image = lamp.featured_image
+        endif
         assign image_alt = card_image.alt | default: card_title
         assign image_loading = 'lazy'
         if forloop.index <= 2
@@ -78,7 +81,7 @@
 {% endstylesheet %}
 {% schema %}
 {
-  "name": "Pflanzenlicht-Empfehlungen",
+  "name": "LEAF · Lichtempfehlungen",
   "enabled_on": { "templates": ["index"] },
   "max_blocks": 4,
   "settings": [
@@ -100,6 +103,6 @@
       ]
     }
   ],
-  "presets":[{"name":"Pflanzenlicht-Empfehlungen"}]
+  "presets":[{"name":"LEAF · Lichtempfehlungen"}]
 }
 {% endschema %}
