@@ -1,14 +1,15 @@
 import {Link, useLoaderData} from 'react-router';
 import {Image, Money} from '@shopify/hydrogen';
 import type {Route} from './+types/_index';
+import {HomeLightingHighlights} from '~/components/HomeLightingHighlights';
 import {LeafAtrium} from '~/components/LeafAtrium';
 import {loadEntryHomepage} from '~/lib/entry-home.server';
 import entryStyles from '~/styles/entry-gateway.css?url';
 
-// Keep the established home URL and metadata. This PR changes the entry UX only.
+// Keep the established home URL with descriptive search metadata.
 export const meta: Route.MetaFunction = () => [
-  {title: 'Substrate, Pflanzenlicht & Beratung | LEAFerservice'},
-  {name: 'description', content: 'LEAFerservice verbindet eigene Substratmischungen, einen Substrat-Konfigurator, Pflanzenlicht, Bew\u00e4sserung und Pflanzenwissen mit dem KI-Assistenten LEAF.'},
+  {title: 'LED-Pflanzenlampen & Pflanzenwohl | LEAFerservice'},
+  {name: 'description', content: 'Entdecke LED-Pflanzenlampen von VENSO, SANSI und weiteren Marken. Finde passendes Pflanzenlicht, individuelle Substrate und Beratung für deine Zimmerpflanzen.'},
 ];
 export const links: Route.LinksFunction = () => [{rel: 'stylesheet', href: entryStyles}];
 
@@ -17,7 +18,7 @@ export async function loader({context}: Route.LoaderArgs) {
 }
 
 export default function Homepage() {
-  const {substrateCollection} = useLoaderData<typeof loader>();
+  const {substrateCollection, lightingProducts} = useLoaderData<typeof loader>();
   const substrateProducts = substrateCollection?.products.nodes ?? [];
 
   function openLeafAssistant() {
@@ -28,21 +29,15 @@ export default function Homepage() {
     <main className="leafer-home leaf-homepage">
       <section className="leaf-home-entry" aria-labelledby="leaf-home-title">
         <div className="leaf-home-entry__copy">
-          <p className="page-eyebrow">LEAFerservice · Pflanzen besser verstehen</p>
-          <h1 id="leaf-home-title">Was braucht deine Pflanze?</h1>
+          <p className="page-eyebrow">LEAFerservice · Pflanzenwohl beginnt mit Licht</p>
+          <h1 id="leaf-home-title">Mach es dir grüner.</h1>
           <p className="leaf-home-entry__lead">
-            Starte mit deinem Ziel statt mit einem Produktregal. LEAF hilft dir bei der
-            Orientierung – oder du gehst direkt zu Substraten, Konfigurator und unseren
-            kuratierten Themenwelten.
+            Entdecke ausgewählte LED-Pflanzenlampen für deine Zimmerpflanzen – vom kleinen Pflanzenplatz bis zur großen Monstera. Ergänze dein Setup mit passenden Substraten, Gefäßen und Pflege.
           </p>
           <div className="leaf-home-entry__actions">
-            <button type="button" className="leaf-home-entry__assistant" onClick={openLeafAssistant}>
-              Frag LEAF
-            </button>
-            <Link to="/products/leafer-substrat-konfigurator" prefetch="intent">
-              Substrat konfigurieren
-            </Link>
-            <a href="#leaf-worlds">Welten entdecken</a>
+            <Link className="leaf-home-entry__assistant" to="/marken/venso" prefetch="intent">VENSO-Pflanzenlampen entdecken</Link>
+            <Link to="/pflanzenlicht-vergleich" prefetch="intent">Licht vergleichen</Link>
+            <button type="button" onClick={openLeafAssistant}>Frag LEAF</button>
           </div>
           <p className="leaf-home-entry__trust">
             Ohne Login nutzbar · Keine Werbe-Pop-ups · Beratung nur auf Wunsch · Shopify-Checkout
@@ -51,17 +46,19 @@ export default function Homepage() {
         <div className="leaf-home-entry__visual">
           <img
             className="leaf-home-entry__image"
-            src="/brand/homepage-hero.webp"
-            alt="Pflanzenplatz mit Monstera, Substratbestandteilen und Stecklingen"
-            width={1672}
-            height={941}
+            src="/brand/home-sunlite-xl.webp"
+            alt="VENSO SUNLiTE XL 25 W über einer Monstera im Einsatz"
+            width={768}
+            height={1024}
             fetchPriority="high"
           />
         </div>
       </section>
 
+      <HomeLightingHighlights locale="de" products={lightingProducts} />
+
       <nav className="leaf-mobile-shortcuts" aria-label="Schnelleinstieg in die Produktwelten">
-        <Link to="/collections/all" prefetch="intent">Shop entdecken <span aria-hidden="true">↗</span></Link>
+        <Link to="/marken/venso" prefetch="intent">VENSO-Pflanzenlampen <span aria-hidden="true">↗</span></Link>
         <Link to="/products/leafer-substrat-konfigurator" prefetch="intent">Substrat mischen <span aria-hidden="true">↗</span></Link>
         <Link to="/raumplaner-3d" prefetch="intent">Raum planen <span aria-hidden="true">↗</span></Link>
         <Link to="/search" prefetch="intent">Produkte finden <span aria-hidden="true">↗</span></Link>
@@ -81,12 +78,10 @@ export default function Homepage() {
       </section>
       <section className="leaf-home-substrate" aria-labelledby="leaf-substrate-title">
         <div className="leaf-home-substrate__intro">
-          <p className="page-eyebrow">Kernkompetenz · Substrate</p>
+          <p className="page-eyebrow">LEAFerservice Special · Substrat</p>
           <h2 id="leaf-substrate-title">Mischen, auswählen oder selbst konfigurieren.</h2>
           <p>
-            Unsere Substratwelt steht bewusst vor den Herstellerwelten: fertige LEAFerservice-
-            Mischungen, einzelne Komponenten und ein eigener 100-%-Mix führen direkt zum passenden
-            Aufbau.
+            Gesundes Pflanzenwachstum braucht neben passendem Licht auch einen passenden Wurzelraum. Wähle eine fertige Mischung oder konfiguriere dein eigenes Substrat.
           </p>
         </div>
 
