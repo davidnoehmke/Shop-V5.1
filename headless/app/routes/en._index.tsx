@@ -11,8 +11,11 @@ export async function loader({context}: Route.LoaderArgs) {
 }
 export const links: Route.LinksFunction = () => [{rel: 'stylesheet', href: entryStyles}];
 export const meta: Route.MetaFunction = () => [
-  {title: 'LED grow lights & plant care | LEAFerservice'},
-  {name: 'description', content: 'Discover LED grow lights from VENSO, SANSI and more. Find lighting, custom substrates and practical guidance for your indoor plants at LEAFerservice.'},
+  {title: 'LED Grow Lights for Houseplants | LEAFerservice'},
+  {name: 'description', content: 'Find LED grow lights for dark rooms, large Monstera and plant shelves. Compare VENSO, SANSI and other brands, and choose suitable potting mixes.'},
+  {property: 'og:title', content: 'LED Grow Lights for Houseplants | LEAFerservice'},
+  {property: 'og:description', content: 'Find LED grow lights for dark rooms, large Monstera and plant shelves. Compare VENSO, SANSI and other brands, and choose suitable potting mixes.'},
+  {property: 'og:type', content: 'website'},
 ];
 export default function EnglishHome() {
   const {lightingProducts} = useLoaderData<typeof loader>();
@@ -25,9 +28,9 @@ export default function EnglishHome() {
       <section className="leaf-home-entry" aria-labelledby="leaf-home-title-en">
         <div className="leaf-home-entry__copy">
           <p className="page-eyebrow">LEAFerservice · Plant wellbeing starts with light</p>
-          <h1 id="leaf-home-title-en">Make your world greener.</h1>
+          <h1 id="leaf-home-title-en">LED grow lights for houseplants</h1>
           <p className="leaf-home-entry__lead">
-            Discover carefully selected LED grow lights for your houseplants, from a small plant corner to a large Monstera. Complete your setup with the right substrates, pots and care.
+            LED grow lights for dark rooms, plant shelves and large houseplants such as Monstera or Ficus. Compare lights by location and plant needs, then find suitable potting mixes and planters.
           </p>
           <div className="leaf-home-entry__actions">
             <Link className="leaf-home-entry__assistant" to="/en/brands/venso" prefetch="intent">Explore VENSO grow lights</Link>
@@ -51,6 +54,19 @@ export default function EnglishHome() {
       </section>
 
       <HomeLightingHighlights locale="en" products={lightingProducts} />
+
+      <section className="leaf-quiet-advice" aria-label="Grow light and potting mix guides">
+        <div>
+          <h2>Find the right grow light and potting mix</h2>
+          <p>Start with the available daylight, plant size and leaf coverage. For the roots, choose a potting mix that matches your species, pot and watering routine.</p>
+        </div>
+        <div className="leaf-quiet-advice__actions">
+          <Link to="/en/blogs/leafers-nice2know-blog/pflanzenlampe-dunkler-raum-zimmerpflanzen" prefetch="intent">Grow lights for dark rooms →</Link>
+          <Link to="/en/blogs/leafers-nice2know-blog/pflanzenlicht-im-winter-led-abstand-dauer" prefetch="intent">Winter grow light duration and distance →</Link>
+          <Link to="/en/pages/anthurium-substrat" prefetch="intent">Best soil for Anthurium →</Link>
+        </div>
+      </section>
+
 
       <section className="leaf-home-substrate" aria-labelledby="leaf-substrate-title-en">
         <div className="leaf-home-substrate__intro">

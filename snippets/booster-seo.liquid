@@ -214,6 +214,13 @@ Title and Description
   disable_native_meta_fallback config flag (absent/false = feature on).
   strict2-safe: only standard loops/filters, no bracketed dynamic lookups.
 {%- endcomment -%}
+{%- comment -%}Reviewed native SEO fields are authoritative for the owner-approved SEO refresh. Preserve the Booster schema and other catalog rules.{%- endcomment -%}
+{%- assign leaf_reviewed_seo_handles = 'indoor-pflanzenwelt-planen-checkliste-licht-gefaess-substrat,pflanzenlampe-dunkler-raum-zimmerpflanzen,interieur-solution-pflanzenraum,interieur-begruenung-led-gefaess-substrat-pflanzen,pflanzenlampe-watt-ppf-ppfd-abstand-flaeche,pflanzenlicht-im-winter-led-abstand-dauer,trauermuecken-zimmerpflanzen-winter-loswerden,anthurium-substrat,venso-pflanzenlampen-kaufberatung,venso-sunlite-xl-25w-led-pflanzenlampe' | split: ',' -%}
+{%- if leaf_reviewed_seo_handles contains booster_item.handle -%}
+  {%- assign booster_title = "[shopify_seo_title]" -%}
+  {%- assign booster_desc = "[shopify_seo_description]" -%}
+{%- endif -%}
+
 {%- assign ba_secondary_market = false -%}
 {%- unless booster_config.disable_native_meta_fallback -%}
   {%- assign ba_primary_locale = '' -%}

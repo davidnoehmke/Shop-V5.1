@@ -8,8 +8,11 @@ import entryStyles from '~/styles/entry-gateway.css?url';
 
 // Keep the established home URL with descriptive search metadata.
 export const meta: Route.MetaFunction = () => [
-  {title: 'LED-Pflanzenlampen & Pflanzenwohl | LEAFerservice'},
-  {name: 'description', content: 'Entdecke LED-Pflanzenlampen von VENSO, SANSI und weiteren Marken. Finde passendes Pflanzenlicht, individuelle Substrate und Beratung für deine Zimmerpflanzen.'},
+  {title: 'LED-Pflanzenlampen für Zimmerpflanzen | LEAFerservice'},
+  {name: 'description', content: 'LED-Pflanzenlampen für dunkle Räume, große Monstera und Pflanzenregale. VENSO, SANSI und weitere Marken vergleichen, passende Substrate entdecken.'},
+  {property: 'og:title', content: 'LED-Pflanzenlampen für Zimmerpflanzen | LEAFerservice'},
+  {property: 'og:description', content: 'LED-Pflanzenlampen für dunkle Räume, große Monstera und Pflanzenregale. VENSO, SANSI und weitere Marken vergleichen, passende Substrate entdecken.'},
+  {property: 'og:type', content: 'website'},
 ];
 export const links: Route.LinksFunction = () => [{rel: 'stylesheet', href: entryStyles}];
 
@@ -30,9 +33,9 @@ export default function Homepage() {
       <section className="leaf-home-entry" aria-labelledby="leaf-home-title">
         <div className="leaf-home-entry__copy">
           <p className="page-eyebrow">LEAFerservice · Pflanzenwohl beginnt mit Licht</p>
-          <h1 id="leaf-home-title">Mach es dir grüner.</h1>
+          <h1 id="leaf-home-title">LED-Pflanzenlampen für Zimmerpflanzen</h1>
           <p className="leaf-home-entry__lead">
-            Entdecke ausgewählte LED-Pflanzenlampen für deine Zimmerpflanzen – vom kleinen Pflanzenplatz bis zur großen Monstera. Ergänze dein Setup mit passenden Substraten, Gefäßen und Pflege.
+            LED-Pflanzenlampen für dunkle Räume, Pflanzenregale und große Zimmerpflanzen wie Monstera oder Ficus. Vergleiche Leuchten nach Standort und Lichtbedarf und ergänze dein Setup mit passenden Substraten und Pflanzgefäßen.
           </p>
           <div className="leaf-home-entry__actions">
             <Link className="leaf-home-entry__assistant" to="/marken/venso" prefetch="intent">VENSO-Pflanzenlampen entdecken</Link>
@@ -56,6 +59,19 @@ export default function Homepage() {
       </section>
 
       <HomeLightingHighlights locale="de" products={lightingProducts} />
+
+      <section className="leaf-quiet-advice" aria-label="Pflanzenlicht- und Substrat-Ratgeber">
+        <div>
+          <h2>Welche Pflanzenlampe und welches Substrat passen?</h2>
+          <p>Wähle Pflanzenlicht nach Tageslicht, Pflanzenhöhe und Blattfläche. Stimme das Substrat auf Pflanzenart, Topf und Gießroutine ab.</p>
+        </div>
+        <div className="leaf-quiet-advice__actions">
+          <Link to="/blogs/leafers-nice2know-blog/pflanzenlampe-dunkler-raum-zimmerpflanzen" prefetch="intent">Pflanzenlampen für dunkle Räume →</Link>
+          <Link to="/blogs/leafers-nice2know-blog/pflanzenlicht-im-winter-led-abstand-dauer" prefetch="intent">Pflanzenlicht im Winter: Dauer und Abstand →</Link>
+          <Link to="/pages/anthurium-substrat" prefetch="intent">Anthurium-Substrat auswählen →</Link>
+        </div>
+      </section>
+
 
       <nav className="leaf-mobile-shortcuts" aria-label="Schnelleinstieg in die Produktwelten">
         <Link to="/marken/venso" prefetch="intent">VENSO-Pflanzenlampen <span aria-hidden="true">↗</span></Link>
