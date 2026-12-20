@@ -1,0 +1,105 @@
+{%- liquid
+  assign is_de = false
+  if request.locale.iso_code == 'de'
+    assign is_de = true
+  endif
+  assign heading = section.settings.heading_en
+  assign intro = section.settings.intro_en
+  if is_de
+    assign heading = section.settings.heading_de
+    assign intro = section.settings.intro_de
+  endif
+-%}
+<section class="page-width leaf-lighting-recommendations" aria-labelledby="LightingRecommendations-{{ section.id }}">
+  <header class="leaf-lighting-recommendations__head">
+    <h2 id="LightingRecommendations-{{ section.id }}">{{ heading | escape }}</h2>
+    {% if intro != blank %}<p>{{ intro | escape }}</p>{% endif %}
+  </header>
+  <div class="leaf-lighting-recommendations__grid">
+    {% for block in section.blocks %}
+      {% liquid
+        assign lamp = block.settings.product
+        assign lamp_variant = lamp.selected_or_first_available_variant
+        if block.settings.variant_sku != blank
+          assign lamp_variant = lamp.variants | where: 'sku', block.settings.variant_sku | first
+        endif
+        assign card_title = block.settings.title_en
+        if is_de
+          assign card_title = block.settings.title_de
+        endif
+        assign card_title = card_title | default: lamp.title
+        assign card_image = block.settings.image | default: lamp_variant.featured_image | default: lamp.featured_image
+        assign image_alt = card_image.alt | default: card_title
+        assign image_loading = 'lazy'
+        if forloop.index <= 2
+          assign image_loading = 'eager'
+        endif
+      %}
+      {% if lamp != blank and lamp_variant != blank %}
+        <article class="leaf-lighting-recommendations__card" {{ block.shopify_attributes }}>
+          <a class="leaf-lighting-recommendations__link" href="{% render 'leaf-localized-url', url: lamp_variant.url %}">
+            {% if card_image != blank %}
+              <div class="leaf-lighting-recommendations__media">
+                {{ card_image | image_url: width: 720 | image_tag: widths: '240, 360, 480, 640, 720', sizes: '(min-width: 860px) 25vw, 48vw', loading: image_loading, alt: image_alt }}
+              </div>
+            {% endif %}
+            <div class="leaf-lighting-recommendations__copy">
+              <h3>{{ card_title | escape }}</h3>
+              <strong class="leaf-lighting-recommendations__price">{{ lamp_variant.price | money }}</strong>
+              {% unless lamp_variant.available %}
+                <span class="leaf-lighting-recommendations__availability">{{ 'product.sold_out' | t }}</span>
+              {% endunless %}
+              <span class="leaf-lighting-recommendations__cta">{{ 'product.card.view_details' | t }} <span aria-hidden="true">→</span></span>
+            </div>
+          </a>
+        </article>
+      {% endif %}
+    {% endfor %}
+  </div>
+</section>
+{% stylesheet %}
+  .leaf-lighting-recommendations{padding-block:clamp(1.25rem,3vw,2.4rem)}
+  .leaf-lighting-recommendations__head{margin-bottom:1.15rem}
+  .leaf-lighting-recommendations__head h2{margin:0;font-size:clamp(1.45rem,2.5vw,2rem);line-height:1.2}
+  .leaf-lighting-recommendations__head p{margin:.5rem 0 0;color:var(--muted,var(--text));line-height:1.5;max-width:62ch}
+  .leaf-lighting-recommendations__grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem}
+  .leaf-lighting-recommendations__card{min-width:0;border:1px solid var(--border,#dce1d6);border-radius:var(--radius,.5rem);overflow:hidden;background:var(--background,#f7f6ef)}
+  .leaf-lighting-recommendations__link{display:flex;flex-direction:column;height:100%;padding:.75rem;color:inherit;text-decoration:none}
+  .leaf-lighting-recommendations__media{aspect-ratio:1;display:grid;place-items:center;overflow:hidden;background:var(--surface,#edeee5)}
+  .leaf-lighting-recommendations__media img{display:block;width:100%;height:100%;object-fit:contain}
+  .leaf-lighting-recommendations__copy{display:flex;flex:1;flex-direction:column;gap:.45rem;padding:.75rem .1rem .1rem}
+  .leaf-lighting-recommendations__copy h3{margin:0;font-size:1rem;line-height:1.35;overflow-wrap:anywhere}
+  .leaf-lighting-recommendations__price{font-size:1.1rem;line-height:1.35}
+  .leaf-lighting-recommendations__availability{font-size:.875rem}
+  .leaf-lighting-recommendations__cta{display:block;margin-top:auto;padding-top:.45rem;font-weight:650;text-decoration:underline;text-underline-offset:3px;color:var(--accent,var(--text))}
+  .leaf-lighting-recommendations__link:focus-visible{outline:2px solid currentColor;outline-offset:-3px}
+  @media(max-width:859px){.leaf-lighting-recommendations__grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}}
+  @media(max-width:480px){.leaf-lighting-recommendations__link{padding:.55rem}.leaf-lighting-recommendations__copy{padding:.6rem 0 0}.leaf-lighting-recommendations__copy h3{font-size:.9rem}.leaf-lighting-recommendations__cta{font-size:.85rem}}
+{% endstylesheet %}
+{% schema %}
+{
+  "name": "Pflanzenlicht-Empfehlungen",
+  "enabled_on": { "templates": ["index"] },
+  "max_blocks": 4,
+  "settings": [
+    {"type":"text","id":"heading_de","label":"Überschrift DE","default":"Unsere Pflanzenlicht-Empfehlungen"},
+    {"type":"text","id":"heading_en","label":"Heading EN","default":"Our grow light recommendations"},
+    {"type":"text","id":"intro_de","label":"Einleitung DE","default":"Passendes Licht für Zimmerpflanzen und größere Pflanzensetups."},
+    {"type":"text","id":"intro_en","label":"Intro EN","default":"Lighting for houseplants and larger growing setups."}
+  ],
+  "blocks": [
+    {
+      "type":"lamp",
+      "name":"Pflanzenlampe",
+      "settings":[
+        {"type":"product","id":"product","label":"Produkt"},
+        {"type":"text","id":"variant_sku","label":"Varianten-SKU (optional)","info":"Wählt eine konkrete Variante mit ihrem aktuellen Preis und Produktlink."},
+        {"type":"image_picker","id":"image","label":"Variantenbild (optional)"},
+        {"type":"text","id":"title_de","label":"Produkttitel DE (optional)"},
+        {"type":"text","id":"title_en","label":"Product title EN (optional)"}
+      ]
+    }
+  ],
+  "presets":[{"name":"Pflanzenlicht-Empfehlungen"}]
+}
+{% endschema %}
