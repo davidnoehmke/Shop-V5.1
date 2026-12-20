@@ -214,6 +214,14 @@ Title and Description
   disable_native_meta_fallback config flag (absent/false = feature on).
   strict2-safe: only standard loops/filters, no bracketed dynamic lookups.
 {%- endcomment -%}
+{%- comment -%}Layout identifies the reviewed resources by exact type and normalized handle.
+  Prefer localized Shopify metadata, independent of Booster's configured locale fallback.
+{%- endcomment -%}
+{%- if leaf_reviewed_seo -%}
+  {%- assign booster_title = "[shopify_seo_title]" -%}
+  {%- assign booster_desc = "[shopify_seo_description]" -%}
+{%- endif -%}
+
 {%- assign ba_secondary_market = false -%}
 {%- unless booster_config.disable_native_meta_fallback -%}
   {%- assign ba_primary_locale = '' -%}
@@ -227,16 +235,8 @@ Title and Description
 
 {%- comment -%}booster:title:start{%- endcomment -%}
 {%- comment -%}
-  Booster's snippet is injected first in <head>, so the <title> it emits is the
-  one Google uses. When meta optimization is ON (booster_title present) we ALWAYS
-  emit our optimized title: gating it would throw away the optimization the
-  merchant pays for and let the theme's title win, a regression. We gate ONLY the
-  non-optimized emissions (secondary-market passthrough and the meta-off
-  page_title fallback), which merely echo the theme's own title and would
-  otherwise add a redundant duplicate. booster_config.theme_has_native_title is
-  set server-side from a stable homepage check; absent/false means "emit as
-  before". A residual duplicate under meta-ON is resolved by removing the THEME's
-  tag, not ours.
+  The layout owns the title on explicitly flagged routes.
+  On other routes retain optimized Booster metadata and localized Shopify fallback.
 {%- endcomment -%}
 {%- if ba_secondary_market -%}
   {%- comment -%} Secondary market: serve the native translated title untouched, unless the theme already emits its own. {%- endcomment -%}
@@ -254,7 +254,7 @@ Title and Description
   {%- assign booster_title = booster_title | replace : "[shop_name]", shop.name -%}
   {%- assign booster_title = booster_title | replace: "[author]", booster_item.author -%}
   {%- assign booster_title = booster_title | replace : "[shopify_seo_title]", page_title -%}
-  <title>{{ booster_title | escape_once }}</title>
+  {%- unless leaf_emits_native_title -%}<title>{{ booster_title | escape_once }}</title>{%- endunless -%}
 {%- else -%}
   {%- comment -%} No Booster-managed title (meta off): emit the default page_title only when the theme is not already outputting its own, else we duplicate it. {%- endcomment -%}
   {%- unless leaf_emits_native_title -%}
@@ -281,10 +281,8 @@ Title and Description
 
 {%- comment -%}booster:desc:start{%- endcomment -%}
 {%- comment -%}
-  Same policy for the meta description: when meta is ON we always emit the
-  Booster-optimized description (it wins, first in <head>); we gate only the
-  non-optimized secondary-market and fallback emissions so they don't duplicate
-  the theme's own description.
+  The layout owns the description on explicitly flagged routes.
+  Do not suppress verification or JSON-LD when native metadata is emitted.
 {%- endcomment -%}
 {%- if ba_secondary_market -%}
   {%- comment -%} Secondary market: serve the native translated description untouched, unless the theme already emits its own. {%- endcomment -%}
@@ -301,7 +299,7 @@ Title and Description
   {%- assign booster_desc = booster_desc | replace: "[author]", booster_item.author -%}
   {%- assign booster_desc = booster_desc | strip_html | truncate: 250  -%}
   {%- assign booster_desc = booster_desc | replace : "[shopify_seo_description]", page_description | strip | strip_newlines | escape_once -%}
-  <meta name="description" content="{{ booster_desc | strip | strip_newlines | escape_once }}" />
+  {%- unless leaf_emits_native_description -%}<meta name="description" content="{{ booster_desc | strip | strip_newlines | escape_once }}" />{%- endunless -%}
 {%- else -%}
   {%- comment -%} No Booster-managed description (meta off): emit the default only when the theme is not already outputting its own. {%- endcomment -%}
   {%- unless leaf_emits_native_description -%}<meta name="description" content="{{ page_description | strip | strip_newlines | escape_once }}" />{%- endunless -%}
@@ -319,7 +317,11 @@ Organization and Website Schema Markup
 
 {%- assign logo_url = booster_config.company_logo_url -%}
 
+{%- comment -%}The native homepage layout emits the canonical Organization with Booster details.
+  Retain this legacy block for callers without native homepage ownership.
+{%- endcomment -%}
 {%- if template.name == 'index' or template == "index" -%}
+{%- unless leaf_emits_native_organization -%}
 <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -343,6 +345,7 @@ Organization and Website Schema Markup
     }
   }
 </script>
+{%- endunless -%}
 {%- endif -%}
 
 <script type="application/ld+json">
