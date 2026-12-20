@@ -67,12 +67,13 @@ test('dedicated mixer supports bounded auto-balance and visual drag ordering', (
   assert.match(liquid, /data-order=/);
   // Preserve the storefront's core hierarchy without binding it to a generated app section ID.
   const activeSections = index.order.filter(id => !index.sections[id].disabled);
-  assert.deepEqual(activeSections.map(id => index.sections[id].type), ['leaf-conversion-home', 'leaf-botanical-room', 'apps', 'leaf-led-home-finder', 'home-guides']);
-  assert.equal(activeSections[0], 'leaf_conversion');
-  assert.equal(activeSections[1], 'leaf_worlds');
-  assert.equal(activeSections[3], 'leaf_led_finder');
-  assert.equal(activeSections[4], 'home_guides');
-  const reviews = index.sections[activeSections[2]];
+  assert.deepEqual(activeSections.map(id => index.sections[id].type), ['leaf-lighting-recommendations', 'leaf-conversion-home', 'leaf-botanical-room', 'apps', 'leaf-led-home-finder', 'home-guides']);
+  assert.equal(activeSections[0], 'leaf_lighting_recommendations');
+  assert.equal(activeSections[1], 'leaf_conversion');
+  assert.equal(activeSections[2], 'leaf_worlds');
+  assert.equal(activeSections[4], 'leaf_led_finder');
+  assert.equal(activeSections[5], 'home_guides');
+  const reviews = index.sections[activeSections[3]];
   assert.ok(reviews.block_order.some(id => {
     const block = reviews.blocks[id];
     return block && block.disabled !== true && /^shopify:\/\/apps\/loox-reviews\/blocks\/loox-testimonial-carousel-section\//.test(block.type);
@@ -415,4 +416,29 @@ test('Shopify plant-photo portal remains opt-in, secure and translated', () => {
     assert.ok(data.shop_assistant.photo_portal_note);
   }
   assert.match(snippet, /data-assistant-action-photo hidden aria-hidden="true" tabindex="-1"/);
+});
+
+test('homepage lighting recommendations resolve four specific variants without simulated sale prices', () => {
+  const index = JSON.parse(fs.readFileSync('templates/index.json', 'utf8').replace(/^\/\*[\s\S]*?\*\/\s*/, ''));
+  const shelf = index.sections.leaf_lighting_recommendations;
+  assert.equal(index.order[0], 'leaf_lighting_recommendations');
+  assert.notEqual(shelf.disabled, true);
+  assert.deepEqual(shelf.block_order, ['xl_white', 'xl_grey', 'floris', 'bloom']);
+  assert.deepEqual(shelf.block_order.map(id => {
+    const { product, variant_sku } = shelf.blocks[id].settings;
+    return [product, variant_sku];
+  }), [
+    ['venso-sunlite-xl-25w-led-pflanzenlampe', 'E504199'],
+    ['venso-sunlite-xl-25w-led-pflanzenlampe', 'E504 198'],
+    ['neusius-floris-grow-150w-vollspektrum-pflanzenlampe', 'N1500WN'],
+    ['neusius-led-bloom-20w-3500k-pflanzenleuchte', 'KB-20']
+  ]);
+  assert.match(shelf.blocks.xl_white.settings.image, /weiss-original/);
+  assert.match(shelf.blocks.xl_grey.settings.image, /grau-original/);
+  const liquid = fs.readFileSync('sections/leaf-lighting-recommendations.liquid', 'utf8');
+  assert.match(liquid, /lamp\.variants \| where: 'sku', block\.settings\.variant_sku/);
+  assert.match(liquid, /lamp_variant\.price \| money/);
+  assert.match(liquid, /leaf-localized-url', url: lamp_variant\.url/);
+  assert.match(liquid, /block\.settings\.image/);
+  assert.doesNotMatch(liquid, /compare_at_price|<s>|<del>|349[.,]99|110[.,]00/);
 });
