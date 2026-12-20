@@ -9,6 +9,61 @@
  */
 {
   "sections": {
+    "leaf_lighting_recommendations": {
+      "type": "leaf-lighting-recommendations",
+      "blocks": {
+        "xl_white": {
+          "type": "lamp",
+          "settings": {
+            "product": "venso-sunlite-xl-25w-led-pflanzenlampe",
+            "variant_sku": "E504199",
+            "image": "shopify://shop_images/venso-sunlite-xl-25w-weiss-original-20261026_fed6df5b-4b2f-4fe6-abcb-681780983494.jpg",
+            "title_de": "VENSO SUNLiTE XL 25W – Weiß",
+            "title_en": "VENSO SUNLiTE XL 25W – White"
+          }
+        },
+        "xl_grey": {
+          "type": "lamp",
+          "settings": {
+            "product": "venso-sunlite-xl-25w-led-pflanzenlampe",
+            "variant_sku": "E504 198",
+            "image": "shopify://shop_images/venso-sunlite-xl-25w-grau-original-20261026_91d4dc26-c447-4e21-b5e3-1230daeda081.jpg",
+            "title_de": "VENSO SUNLiTE XL 25W – Grau",
+            "title_en": "VENSO SUNLiTE XL 25W – Grey"
+          }
+        },
+        "floris": {
+          "type": "lamp",
+          "settings": {
+            "product": "neusius-floris-grow-150w-vollspektrum-pflanzenlampe",
+            "variant_sku": "N1500WN",
+            "title_de": "NEUSIUS FLORIS Grow 150W",
+            "title_en": "NEUSIUS FLORIS Grow 150W"
+          }
+        },
+        "bloom": {
+          "type": "lamp",
+          "settings": {
+            "product": "neusius-led-bloom-20w-3500k-pflanzenleuchte",
+            "variant_sku": "KB-20",
+            "title_de": "NEUSIUS BLOOM 20W",
+            "title_en": "NEUSIUS BLOOM 20W"
+          }
+        }
+      },
+      "block_order": [
+        "xl_white",
+        "xl_grey",
+        "floris",
+        "bloom"
+      ],
+      "settings": {
+        "heading_de": "Unsere Pflanzenlicht-Empfehlungen",
+        "heading_en": "Our grow light recommendations",
+        "intro_de": "Passendes Licht für Zimmerpflanzen und größere Pflanzensetups.",
+        "intro_en": "Lighting for houseplants and larger growing setups."
+      }
+    },
     "leaf_conversion": {
       "type": "leaf-conversion-home",
       "blocks": {
@@ -348,6 +403,7 @@
     }
   },
   "order": [
+    "leaf_lighting_recommendations",
     "leaf_conversion",
     "leaf_worlds",
     "1796347726f7fb4517",
