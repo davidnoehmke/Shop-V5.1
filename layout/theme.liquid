@@ -1,13 +1,39 @@
 <!doctype html>
 <html lang="{{ request.locale.iso_code }}">
   <head>
- {% comment %}Tapita SEO Schema{% endcomment %}{%- include 'tapita-seo-schema' -%} 
+{% comment %}Native SEO is authoritative only for the homepage and the ten owner-reviewed resources.
+  Keep exact, type-specific matches; article.handle may include its blog prefix.
+  Tapita's include only supplies metadata overrides, so exclude these resources from it.
+{% endcomment %}
+{% assign leaf_reviewed_seo = false %}
+{% case request.page_type %}
+  {% when 'article' %}
+    {% assign leaf_reviewed_articles = 'indoor-pflanzenwelt-planen-checkliste-licht-gefaess-substrat,pflanzenlampe-dunkler-raum-zimmerpflanzen,interieur-solution-pflanzenraum,interieur-begruenung-led-gefaess-substrat-pflanzen,pflanzenlampe-watt-ppf-ppfd-abstand-flaeche,pflanzenlicht-im-winter-led-abstand-dauer,trauermuecken-zimmerpflanzen-winter-loswerden' | split: ',' %}
+    {% assign leaf_article_handle = article.handle | split: '/' | last %}
+    {% if leaf_reviewed_articles contains leaf_article_handle %}
+      {% assign leaf_reviewed_seo = true %}
+    {% endif %}
+  {% when 'page' %}
+    {% assign leaf_reviewed_pages = 'anthurium-substrat,venso-pflanzenlampen-kaufberatung' | split: ',' %}
+    {% if leaf_reviewed_pages contains page.handle %}
+      {% assign leaf_reviewed_seo = true %}
+    {% endif %}
+  {% when 'product' %}
+    {% if product.handle == 'venso-sunlite-xl-25w-led-pflanzenlampe' %}
+      {% assign leaf_reviewed_seo = true %}
+    {% endif %}
+{% endcase %}
+{% unless request.page_type == 'index' or leaf_reviewed_seo %}
+  {%- include 'tapita-seo-schema' -%}
+{% endunless %}
 
 {% assign leaf_emits_native_title = false %}
 {% assign leaf_emits_native_description = false %}
+{% assign leaf_emits_native_organization = false %}
 {% if request.page_type == 'index' %}
   {% assign leaf_emits_native_title = true %}
   {% assign leaf_emits_native_description = true %}
+  {% assign leaf_emits_native_organization = true %}
 {% elsif request.page_type == 'page' %}
   {% case template.suffix %}
     {% when 'grow-calendar', 'nature-explorer' %}
@@ -15,9 +41,12 @@
       {% assign leaf_emits_native_description = true %}
   {% endcase %}
 {% endif %}
-{% unless leaf_emits_native_title %}
+{% comment %}Restore verification and schema on the homepage; Booster must not emit duplicate native metadata.
+  Keep the existing Grow Calendar and Nature Explorer include exclusions.
+{% endcomment %}
+{% if request.page_type == 'index' or leaf_emits_native_title == false %}
   {% include 'booster-seo' %}
-{% endunless %}
+{% endif %}
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="theme-color" content="{{ settings.accent_color }}">
@@ -38,7 +67,7 @@
       assign collection_seo_title = blank
       assign collection_seo_description = blank
 
-      if request.page_type == 'product'
+      if request.page_type == 'product' and leaf_reviewed_seo == false
         assign product_seo_title = product.metafields.custom.seo_title.value
         assign product_seo_description = product.metafields.custom.seo_description.value
         if product_seo_title != blank
@@ -95,6 +124,7 @@
       if organization_logo == blank
         assign organization_logo = shop.brand.square_logo
       endif
+      assign leaf_booster_config = shop.metafields.booster_apps_seo.config.value
     %}
 
     {% if request.page_type == 'index' %}
@@ -108,7 +138,19 @@
           "logo": {
             "@type": "ImageObject",
             "url": {{ organization_logo | image_url: width: 1200 | prepend: 'https:' | json }}
-          }{% endif %}
+          }{% elsif leaf_booster_config.google_snippets_enabled and leaf_booster_config.company_logo_url != blank %},
+          "logo": {"@type": "ImageObject", "url": {{ leaf_booster_config.company_logo_url | json }}}{% endif %}{% if leaf_booster_config.google_snippets_enabled %},
+          "description": {{ shop.description | json }}{% if leaf_booster_config.same_as != blank %},
+          "sameAs": {{ leaf_booster_config.same_as | json }}{% endif %}{% if shop.phone != blank %},
+          "telephone": {{ shop.phone | json }}{% endif %}{% if shop.address.street != blank %},
+          "address": {
+            "@type": "PostalAddress",
+            "streetAddress": {{ shop.address.street | json }},
+            "addressLocality": {{ shop.address.city | json }},
+            "addressRegion": {{ shop.address.province | json }},
+            "postalCode": {{ shop.address.zip | json }},
+            "addressCountry": {{ shop.address.country_code | default: 'DE' | json }}
+          }{% endif %}{% endif %}
         }
       </script>
     {% endif %}
