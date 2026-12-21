@@ -1665,7 +1665,7 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
           const response = await fetch(this.endpoint, {
             method: 'POST',
             headers: { 'content-type': 'application/json' },
-            signal: AbortSignal.timeout(15000),
+            signal: AbortSignal.timeout(45000),
             body: JSON.stringify({
               message: requestMessage,
               images: images.map((image) => image.dataUrl),
