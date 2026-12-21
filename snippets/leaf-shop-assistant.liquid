@@ -677,6 +677,7 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
         this.voiceStatus = this.querySelector('[data-assistant-voice-status]');
         this.endpoint = this.dataset.endpoint || '';
         this.storageKey = this.dataset.storageKey || 'leafer-assistant-session-v1';
+        this.panelStorageKey = this.storageKey + ':panel-open';
         this.history = this.restoreHistory();
         this.introduce();
 
@@ -686,7 +687,7 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
         // Photo input remains disabled until explicitly re-enabled by the owner.
 
 
-        this.closeButton?.addEventListener('click', () => this.close());
+        this.closeButton?.addEventListener('click', () => { this.stopVoice(); this.close(); });
         this.minimizeButton?.addEventListener('click', () => this.close());
         const advisor = document.getElementById('LeafAdvisor');
         if (advisor) {
@@ -714,6 +715,11 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
           });
         });
         this.restoreVisibleHistory();
+        // A Liquid navigation creates a new document. Restore the panel without
+        // stealing focus or starting the microphone from the saved UI state.
+        try {
+          if (sessionStorage.getItem(this.panelStorageKey) === '1') this.open(false);
+        } catch {}
         this.voicePageLink = (event) => {
           if (!this.voiceMode || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
           const link = event.composedPath().find(node => node instanceof HTMLAnchorElement);
@@ -739,7 +745,7 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
           });
         });
         this.addEventListener('keydown', (event) => {
-          if (event.key === 'Escape' && this.dialog?.open) this.close();
+          if (event.key === 'Escape' && this.dialog?.open) { this.stopVoice(); this.close(); }
         });
       }
 
@@ -1174,7 +1180,10 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
             this.voiceFallback = true;
           }
         }
-        if (!this.recognition) return;
+        if (!this.recognition) {
+          if (this.voiceStatus) this.voiceStatus.textContent = this.dataset.voiceUnavailable || this.dataset.error || '';
+          return;
+        }
         this.voiceFallback = true;
         this.voiceMode = true;
         this.updateVoiceButton();
@@ -1565,6 +1574,7 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
         if (!this.dialog?.open) this.dialog?.show();
         this.classList.add('is-open');
         this.trigger?.setAttribute('aria-expanded', 'true');
+        try { sessionStorage.setItem(this.panelStorageKey, '1'); } catch {}
         this.updateVoiceButton();
         if (focusInput && !this.voiceMode) {
           window.setTimeout(() => { if (this.dialog?.open) this.input?.focus(); }, 20);
@@ -1575,6 +1585,7 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
         if (this.dialog?.open) this.dialog.close();
         this.classList.remove('is-open');
         this.trigger?.setAttribute('aria-expanded', 'false');
+        try { sessionStorage.removeItem(this.panelStorageKey); } catch {}
         this.updateVoiceButton();
         this.trigger?.focus();
       }
@@ -1654,6 +1665,7 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
           const response = await fetch(this.endpoint, {
             method: 'POST',
             headers: { 'content-type': 'application/json' },
+            signal: AbortSignal.timeout(15000),
             body: JSON.stringify({
               message: requestMessage,
               images: images.map((image) => image.dataUrl),
