@@ -269,7 +269,56 @@
       "card_2_title": "Grupuj komponenty",
       "card_2_text": "Używaj dopasowanych zestawów, gdy kilka elementów ma bezpośrednio do siebie pasować.",
       "card_3_title": "Decydować indywidualnie",
-      "card_3_text": "Dalej porównuj produkty oświetleniowe i do wnętrz pojedynczo i uzupełniaj je w sposób celowy."
+      "card_3_text": "Dalej porównuj produkty oświetleniowe i do wnętrz pojedynczo i uzupełniaj je w sposób celowy.",
+      "eyebrow": "Rozwiązanie 04 · Pełna konfiguracja",
+      "heading": "Roślina nigdy nie stoi sama. Zaplanuj całą przestrzeń wokół niej."
+    },
+    "nav_label": "Obszary rozwiązań",
+    "trust_label": "Zalety",
+    "trust_1": "Produkty i ceny bezpośrednio z Shopify",
+    "trust_2": "Planowanie i ścieżka zakupowa w jednym sklepie",
+    "trust_3": "Konsultacja pozostaje opcjonalna",
+    "wurzelraum": {
+      "eyebrow": "Rozwiązanie 01 · Przestrzeń korzeniowa",
+      "heading": "Odpowiednie podłoże zaczyna się od funkcji korzeni.",
+      "text": "Wybierz gotową mieszankę, sam skomponuj swój przepis lub porównaj poszczególne składniki. Dzięki temu zaczniesz od potrzeb rośliny, a nie od worka ziemi.",
+      "primary": "Konfiguracja podłoża",
+      "secondary": "Gotowe mieszanki",
+      "tertiary": "Zobacz składniki",
+      "card_1_title": "Skonfiguruj samodzielnie",
+      "card_1_text": "Wybierz profil rośliny i ilość lub celowo połącz do czterech składników.",
+      "card_2_title": "Gotowy do natychmiastowego użycia",
+      "card_2_text": "Gotowe mieszanki specjalistyczne dla typowych profili roślin bez dodatkowego etapu konfiguracji.",
+      "card_3_title": "Pojedyncze komponenty",
+      "card_3_text": "Świadomie wybierać i rozumieć zastosowanie pumeksu, perlitu, kory sosnowej oraz pozostałych składników."
+    },
+    "light": {
+      "eyebrow": "Rozwiązanie 02 · Światło roślinne",
+      "heading": "Nie kupuj już więcej watów. Wybierz odpowiednie światło do danego miejsca.",
+      "text": "Kluczowe są: roślina, oświetlana powierzchnia, odległość i montaż. Porównaj lampy w kontekście swojego pomieszczenia, a następnie przejdź bezpośrednio do odpowiednich produktów.",
+      "primary": "Zobacz lampki roślinne",
+      "secondary": "Rozpocznij konsultację świetlną",
+      "tertiary": "Planowanie przestrzeni i oświetlenia",
+      "card_1_title": "Wybierz bezpośrednio",
+      "card_1_text": "Porównaj lampy do roślin według zastosowania i dostępnej konfiguracji i zamów je od razu.",
+      "card_2_title": "Zawęź zapotrzebowanie",
+      "card_2_text": "Przed wyborem produktu wyjaśnić z doradcą oświetleniowym kwestie lokalizacji, przeznaczenia i montażu.",
+      "card_3_title": "Planować w przestrzeni",
+      "card_3_text": "Traktować światło jako część całego zestawu roślinnego, a nie jako odizolowane akcesorium."
+    },
+    "vessels": {
+      "eyebrow": "Rozwiązanie 03 · Naczynia & zaopatrzenie",
+      "heading": "Naczynie, doprowadzenie wody i pielęgnacja muszą do siebie pasować.",
+      "text": "Doniczka to nie tylko dekoracja. Pojemność, odpływ, nawadnianie i przestrzeń dla korzeni wspólnie decydują o tym, jak dobrze całe rozwiązanie sprawdzi się w codziennym użytkowaniu.",
+      "primary": "Zobacz doniczki",
+      "secondary": "Pielęgnacja i podlewanie",
+      "tertiary": "Odkryj zestawy",
+      "card_1_title": "Odpowiednie naczynie",
+      "card_1_text": "Wybierz pojemniki i systemy do roślin według przestrzeni mieszkalnej, przestrzeni korzeniowej i zastosowania.",
+      "card_2_title": "Woda & pielęgnacja",
+      "card_2_text": "Uzupełnić o akcesoria do nawadniania i pielęgnacji zgodnie z konkretnym zadaniem.",
+      "card_3_title": "Uruchom zsynchronizowany start",
+      "card_3_text": "Używaj zestawów, gdy kilka elementów ma bezpośrednio pasować do siebie jako wspólny projekt."
     }
   },
   "visual_shop": {
@@ -557,7 +606,30 @@
     "payment_available": "Dostępne przy finalizacji zamówienia",
     "support": "Obsługa klienta",
     "support_help": "Kontakt i pomoc w serwisie",
-    "sphagnum": "Mech torfowiec – do sadzonek i roślin z rodziny Araceae"
+    "sphagnum": "Mech torfowiec – do sadzonek i roślin z rodziny Araceae",
+    "about": "O nas",
+    "solutions": "Znaleźć rozwiązanie",
+    "substrate_plan": "Planowanie podłoża",
+    "interior_plan": "Zaplanować wnętrze",
+    "plants_rooms": "Rośliny & przestrzenie",
+    "interior": "Rozwiązania wnętrzarskie",
+    "planters": "Naczynia do roślin",
+    "substrate_roots": "Podłoże & korzenie",
+    "ready_mix": "Gotowe podłoża",
+    "ingredients": "Składniki & dodatki",
+    "custom_mix": "Zaplanuj własną mieszankę",
+    "ingredient_guide": "Zrozumienie składników podłoża",
+    "propagation_care": "Hodowla i pielęgnacja",
+    "care": "Pielęgnacja roślin & akcesoria",
+    "supports": "Podpory do pnączy",
+    "knowledge": "Wiedza i pomoc",
+    "contact": "Kontakt i oddzwon",
+    "search": "Szukam",
+    "legal": "Stopka redakcyjna",
+    "terms": "Warunki użytkowania",
+    "privacy": "Polityka prywatności",
+    "refund": "Zwroty i refundacje",
+    "shipping": "Polityka wysyłki"
   },
   "lighting_configurator": {
     "eyebrow": "Oświetlenie roślin jako system",
@@ -778,7 +850,14 @@
     "format_other": "Inne produkty",
     "result_count": "Wyświetlane produkty: [count]",
     "scope_bulb": "Źródło światła do odpowiedniej, wymaganej oddzielnie oprawki.",
-    "scope_tube": "Rurka T8 z zapasowym zapalnikiem. Odpowiednia oprawka jest wymagana oddzielnie."
+    "scope_tube": "Rurka T8 z zapasowym zapalnikiem. Odpowiednia oprawka jest wymagana oddzielnie.",
+    "scope_tube_set": "Rurka(i) i oprawka w zestawie. Kabel zasilający do źródła prądu nie jest dołączony; przeznaczone do montażu na stałe.",
+    "scope_pendant_set": "W zestawie żarówka Vita oraz oprawka podwieszana z tekstylnym przewodem. Brak dodatkowego abażura.",
+    "scope_set": "Zestaw lampy roślinnej z uchwytem lub podstawką. Wariant wykonania i akcesoria wymienione w zakresie dostawy.",
+    "scope_fixture": "Lampa do roślin. Montaż, podłączenie i akcesoria – patrz zakres dostawy.",
+    "scope_bar": "W zestawie listwa LED i mały zasilacz. Sterownik opcjonalnie.",
+    "scope_other": "Proszę sprawdzić wykonanie, przyłącze i dołączone akcesoria w zakresie dostawy.",
+    "scope_link": "Zobacz zakres dostawy"
   },
   "shipping_notice": {
     "title": "Czas realizacji: 1–4 dni robocze",
@@ -819,5 +898,164 @@
     "returns": "Zwroty i anulowanie",
     "help": "Indywidualne doradztwo",
     "costs": "Koszty wysyłki zostaną obliczone przy kasie."
+  },
+  "mix_highlights": {
+    "eyebrow": "Gotowe receptury od LEAFerservice",
+    "heading": "Gotowe mieszanki podłoża dla Twoich roślin",
+    "intro": "Wybierz odpowiednią mieszankę dla swoich roślin. Każda receptura jest tutaj przedstawiona osobno – wraz z przeznaczeniem, składem i dostępnymi rozmiarami.",
+    "jump": "Prosto do odpowiedniej mieszanki podłoża",
+    "ready": "Mieszanka gotowa",
+    "suitable": "Odpowiedni dla",
+    "ingredients": "Skład & receptura",
+    "application": "Zastosowanie i pielęgnacja",
+    "description": "Wszystkie szczegóły produktu",
+    "size": "Wybierz rozmiar i cenę",
+    "choose": "Wybierz mieszankę",
+    "configure_heading": "Chcesz własnej mieszanki?",
+    "configure_text": "W oddzielnym konfiguratorze podłoża samodzielnie skomponujesz swoje podłoże.",
+    "configure_cta": "Skonfiguruj własną mieszankę",
+    "components_cta": "Odkryj poszczególne składniki",
+    "cart_error": "Nie udało się dodać mieszanki. Spróbuj ponownie.",
+    "details": "Zobacz szczegóły produktu"
+  },
+  "substrate_profiles": {
+    "aroids": {
+      "title": "Aroidy / Tropikalne",
+      "badge": "Oddychający i stabilny strukturalnie",
+      "description": "Luźna struktura dla korzeni monstera, filodendrona i alokazji."
+    },
+    "herbs": {
+      "title": "Zioła & balkon",
+      "badge": "Zrównoważony & przepuszczalny",
+      "description": "Do ziół i roślin balkonowych zapewniających równomierną wilgotność i dobry odpływ wody."
+    },
+    "cactus": {
+      "title": "Kaktusy i sukulenty",
+      "badge": "Mineralny i przepuszczalny",
+      "description": "Dla roślin lubiących suche podłoże, których korzenie powinny wysychać między podlewaniami."
+    },
+    "orchid": {
+      "title": "Orchidées",
+      "badge": "Porowaty i puszysty",
+      "description": "Otwarta i przepuszczalna powietrze dla drobno korzeniących się epifitów."
+    },
+    "palms": {
+      "title": "Palmy i rośliny zielone",
+      "badge": "Stabilnie i zrównoważone",
+      "description": "Dla mocnego zakorzenienia i zrównoważonego dostarczania wody i powietrza."
+    },
+    "seedlings": {
+      "title": "Sadzbonik i rośliny młode",
+      "badge": "Drobno i równomiernie",
+      "description": "Drobna struktura sprzyjająca wysiewowi i rozwojowi młodych korzeni."
+    }
+  },
+  "enterprise": {
+    "studio": {
+      "eyebrow": "LEAF Studio · rozwiązania zamiast półki z produktami",
+      "heading": "Czego potrzebuje Twoja roślina, aby setup działał?",
+      "intro": "Zacznij od strefy korzeniowej, światła, pojemnika lub całej przestrzeni. Produkty przyjdą dopiero później – dopasowane do zadania.",
+      "substrate_title": "Przestrzeń korzeniowa",
+      "substrate_text": "Gotowe mieszanki, pojedyncze składniki i konfigurator podłoża z systemem.",
+      "substrate_cta": "Uwolnić przestrzeń korzeniową",
+      "light_title": "Światło roślinne",
+      "light_text": "Wybierz oświetlenie odpowiednie do miejsca, powierzchni, sposobu montażu i potrzeb roślin.",
+      "light_cta": "Zaplanować oświetlenie",
+      "vessels_title": "Naczynia & zaopatrzenie",
+      "vessels_text": "Połącz doniczkę, nawadnianie i pielęgnację tak, aby wszystkie te elementy dobrze ze sobą współgrały.",
+      "vessels_cta": "Naczynia & zaopatrzenie",
+      "setup_title": "Kompletna konfiguracja",
+      "setup_text": "Wspólnie zaplanuj przestrzeń, oświetlenie, doniczkę i strefę korzeniową – z wykorzystaniem planowania przestrzennego 3D.",
+      "setup_cta": "Zaplanować konfigurację"
+    }
+  },
+  "substrate_selector": {
+    "insight_aroid_properties": "Napowietrzona struktura|Szybkie odprowadzanie wody|Dobre napowietrzenie korzeni",
+    "insight_aroid_copy": "Dla tropikalnych roślin doniczkowych o silnie rozrośniętym systemie korzeniowym, potrzebującym dostępu powietrza.",
+    "insight_herb_plants": "Bazylia|Mięta|Natka pietruszki|Rośliny balkonowe",
+    "insight_herb_properties": "Zrównoważone przewodzenie wilgoci|Dobra drenaż|Odpowiednia baza pod podłoże odżywcze",
+    "insight_herb_copy": "Do ziół i roślin balkonowych, dla których odpowiedni poziom wilgotności i drenaż muszą iść w parze.",
+    "insight_cactus_plants": "Kaktusy|Echeverie|Haworthie|Crassula",
+    "insight_cactus_properties": "Wysoka zawartość minerałów|Bardzo dobra drenaż|Szybkie odprowadzanie wody",
+    "insight_cactus_copy": "Dla roślin odpornych na suszę, ze szczególnie przepuszczalną strefą korzeniową.",
+    "insight_orchid_plants": "Phalaenopsis|Dendrobium|Cattleya|Oncidium",
+    "insight_orchid_properties": "Bardzo napowietrzona struktura|Baza o wyraźnym charakterze kory|Mniejsza zagęszczoność",
+    "insight_orchid_copy": "Dla epifitycznych storczyków, których korzenie potrzebują dużo powietrza i grubej struktury.",
+    "insight_palm_plants": "Palma areca|Palma kentia|Strelitzia|Fikus",
+    "insight_palm_properties": "Stabilność strukturalna|Zrównoważony przepływ wody|Dobra stabilność stojąca",
+    "insight_palm_copy": "Dla większych roślin zielonych wymagających stabilnej i dobrze przepuszczającej podmurzówki mieszanki.",
+    "insight_seed_plants": "Wzrostki|Wzrostki do wysadzania|Sadzonki|Wymiana ziół",
+    "insight_seed_properties": "Drobniejsza struktura|Łatwa do ukorzenienia|Jednolite nawilżenie",
+    "insight_seed_copy": "Do wysiewu, sadzenia sadzonek i młodych roślin o wrażliwym systemie korzeniowym.",
+    "addition_drainage": "Drenaż i przestrzeń porowa",
+    "addition_moisture": "Bufor wilgotności",
+    "addition_bark": "Napowietrzona, gruba struktura",
+    "addition_nutrient": "Organiczna baza odżywcza",
+    "addition_ph": "Dodatek stabilizujący pH",
+    "addition_root": "Wsparcie otoczenia korzeni"
+  },
+  "shop_assistant": {
+    "voice_speaking": "Mówię. Możesz mi w każdej chwili przerwać.",
+    "minimize": "Zminimalizuj asystenta",
+    "open": "Asystent LEAF",
+    "eyebrow": "LEAF Asystent sklepu",
+    "heading": "Co chciałbyś wyjaśnić w związku ze swoim projektem roślinnym?",
+    "intro": "Zapytaj mnie o swoje rośliny lub projekt. Podczas rozmowy głosowej w czasie rzeczywistym możesz mi przerwać – wtedy będziemy kontynuować od tego momentu.",
+    "close": "Zamknij asystenta",
+    "suggestions": "Szybkie pytania",
+    "suggestion_substrate": "Znajdź podłoże",
+    "suggestion_substrate_prompt": "Jakie podłoże pasuje do mojej rośliny i na co powinienem zwrócić uwagę?",
+    "suggestion_light": "Zrozumieć światło roślinne",
+    "suggestion_light_prompt": "Jak znaleźć odpowiednie oświetlenie roślinne do danego miejsca?",
+    "suggestion_care": "Zadaj pytanie o produkt",
+    "suggestion_care_prompt": "Pomóż mi lepiej zrozumieć produkt z asortymentu LEAFerservice.",
+    "suggestion_map": "Mapa sklepu",
+    "assistant_name": "LIŚĆ",
+    "user_name": "Ty",
+    "welcome": "Cześć, jestem LEAF, Twój sztuczny inteligencjonalny doradca ds. roślin. Jeśli chcesz się najpierw rozejrzeć, mogę Ci również pokazać mapę naszego sklepu. Jak mogę Ci pomóc z Twoją rośliną lub projektem?",
+    "input_label": "Twoje pytanie",
+    "placeholder": "np. Jakie podłoże będzie odpowiednie dla mojej alokazji?",
+    "advisor": "Otwórz planer LEAF",
+    "send": "Wyślij",
+    "privacy": "Twój dialog głosowy i przesłane zdjęcia roślin są przetwarzane przez OpenAI w celu udzielenia odpowiedzi, ale nie są zapisywane w profilu klienta. Zdjęcia nie są zapisywane w historii czatu po ich przeanalizowaniu.",
+    "thinking": "Sprawdzam bazę wiedzy LEAF…",
+    "error": "Obecnie nie mogę odpowiedzieć. Skorzystaj w zamian z planera LEAF lub asortymentu.",
+    "voice": "Rozpocznij rozmowę głosową",
+    "voice_stop": "Zakończ rozmowę głosową",
+    "voice_listening": "Słucham …",
+    "speak": "Przeczytaj odpowiedź na głos",
+    "voice_greeting": "Cześć! Cieszę się, że tu jesteś. Po prostu powiedz mi, w czym mogę ci pomóc z twoją rośliną.",
+    "actions": "Promocje na asystenta LEAF",
+    "action_chat": "Otwórz czat",
+    "action_voice": "Rozmowa językowa",
+    "action_photo": "Zdjęcie rośliny",
+    "photo_portal_link": "Przeanalizuj roślinę na podstawie zdjęcia",
+    "photo_portal_note": "Zabezpieczone portal analityczny z własnym logowaniem. Zdjęcia są tam przesyłane dopiero po Twojej wyraźnej zgodzie.",
+    "action_advisor": "Planer LEAF",
+    "voice_connecting": "Łączę twój dialog głosowy …",
+    "voice_unavailable": "Rozmowa głosowa w czasie rzeczywistym jest chwilowo niedostępna. Możesz nadal napisać swoje pytanie.",
+    "voice_fallback": "Tryb językowy przeglądarki: Za pomocą przycisku mikrofonu możesz przerwać odpowiedź.",
+    "voice_paused": "Rozmowa głosowa wstrzymana. Włącz mikrofon, jeśli chcesz kontynuować rozmowę.",
+    "photo_choose": "Dodaj zdjęcie rośliny",
+    "photo_remove": "Usuń zdjęcie",
+    "photo_selected": "Wybrano zdjęcie",
+    "photo_selected_plural": "Wybrane zdjęcia",
+    "photo_too_many": "Możesz przeanalizować maksymalnie trzy zdjęcia jednocześnie.",
+    "photo_invalid": "Użyj formatu JPEG, PNG lub WebP.",
+    "photo_prompt": "Przeanalizuj proszę mój problem z rośliną na podstawie zdjęć.",
+    "photo_privacy": "Zdjęcia są przetwarzane wyłącznie na potrzeby tej analizy i nie są zapisywane w historii czatu LEAF.",
+    "photo_analyzing": "Analizuję widoczne cechy i wykluczam możliwe przyczyny …",
+    "photo_unavailable": "Analiza obrazu jest chwilowo niedostępna. Twoje wybrane zdjęcia zostaną zachowane – możesz spróbować ponownie."
+  },
+  "interior_guide": {
+    "read": "Planowanie zielonego kącika: światło, pojemnik, podłoże i rośliny wyjaśnione w przystępny sposób"
+  },
+  "shopify": {
+    "checkout": {
+      "shipping": {
+        "split_shipping_merchandise_quantity_label_inline_primary": "Ilość: %{quantity}",
+        "split_shipping_merchandise_quantity_label_inline": "%{merchandise_title} × %{quantity}"
+      }
+    }
   }
 }
