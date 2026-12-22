@@ -140,7 +140,75 @@
       "water": "Zbiornik na wodę",
       "structure": "Stabilność strukturalna",
       "nutrient": "Wpływ na składniki odżywcze",
-      "category": "Rola"
+      "category": "Rola",
+      "range": "Obszar profesjonalny",
+      "warning": "Uwaga od",
+      "from_percent": "od %{percent} %",
+      "note": "Uwaga fachowa",
+      "cta": "Użyj w profesjonalnym konfiguratorze"
+    },
+    "knowledge": {
+      "eyebrow": "Wiedza na poziomach",
+      "heading": "Zrozumienie terminów i materiałów"
+    },
+    "card": {
+      "decision_facts": "Fakty decyzyjne",
+      "view_details": "Zrozumienie i wybór produktu"
+    },
+    "decision_summary": {
+      "eyebrow": "Wiedza przede wszystkim",
+      "heading": "Czy ten produkt pasuje do Twojego zestawu?",
+      "function": "Funkcja",
+      "fit": "Odpowiedni dla",
+      "spec": "Najważniejsza cecha charakterystyczna",
+      "note": "Jeśli te punkty pasują do Twojego zastosowania, wybierz poniżej odpowiednią wariant."
+    },
+    "ingredient_info": {
+      "eyebrow": "Zrozumienie składników",
+      "heading": "Co jest w środku – i do czego to służy?",
+      "intro": "Dotknij ikony i. Na pulpicie wystarczy również najechanie kursorem lub zaznaczenie. Zobaczysz funkcję, korzyść oraz odpowiedni pojedynczy element.",
+      "open": "Otwórz informacje o składniku",
+      "function": "Funkcja w podłożu",
+      "more": "Zobacz składnik"
+    },
+    "pathways": {
+      "label": "Odpowiednie kolejne kroki",
+      "eyebrow": "Myśl dalej, zamiast bezmyślnie klikać dalej",
+      "heading": "Od tego produktu do odpowiedniego rozwiązania",
+      "intro": "Skup się tylko na kolejnym logicznym kroku: zaplanuj projekt, porównaj ofertę produktów lub uzupełnij wiedzę.",
+      "planner": "Przypisz w planerze LEAF",
+      "planner_text": "Przyjrzeć się wspólnie roślinie, pomieszczeniu, oświetleniu i pielęgnacji.",
+      "collection_text": "Porównaj podobne produkty z tej samej kategorii.",
+      "ingredients": "Zrozumienie składników podłoża",
+      "ingredients_text": "Przeczytaj o funkcjach pumeksu, perlitu, kory, lawy i innych komponentów.",
+      "mix": "Zaplanuj własną mieszankę",
+      "mix_text": "Zrozumieć podstawową recepturę i w razie potrzeby precyzyjnie ją dostosować w trybie profesjonalnym.",
+      "knowledge": "LEAFers miło cię poznać",
+      "knowledge_text": "Pogłębiać wiedzę praktyczną, tło i często zadawane pytania o rośliny."
+    },
+    "editorial": {
+      "difficulty": "Nakład pielęgnacyjny",
+      "cart_error": "Nie udało się dodać tego produktu. Spróbuj ponownie."
+    },
+    "content": {
+      "details_eyebrow": "WIEDZA DO TWOJEGO WYBORU",
+      "details_heading": "Szczegóły produktu i zastosowanie",
+      "guides": "Odpowiednie poradniki",
+      "label": "Informacje o produkcie",
+      "description": "Opis",
+      "application": "Zastosowanie",
+      "faq": "Często zadawane pytania",
+      "function": "Funkcja główna",
+      "suitable_for": "Odpowiedni dla",
+      "water_behavior": "Właściwości użytkowe",
+      "use_as": "Zastosowanie jako:",
+      "mounting": "Montaż:",
+      "care_tip": "Wskazówki pielęgnacyjne:",
+      "notice": "Uwaga:",
+      "safety": "Bezpieczeństwo:",
+      "variant_check": "Informacje o wariantach są sprawdzane przed zakupem.",
+      "manufacturer_information": "Otwórz informacje o producencie",
+      "howto_name": "Prawidłowe użycie {{ product }}"
     }
   },
   "home": {
@@ -538,7 +606,8 @@
     "interieur": {
       "light": {
         "balanced": "Całorocznie zbilansowane",
-        "intensive": "Wysokie zapotrzebowanie na światło"
+        "intensive": "Wysokie zapotrzebowanie na światło",
+        "supplement": "Światło uzupełniające"
       },
       "budget": {
         "under_75": "Do 75 €",
@@ -600,7 +669,38 @@
       "advanced_builder_text": "Opcjonalnie: zaplanować w odpowiedniej skali pomieszczenie, obiekty i konkretne oprawy.",
       "advanced_configurator_eyebrow": "Narzędzie profesjonalne",
       "advanced_configurator_title": "Dokładnie zaplanować oświetlenie",
-      "advanced_configurator_text": "Opcjonalnie: Dokładniej porównać montaż, poziom oświetlenia i budżet."
+      "advanced_configurator_text": "Opcjonalnie: Dokładniej porównać montaż, poziom oświetlenia i budżet.",
+      "eyebrow": "Konfigurator Interieur Solutions",
+      "heading": "Wkomponuj oświetlenie roślin w przestrzeń.",
+      "intro": "Wybierz pomieszczenie, projekt, sposób montażu, poziom oświetlenia i budżet. Konfigurator zestawi produkty z tej kolekcji pod kątem ich dopasowania i przeprowadzi Cię od pomysłu do konkretnego rozwiązania.",
+      "steps": {
+        "room": "Pokój",
+        "project": "Projekt",
+        "mount": "Montaż",
+        "light": "Zaopatrzenie w światło",
+        "budget": "Budżet"
+      },
+      "room": {
+        "living": "Przestrzeń mieszkalna",
+        "office": "Biuro",
+        "kitchen": "Kuchnia",
+        "plantroom": "Pokój roślinny"
+      },
+      "project": {
+        "single": "Roślina pojedyncza",
+        "shelf": "Regał & Komoda",
+        "pendant": "Wahadło & Ściana",
+        "station": "Stacja roślinna",
+        "habitat": "Terrarium i akwaskap"
+      },
+      "mount": {
+        "open": "Jeszcze otwarte",
+        "e27": "Żarówka E27",
+        "shelf": "Półka / montaż podblatowy",
+        "pendant": "Wiszący / Ścienny",
+        "floor": "Rozwiązanie stacjonarne",
+        "system": "Kompletny system"
+      }
     },
     "decision": {
       "eyebrow": "Wiedza przede wszystkim",
@@ -611,6 +711,26 @@
       "data_text": "Porównuj tylko te kluczowe cechy, które są naprawdę ważne w Twoim zastosowaniu.",
       "choose_title": "Sprawdź produkt",
       "choose_text": "Otwórz produkt, sprawdź szczegóły, a następnie wybierz odpowiednią wariant."
+    },
+    "products_count": "{{ count }} produkty",
+    "sort_by": "Sortuj według",
+    "apply": "Zastosuj",
+    "filter": "Filtruj według typu produktu",
+    "all": "Wszyscy",
+    "guide": {
+      "eyebrow": "Poradnik zakupowy i wiedza",
+      "heading": "Prawidłowo wybrać {{ collection }}",
+      "topics": "Tematy tej kolekcji",
+      "atoms_eyebrow": "Od krótkiej do obszernej",
+      "atoms_heading": "Terminy w tym świecie produktów",
+      "care_heading": "Pielęgnacja i stosowanie",
+      "paths_label": "Odpowiednie kolejne kroki",
+      "planner_link": "Przypisz w planerze LEAF",
+      "knowledge_link": "Poradniki i wiedza praktyczna",
+      "plants_link": "Odpowiednie rośliny doniczkowe",
+      "substrate_link": "Podłoże & przestrzeń korzeniowa",
+      "interieur_link": "Do wnętrz i do roślin",
+      "planters_link": "Pasujące doniczki"
     }
   },
   "recipe": {
@@ -1623,5 +1743,11 @@
     "focus_close": "Zamknij tryb skupienia",
     "toc_aria": "Treść wpisu",
     "toc_heading": "W tym wpisie"
+  },
+  "product_variant_guide": {
+    "steps_heading": "Tak udaje się wysiew",
+    "facts_heading": "Szczegóły produktu",
+    "faq_heading": "Dobrze wiedzieć",
+    "notice_label": "Uwaga:"
   }
 }
