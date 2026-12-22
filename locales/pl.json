@@ -16,7 +16,10 @@
       "quality_text": "Udziały zamiast intuicji",
       "natural_title": "Świadomie wybierać strukturę",
       "natural_text": "Dostosowanie powietrza, wody i podparcia"
-    }
+    },
+    "heading": "Odpowiednie podłoże zaczyna się od korzeni – nie od worka ziemi",
+    "text": "LEAFerservice łączy stabilne strukturalnie mieszanki specjalistyczne, pojedynczo wybieralne składniki podłoża i przejrzysty konfigurator. Do monstery, filodendrona, alokazji, storczyków, palm, kaktusów, wysiewu i sadzonek.",
+    "configure": "Konfigurator podłoża"
   },
   "featured_collection": {
     "heading": "Nasze bestsellery",
@@ -1395,5 +1398,118 @@
         "active_value": "Aktywny"
       }
     }
+  },
+  "sections": {
+    "venso-brand-landing": {
+      "kicker": "Oświetlenie roślin od VENSO",
+      "title": "VENSO. Światło roślinne do prawdziwych wnętrz.",
+      "lead": "Od pojedynczej rośliny doniczkowej po zieleń na ścianie: odkryj lampy VENSO według przeznaczenia, rozmiaru i sposobu montażu.",
+      "explore": "Znajdź odpowiednią lampę",
+      "all": "Do asortymentu",
+      "signal": "Produkty oryginalne · Warianty bezpośrednio w sklepie",
+      "hero_caption": "Oryginalny produkt VENSO",
+      "selector_tag": "Odkryj po zastosowaniu",
+      "selector_title": "Jakiego światła potrzebuje Twój projekt?",
+      "selector_text": "Najpierw wybierz przeznaczenie. Moc światła, odległość i odpowiednia wariant znajdziesz przy każdym produkcie.",
+      "nav_label": "Przejdź do zastosowań VENSO",
+      "nav_single": "Roślina pojedyncza",
+      "nav_large": "Duże rośliny",
+      "nav_e27": "E27 i żarówki do wyżelania",
+      "nav_wall": "Ściana roślinna",
+      "catalog_tag": "Asortyment VENSO",
+      "catalog_title": "Opracowano dla różnych światów roślin.",
+      "catalog_text": "Siedem sprawdzonych linii produktów – z oryginalnymi zdjęciami, kluczowymi danymi technicznymi i bezpośrednim dostępem do wszystkich wariantów.",
+      "group_general": "Lampka do roślin wewnątrz",
+      "group_single": "Kompaktowe rośliny doniczkowe",
+      "group_large": "Duże rośliny doniczkowe",
+      "group_e27": "E27 do roślin doniczkowych",
+      "group_winter": "Przetrzymanie na zimę",
+      "group_cultura": "Uprawa i zioła",
+      "group_flexia": "Możliwość elastycznego pozycjonowania",
+      "group_wall": "Ściany roślinne i zieleń w pomieszczeniach",
+      "from": "Od",
+      "power": "Wydajność",
+      "beam": "Kąt padania światła",
+      "socket": "Połączenie",
+      "view": "Zobacz produkt i warianty",
+      "availability": "Czas dostawy i dostępność poszczególnych wariantów sprawdzić w produkcie",
+      "consult_tag": "VENSO Doradztwo oświetleniowe",
+      "consult_title": "Twoja przestrzeń. Twoje światło dla roślin.",
+      "consult_text": "Niezależnie od tego, czy to parapet, duża monstera czy ściana roślinna – pomożemy Ci wybrać odpowiednie oświetlenie do Twojej lokalizacji.",
+      "consult_cta": "Poproś o konsultację VENSO",
+      "faq_tag": "Warto wiedzieć",
+      "faq_title": "Często zadawane pytania",
+      "q1": "Jak znaleźć odpowiednią lampę VENSO?",
+      "a1": "Zacznij od przeznaczenia: lampy teleskopowe do pojedynczych lub dużych roślin, żarówki E27 do odpowiednich opraw i listwy liniowe do ścian roślinnych. Następnie weź pod uwagę odległość i kąt świecenia.",
+      "q2": "Czy mogę wkręcić każdy żar E27 do każdej lampy?",
+      "a2": "Wymagana jest odpowiednia oprawka E27 i wystarczająca wentylacja. Należy przestrzegać wskazówek poszczególnych producentów oraz wymiarów wybranej wariantu.",
+      "q3": "Czy wszystkie warianty są od razu dostępne z dostawą?",
+      "a3": "Dostępność różni się w zależności od modelu i wariantu. Szczegóły oraz terminy dostawy znajdziesz przy danym produkcie; w przypadku większych projektów ustalamy termin indywidualnie.",
+      "empty": "Obecnie nie są widoczne żadne produkty VENSO.",
+      "pagination": "Inne produkty VENSO",
+      "footer": "Oryginalne produkty VENSO · Porada od LEAFerservice"
+    }
+  },
+  "accessibility": {
+    "skip_to_content": "Przejdź do treści",
+    "menu": "Otwórz menu",
+    "close": "Zamknij",
+    "footer_menu": "Menu w stopce"
+  },
+  "general": {
+    "shop_now": "Kup teraz",
+    "view_all": "Zobacz wszystko",
+    "discover": "Odkryj teraz",
+    "continue_shopping": "Kontynuuj zakupy",
+    "pagination": "Nawigacja strony",
+    "meta": {
+      "tags": "Słowa kluczowe: {{ tags }}",
+      "page": "Strona {{ page }}"
+    },
+    "breadcrumbs": {
+      "label": "Nawigacja okruszkowa",
+      "home": "Strona główna"
+    }
+  },
+  "header": {
+    "language": "Język",
+    "change_language": "Zmień język",
+    "home": "Strona główna",
+    "search": "Szukam",
+    "account": "Konto klienta",
+    "cart": "Koszyk ({{ count }})",
+    "solutions_label": "Rozwiązania",
+    "solutions_intro": "Nie szukaj według kategorii produktów – zacznij od problemu, który chcesz rozwiązać dla swojej rośliny.",
+    "solution_wurzelraum_title": "Przestrzeń korzeniowa",
+    "solution_wurzelraum_text": "Podłoże, mieszanka i komponenty odpowiednie dla danej rośliny.",
+    "solution_light_title": "Światło roślinne",
+    "solution_light_text": "Wybierz oświetlenie do pomieszczenia, sposób montażu i wymagania roślin.",
+    "solution_vessels_title": "Naczynia & zaopatrzenie",
+    "solution_vessels_text": "Doniczka, nawadnianie i pielęgnacja jako spójny system.",
+    "solution_setup_title": "Kompletna konfiguracja",
+    "solution_setup_text": "Wspólnie zaplanować przestrzeń, światło, naczynie i przestrzeń korzeniową.",
+    "shop_label": "Sklep",
+    "shop_substrates": "Podłoża i dodatki",
+    "shop_lighting": "Oświetlenie roślin",
+    "shop_venso_guide": "Poradnik zakupowy VENSO",
+    "shop_vessels": "Naczynia do roślin",
+    "shop_care": "Pielęgnacja i akcesoria",
+    "shop_grow": "Sadzona i wysiew",
+    "shop_plants": "Rośliny doniczkowe",
+    "planners_label": "Planer",
+    "planner_substrate": "Konfiguracja podłoża",
+    "planner_light": "Zaplanowanie oświetlenia roślin",
+    "planner_room": "Planowanie przestrzenne 3D",
+    "knowledge_label": "Wiedza",
+    "nature_explorer_label": "Odkrywca przyrody",
+    "flow_shop": "Sklep",
+    "flow_substrates": "Substraty",
+    "flow_lighting": "Światło roślinne",
+    "flow_room": "Planer przestrzeni 3D",
+    "flow_knowledge": "Wiedza o roślinach"
+  },
+  "announcement": {
+    "label": "Przywileje sklepu",
+    "text": "LEAFerservice Podłoża specjalistyczne · Przejrzyste receptury · Odpowiednie ilości dla Twojego projektu roślinnego"
   }
 }
