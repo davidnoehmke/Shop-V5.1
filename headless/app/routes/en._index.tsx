@@ -53,6 +53,16 @@ export default function EnglishHome() {
         </div>
       </section>
 
+      <aside className="leaf-quiet-advice" aria-label="New range">
+        <div>
+          <h2> New: Secret Jardin Cosmorrow</h2>
+          <p>Modular LED grow lights and power supplies. Expected availability from mid-January 2027.</p>
+        </div>
+        <div className="leaf-quiet-advice__actions">
+          <a href="https://leaferservice.com/en/collections/secret-jardin">Explore the range →</a>
+        </div>
+      </aside>
+
       <HomeLightingHighlights locale="en" products={lightingProducts} />
 
       <section className="leaf-quiet-advice" aria-label="Grow light and potting mix guides">
