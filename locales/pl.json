@@ -726,7 +726,58 @@
       "answer_two": "Tak. Zacznij od określenia wyraźnej funkcji każdego składnika i ustaw udziały objętościowe tak, aby łącznie wynosiły 100 procent. Konfigurator podłoża LEAFer ułatwia planowanie; zmiany należy wprowadzać stopniowo i dostosowywać je do rośliny."
     },
     "houseplants": {
-      "heading": "Wybierz rośliny doniczkowe odpowiednie do przestrzeni korzeniowej, stanowiska i pielęgnacji"
+      "heading": "Wybierz rośliny doniczkowe odpowiednie do przestrzeni korzeniowej, stanowiska i pielęgnacji",
+      "lead": "Monstera, filodendron, alokazja i inne rośliny doniczkowe różnią się zapotrzebowaniem na światło, strukturą korzeni i wymaganiami wilgotnościowymi. Dlatego wybór powinien obejmować roślinę, doniczkę i podłoże jako całość.",
+      "body": "W przypadku roślin doniczkowych nie tylko gatunek ma znaczenie, ale także cały układ: przestrzeń dla korzeni, podłoże, doniczka i stanowisko. Aroidy często zyskują na napowietrzonych, stabilnych strukturalnie mieszankach; bardziej zwarte rośliny zielone czasami potrzebują bardziej równomiernej wilgotności. Skorzystaj z informacji o produktach i poradnikach, aby funkcjonalnie dopasować roślinę, podłoże i pojemnik.",
+      "question_one": "Jakie podłoże jest odpowiednie do tropikalnych roślin doniczkowych?",
+      "answer_one": "Dla wielu gatunków monstera, filodendron i alokazja korzystne jest napowietrzone, gruboziarniste podłoże. Kluczowe pozostają rozmiar doniczki, światło i harmonogram podlewania.",
+      "question_two": "Jak wybrać odpowiednie naczynie?",
+      "answer_two": "Wybierz doniczkę w zależności od wielkości istniejącej bryły korzeniowej i zapotrzebowania na wodę. Zbyt duże doniczki wysychają wolniej; dobre odprowadzanie wody i odpowiednie podłoże pozostają jednak ważne."
+    },
+    "planters": {
+      "heading": "Doniczki, doniczki materiałowe i systemy nawadniania dopasowane do przestrzeni korzeniowej",
+      "lead": "Doniczka to coś więcej niż wygląd: pojemność, materiał, otwór odpływowy i zbiornik na wodę wpływają na to, jak szybko wysycha podłoże i ile tlenu dociera do korzeni.",
+      "body": "LEAFerservice łączy oddychające doniczki materiałowe, worki do sadzenia, dekoracyjne osłonki i sprawdzone systemy nawadniania LECHUZA. Doniczki materiałowe zapewniają wymianę powietrza i odpływ wody, jednak w pomieszczeniach wymagają odpowiedniej podstawki. Naczynia z rezerwuarem pozwalają na bardziej równomierne nawadnianie, ale wymagają odpowiednio dobranych roślin o systemie korzeniowym mineralnym lub stabilnej strukturze oraz dostosowanego sposobu podlewania. Nie wybieraj rozmiaru wyłącznie na podstawie masy liści: istniejąca bryła korzeniowa powinna mieć miejsce do rozwoju, nie pozostając jednocześnie w nadmiarze zbyt dużej, długo wilgotnej przestrzeni.",
+      "question_one": "Jaka wielkość doniczki jest odpowiednia przy przesadzaniu?",
+      "answer_one": "Zazwyczaj wystarczy najbliższa większa doniczka, która jest wyraźnie większa od obecnej bryły korzeniowej. Zbyt duża doniczka wysycha wolniej i może zwiększać ryzyko utrzymywania się wilgoci.",
+      "question_two": "Czy doniczka materiałowa potrzebuje podstawki?",
+      "answer_two": "Wewnątrz – tak. Oddychający materiał pozwala nadmiarowi wody wydostawać się na zewnątrz. Podstawka lub doniczka z wodoodpornego materiału chronią podłogę, półkę i parapet."
+    },
+    "smart_grow": {
+      "heading": "Technologia Smart-Grow do wysiewów, sadzonek i kontrolowanego doświetlania roślin",
+      "lead": "Wschlep i rozwój młodych roślin stają się bardziej przewidywalne, gdy wilgotność, ciepło i światło nie są pozostawione przypadkowi.",
+      "body": "Oferta Smart Grow od LEAFerservice łączy tabletki kokosowe do wysiewu, stabilne kształtem kostki wełny mineralnej, maty grzewcze i ściemnialne lampy LED o pełnym spektrum. Podłoża do wysiewu ograniczają przestrzeń korzeniową młodych roślin, maty grzewcze zapewniają równomierną temperaturę podłoża, a lampy do roślin uzupełniają niedobory światła. Dobieraj rozwiązania techniczne zawsze do powierzchni i fazy wzrostu: sadzonki nie potrzebują niepotrzebnie wysokiej intensywności światła, podczas gdy większe rośliny wymagają mocniejszego i równomiernie rozłożonego oświetlenia. Regularnie kontroluj temperaturę i wilgotność, zamiast stale pracować urządzeniami na maksymalnej mocy.",
+      "question_one": "Kiedy mata grzewcza jest zasadna przy wysiewie?",
+      "answer_one": "Jest szczególnie pomocna przy chłodnych parapetach lub ciepłolubnych nasionach. Należy kontrolować rzeczywistą temperaturę w podłożu do wysiewu, aby nie było zbyt ciepło ani zbyt sucho.",
+      "question_two": "Jakiej mocy LED potrzebuję?",
+      "answer_two": "Zależy to od oświetlanej powierzchni, odległości, rodzaju rośliny i fazy wzrostu. Kieruj się rzeczywistym doświetleniem powierzchni i na początku stosuj ostrożne ściemnianie przy młodych roślinach."
+    },
+    "care": {
+      "heading": "Pielęgnacja roślin i akcesoria do precyzyjnego podlewania, prowadzenia i przesadzania",
+      "lead": "Dobre akcesoria rozwiązują konkretne problemy: woda trafia do podłoża zamiast na liście, rośliny pnące mają stabilne podparcie, a przesadzanie pozostaje pod kontrolą.",
+      "body": "W ofercie pielęgnacyjnej marki LEAFerservice znajdziesz smukłe konewki do precyzyjnego podlewania, modułowe patyczki z mchu do monstery i filodendrona oraz funkcjonalne akcesoria do codziennej pielęgnacji roślin. Długi wylewacz ułatwia podlewanie w gęsto obsadzonych regałach. Podpory pnące kierują pędy, nie ograniczając ich zbędnie, i mogą sprzyjać kontaktowi korzeni powietrznych z powietrzem. Wybieraj akcesoria z uwzględnieniem rozmiaru doniczki, wysokości rośliny i miejsca jej ustawienia – nie tylko koloru czy kształtu.",
+      "question_one": "Dlaczego długi wylewka jest pomocna podczas podlewania?",
+      "answer_one": "Dociera również do podłoża między dużymi liśćmi i w gęstych grupach roślin. Dzięki temu można wolniej i bliżej bryły korzeniowej rozprowadzać wodę.",
+      "question_two": "Do jakich roślin nadaje się torfiszka?",
+      "answer_two": "Przede wszystkim pnące aroidy, takie jak monstera, filodendron, epipremnum i scindapsus, zyskują dzięki stabilnemu i odpowiednio zamocowanemu pnączu."
+    },
+    "sets": {
+      "heading": "Zestawy do wysiewu i zestawy roślin z przejrzystym wyborem produktów",
+      "lead": "Dobry zestaw oszczędza czas na podejmowanie decyzji, nie ukrywając przy tym ważnych zależności. Dlatego LEAFerservice łączy produkty według zastosowania, a nie według przypadkowej dostępności.",
+      "body": "Zestawy ziół i mikroziół ułatwiają rozpoczęcie uprawy na parapecie lub półce w kuchni. Inne zestawy łączą odpowiednie pojemniki, podłoża lub elementy do wysiewu w konkretny projekt uprawy. Przed wyborem sprawdź, jak dużo światła jest dostępnego, jak duża jest przewidziana przestrzeń i czy możesz regularnie sprawdzać rośliny i je podlewać. Dzięki temu zestaw nie stanie się tylko chwilowym prezentem, lecz funkcjonalnym początkiem uprawy.",
+      "question_one": "Co powinien zawierać dobry zestaw do wysiewu?",
+      "answer_one": "Odpowiednia doniczka lub taca, odpowiednie podłoże do wysiewu oraz jasne wskazówki dotyczące światła, wilgotności i temperatury. Dodatkowa technika ma sens tylko wtedy, gdy pasuje do miejsca ustawienia.",
+      "question_two": "Czy zestawy nadają się dla początkujących?",
+      "answer_two": "Tak, pod warunkiem przestrzegania zaleceń pielęgnacyjnych i realistycznej oceny warunków panujących w danym miejscu. Zestawy ograniczają wybór produktów, ale nie zastępują regularnej kontroli."
+    },
+    "default": {
+      "heading": "Wybrane produkty do przemyślanych projektów roślinnych",
+      "lead": "LEAFerservice łączy podłoża, doniczki, technologię wysiewu i akcesoria w asortyment, w którym w centrum uwagi znajduje się konkretne zastosowanie.",
+      "body": "Każda strona produktu wyjaśnia jego zalety, zastosowanie i odpowiednie uzupełnienia. Filtruj według rodzaju produktu, porównuj warianty i przy wyborze podłoża kieruj się zapotrzebowaniem na wodę, strukturą korzeni oraz sposobem nawadniania. Dzięki temu nie znajdziesz po prostu dowolnego artykułu, lecz rozwiązanie dopasowane do Twojego projektu roślinnego.",
+      "question_one": "Jak znaleźć odpowiedni produkt?",
+      "answer_one": "Zacznij od gatunku rośliny, miejsca jej uprawy i problemu, który chcesz rozwiązać. Filtry typu produktu, informacje o zastosowaniu i sugestie produktów uzupełniających zawężają wybór.",
+      "question_two": "Czy wyświetlane są odpowiednie uzupełnienia?",
+      "answer_two": "Tak. Strony produktów wyświetlają uzupełniające artykuły z tego samego systemu uprawnego, np. składniki podłoża, pojemniki lub akcesoria do wysiewu."
     }
   },
   "live_labels": {
@@ -1301,7 +1352,59 @@
     "faq_q3": "Jak dyskretnie wkomponować oświetlenie roślin w wystrój wnętrza?",
     "faq_a3": "Oświetlenie roślin można zintegrować z istniejącymi osiami oświetleniowymi jako rozwiązanie wiszące, punktowe lub półkowe. Ważne są zapotrzebowanie na światło, odległość i kąt świecenia.",
     "faq_q4": "Czy terrarium z sukulentami może być elementem roślinności wnętrzowej?",
-    "faq_a4": "Tak. Terrarium uzupełnia duże rośliny doniczkowe o mniejszy poziom botaniczny i może zostać włączone do roślinnego wystroju wnętrz jako samodzielny punkt centralny."
+    "faq_a4": "Tak. Terrarium uzupełnia duże rośliny doniczkowe o mniejszy poziom botaniczny i może zostać włączone do roślinnego wystroju wnętrz jako samodzielny punkt centralny.",
+    "hero_eyebrow": "INTERIEUR SOLUTION · INTERAKTYWNY PRZEWODNIK PO PRZESTRZENI",
+    "draft": "Projekt przykładowy",
+    "experience_aria": "Interaktywna przestrzeń wnętrz roślinnych",
+    "hotspot_overview_aria": "Pokaż całkowity efekt",
+    "hotspot_overview_label": "Łącznie",
+    "hotspot_plants_aria": "Wyjaśnienie roślin statement",
+    "hotspot_plants_label": "Rośliny",
+    "hotspot_planter_aria": "Wyjaśnienie dotyczące pojemników na rośliny i podłoża",
+    "hotspot_planter_label": "Naczynie",
+    "hotspot_light_aria": "Wyjaśnienie oświetlenia roślin",
+    "hotspot_light_label": "Światło",
+    "hotspot_terrarium_aria": "Wyjaśnienie terrarium",
+    "hotspot_terrarium_label": "Terrarium",
+    "hotspot_vertical_aria": "Wyjaśnienie zieleni pionowej",
+    "hotspot_vertical_label": "Pionowo",
+    "hint_tap": "Dotknij punkty",
+    "hint_focus": "Skupić obszar",
+    "overview_kicker": "Całkowity efekt",
+    "overview_title": "Przestrzeń uprawna działa jak system",
+    "overview_copy": "Efekt nie wynika z jak największej liczby pojedynczych produktów, lecz z harmonijnie uzupełniających się warstw: dużych roślin pełniących rolę kotwic, spokojniejszych naczyń, teksturowanych podłoży, przemyślanego oświetlenia i mniejszych kompozycji botanicznych.",
+    "overview_point_1": "Rośliny statementowe wyznaczają osie widzenia.",
+    "overview_point_2": "Naczynia powtarzają materiał i formę.",
+    "overview_point_3": "Światło łączy potrzeby pielęgnacyjne z atmosferą.",
+    "overview_cta": "Odkryj rozwiązania wnętrzarskie",
+    "overview_secondary": "Konfiguracja światła roślinnego",
+    "prev": "← Wstecz",
+    "next": "Dalej →",
+    "end": "Koniec",
+    "tabs_aria": "Obszary wnętrz",
+    "content_eyebrow": "DLACZEGO TO ROZWIĄZANIE DZIAŁA",
+    "content_heading": "Jedna przestrzeń, wiele roślinnych poziomów",
+    "card_plants_title": "Duże rośliny nadają strukturę",
+    "card_plants_text": "Monstera, strelicja lub podobne rośliny doniczkowe nadają się na punkty orientacyjne. Nie rozmieszcza się ich równomiernie, lecz umieszcza celowo na liniach wzroku i w miejscach przejść.",
+    "card_substrate_title": "Podłoże pozostaje częścią projektu",
+    "card_substrate_text": "Aspekt techniczny nie znika: przestrzeń korzeniowa, drenaż, pory powietrzne i retencja wody determinują, jaki rozmiar doniczki i jaka mieszanka będą odpowiednie.",
+    "card_light_title": "Światło staje się elementem wnętrza",
+    "card_light_text": "Oświetlenie roślin nie musi wyglądać jak technika. Oświetlenie wiszące, punktowe lub półkowe można zaplanować tak, aby zapewniało roślinom odpowiednie warunki, a jednocześnie podkreślało aranżację wnętrza.",
+    "card_scenes_title": "Małe sceny tworzą głębię",
+    "card_scenes_text": "Terraria, sukulenty i roślinność pionowa uzupełniają duże rośliny. Dzięki temu powstaje wielowarstwowy świat roślin zamiast zbioru pojedynczych doniczek.",
+    "pathways_aria": "Odpowiednie konfiguratory i kolekcje",
+    "path_interior_title": "Rozwiązania wnętrzarskie",
+    "path_interior_text": "Odkryj roślinność wnętrz, rośliny, naczynia, światło i terrarium jako spójne rozwiązanie.",
+    "path_substrate_title": "Konfigurator substratu",
+    "path_substrate_text": "Indywidualnie dobrać mieszankę podłoża odpowiednią do rośliny.",
+    "path_light_title": "Konfigurator światła roślinnego",
+    "path_light_text": "Planować oświetlenie z uwzględnieniem lokalizacji, rośliny i efektu przestrzennego.",
+    "path_plants_title": "Rośliny doniczkowe",
+    "path_plants_text": "Wybieranie i łączenie roślin do zazieleniania wnętrz.",
+    "path_planters_title": "Naczynia do roślin & Doniczki",
+    "path_planters_text": "Znajdź doniczki odpowiednie do rozmiaru rośliny, przestrzeni dla korzeni i stylu.",
+    "path_succulents_title": "Świat sukulentów",
+    "path_succulents_text": "Odkryj sukulenty i pomysły na terrarium jako kompaktowy świat roślin."
   },
   "page_404": {
     "title": "Nie znaleziono strony",
@@ -1511,5 +1614,14 @@
   "announcement": {
     "label": "Przywileje sklepu",
     "text": "LEAFerservice Podłoża specjalistyczne · Przejrzyste receptury · Odpowiednie ilości dla Twojego projektu roślinnego"
+  },
+  "article_tools": {
+    "aria": "Interaktywna pomoc w czytaniu",
+    "eyebrow": "Droga czytelnicza",
+    "progress": "przeczytano",
+    "focus_open": "Otwórz tryb skupienia",
+    "focus_close": "Zamknij tryb skupienia",
+    "toc_aria": "Treść wpisu",
+    "toc_heading": "W tym wpisie"
   }
 }
