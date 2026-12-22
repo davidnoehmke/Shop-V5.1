@@ -11,6 +11,14 @@
   endif
 -%}
 <section class="page-width leaf-lighting-recommendations" aria-labelledby="LightingRecommendations-{{ section.id }}">
+  {% assign secret_jardin = collections['secret-jardin'] %}
+  {% if secret_jardin != blank %}
+    <aside class="leaf-secret-jardin-announcement" aria-label="{% if is_de %}Sortimentsneuheit{% else %}New range{% endif %}">
+      <div><strong>{% if is_de %}Neu: Secret Jardin Cosmorrow{% else %}New: Secret Jardin Cosmorrow{% endif %}</strong>
+      <p>{% if is_de %}Modulare LED-Pflanzenbeleuchtung und Netzteile. Voraussichtlich ab Mitte Januar 2027 verfügbar.{% else %}Modular LED grow lights and power supplies. Expected availability from mid-January 2027.{% endif %}</p></div>
+      <a href="{% render 'leaf-localized-url', url: secret_jardin.url %}">{% if is_de %}Sortiment entdecken{% else %}Explore the range{% endif %}</a>
+    </aside>
+  {% endif %}
   <header class="leaf-lighting-recommendations__head">
     <h2 id="LightingRecommendations-{{ section.id }}">{{ heading | escape }}</h2>
     {% if intro != blank %}<p>{{ intro | escape }}</p>{% endif %}
@@ -61,6 +69,11 @@
   </div>
 </section>
 <style>
+  .leaf-secret-jardin-announcement{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem;padding:1rem 1.25rem;margin-bottom:1.25rem;background:#173d30;color:#fff;border-radius:var(--radius,.5rem)}
+  .leaf-secret-jardin-announcement p{margin:.25rem 0 0;color:inherit;line-height:1.5}
+  .leaf-secret-jardin-announcement a{display:inline-block;background:#fff;color:#173d30;padding:.65rem 1rem;border-radius:.35rem;font-weight:650;text-decoration:underline;text-underline-offset:3px}
+  .leaf-secret-jardin-announcement a:focus-visible{outline:2px solid #fff;outline-offset:3px}
+
   .leaf-lighting-recommendations{padding-block:clamp(1.25rem,3vw,2.4rem)}
   .leaf-lighting-recommendations__head{margin-bottom:1.15rem}
   .leaf-lighting-recommendations__head h2{margin:0;font-size:clamp(1.45rem,2.5vw,2rem);line-height:1.2}
