@@ -58,6 +58,16 @@ export default function Homepage() {
         </div>
       </section>
 
+      <aside className="leaf-quiet-advice" aria-label="Sortimentsneuheit">
+        <div>
+          <h2> Neu: Secret Jardin Cosmorrow</h2>
+          <p>Modulare LED-Pflanzenbeleuchtung und Netzteile. Voraussichtlich ab Mitte Januar 2027 verfügbar.</p>
+        </div>
+        <div className="leaf-quiet-advice__actions">
+          <a href="https://leaferservice.com/collections/secret-jardin">Sortiment entdecken →</a>
+        </div>
+      </aside>
+
       <HomeLightingHighlights locale="de" products={lightingProducts} />
 
       <section className="leaf-quiet-advice" aria-label="Pflanzenlicht- und Substrat-Ratgeber">
