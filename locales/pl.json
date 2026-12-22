@@ -1,0 +1,261 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin language editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "hero": {
+    "benefits": {
+      "shipping_title": "Czas realizacji: 1–4 dni robocze",
+      "shipping_text": "Czas realizacji dotyczy dostępnych produktów, chyba że przy produkcie podano inny termin. Następujący czas transportu zależy od kraju dostawy i rodzaju wysyłki.",
+      "quality_title": "Receptury ze zrozumieniem systemu",
+      "quality_text": "Udziały zamiast intuicji",
+      "natural_title": "Świadomie wybierać strukturę",
+      "natural_text": "Dostosowanie powietrza, wody i podparcia"
+    }
+  },
+  "featured_collection": {
+    "heading": "Nasze bestsellery",
+    "highlights": "Aktualne hity",
+    "empty": "W edytorze motywu wybierz kolekcję.",
+    "placeholder_title": "Przykładowy produkt"
+  },
+  "categories": {
+    "empty": "Utwórz co najmniej jedną kolekcję w Shopify.",
+    "substrates": "Podłoża i dodatki",
+    "planters": "Naczynia do roślin",
+    "seeds": "Nasiona",
+    "kits": "Zestawy startowe",
+    "accessories": "Akcesoria",
+    "young_plants": "Sadzonki"
+  },
+  "trust": {
+    "handmade_title": "Receptury, które można odtworzyć",
+    "handmade_text": "Proporcje mieszania jasno wyjaśnione",
+    "natural_title": "Funkcja ponad wypełniaczem",
+    "natural_text": "każdy składnik z zadaniem",
+    "small_batches_title": "Odpowiednie opakowania",
+    "small_batches_text": "mniej resztek, łatwiejsze łączenie",
+    "versatile_title": "Od sadzonki do palmy",
+    "versatile_text": "dla różnych przestrzeni korzeniowych"
+  },
+  "starter": {
+    "heading": "Rozpoczynaj projekty roślinne bez zgadywania",
+    "text": "Wybrane zestawy pojemnika, techniki namnażania, podłoża i akcesoriów – dopasowane do konkretnego zastosowania, zamiast przypadkowo połączone.",
+    "herbs": "Zioła",
+    "houseplants": "Rośliny doniczkowe",
+    "vegetables": "Warzywa",
+    "exotics": "Egzotyki"
+  },
+  "community": {
+    "heading": "Przestrzenie korzeniowe, zestawy i pomysły na rośliny z community LEAFers",
+    "handle": "#LEAFdeliveryservice"
+  },
+  "newsletter": {
+    "heading": "Zapisz się do newslettera i odbierz 10%!",
+    "email": "Twój adres e-mail",
+    "submit": "Zaloguj się",
+    "success": "Dziękujemy za Twoje zgłoszenie."
+  },
+  "services": {
+    "shipping_title": "Czas realizacji: 1–4 dni robocze",
+    "shipping_text": "Czas realizacji dotyczy dostępnych produktów, chyba że przy produkcie podano inny termin. Następujący czas transportu zależy od kraju dostawy i rodzaju wysyłki.",
+    "payment_title": "Bezpieczna płatność",
+    "payment_text": "z szyfrowaniem SSL",
+    "support_title": "Obsługa klienta",
+    "support_text": "Jesteśmy tu dla Ciebie"
+  },
+  "product": {
+    "quantity": "Ilość",
+    "variant": "Wariant",
+    "add_to_cart": "Do koszyka",
+    "quick_add": "Dodaj do koszyka",
+    "sold_out": "Wyprzedane",
+    "unavailable": "Niedostępny",
+    "purchase_benefits": "Przywileje zakupowe",
+    "breadcrumbs": "Nawigacja okruszkowa",
+    "bestseller": "Bestseller",
+    "special_mix": "Mieszanka specjalna",
+    "from_price": "Od {{ price }}",
+    "choose_options": "Wybierz opcje",
+    "usps": {
+      "label": "Zalety produktu"
+    },
+    "availability": {
+      "available": "Można zamówić",
+      "unavailable": "Ta wersja jest obecnie niedostępna.",
+      "unavailable_short": "Niedostępny",
+      "invalid_combination": "Kombinacja niedostępna",
+      "choose_available": "Wybierz dostępną kombinację."
+    },
+    "trust": {
+      "label": "Zalety zakupu",
+      "shipping": "Koszty wysyłki zostaną wyświetlone podczas finalizacji zamówienia",
+      "payment": "Bezpieczna płatność przez Shopify",
+      "support": "Osobista pomoc w razie pytań"
+    },
+    "decision": {
+      "eyebrow": "Pomoc w podjęciu decyzji",
+      "heading": "Co to produkt zapewnia w systemie",
+      "function": "Funkcja główna",
+      "suitable_for": "Odpowiedni dla",
+      "water": "Właściwości użytkowe",
+      "ratio": "Proporcja mieszania",
+      "application": "Zastosowanie",
+      "volume": "Objętość",
+      "configurator_role": "Rola w konfiguratorze",
+      "plant_groups": "Grupy roślin",
+      "notice": "Uwaga:",
+      "configurator_title": "Użyj we własnej mieszance",
+      "configurator_text": "Otwórz konfigurator LEAFerservice i połącz odpowiednie elementy.",
+      "configurator_cta": "Do konfiguratora",
+      "identity": "Producent i model",
+      "light_distribution": "Rozkład światła",
+      "beam_angle": "Kąt świecenia",
+      "installation": "Montaż i podłączenie",
+      "electrical": "Dane elektryczne",
+      "safety": "Bezpieczeństwo",
+      "manual": "Otwórz stronę producenta",
+      "advisor_title": "Przypisz w planerze LEAF",
+      "advisor_text": "Użyj tego samego planera, co w światach produktów. Twoje dotychczasowe dane zostaną zachowane.",
+      "advisor_cta": "Otwórz planer LEAF"
+    },
+    "media": {
+      "label": "Zdjęcia produktu"
+    },
+    "signature": {
+      "eyebrow": "Profil komponentu",
+      "heading": "Co ten składnik zmienia w strefie korzeniowej",
+      "intro": "Działanie nie jest tylko opisane, ale przedstawione w postaci profilu technicznego. Dzięki temu składnik można precyzyjnie dawkować i łączyć z innymi komponentami.",
+      "metrics_label": "Profil techniczny komponentu",
+      "aeration": "Napowietrzenie",
+      "drainage": "Drenaż",
+      "water": "Zbiornik na wodę",
+      "structure": "Stabilność strukturalna",
+      "nutrient": "Wpływ na składniki odżywcze",
+      "category": "Rola"
+    }
+  },
+  "home": {
+    "method": {
+      "system_text": "Podłoże, doniczka, podpórka i światło są łączone tylko wtedy, gdy jest to odpowiednie z fachowego punktu widzenia.",
+      "choice_title": "Zachowujesz kontrolę",
+      "choice_text": "Zalecenia wyjaśniają, dlaczego coś jest tak, jak jest, i pozostawiają miejsce na własne decyzje."
+    },
+    "solution": {
+      "eyebrow": "Przestrzeń korzeniowa · Światło dla roślin · Naczynie · Konfiguracja",
+      "heading": "Wszystko dla Twojej rośliny – zaprojektowane jako system.",
+      "text": "Dobierz odpowiednio podłoże, światło, pojemnik i nawodnienie. Zacznij od swojego zadania, a nie od kategorii produktów.",
+      "primary": "Znaleźć rozwiązanie",
+      "secondary": "Kupuj bezpośrednio",
+      "world_heading": "Cztery drogi do sprawnego zestawu do uprawy roślin",
+      "world_intro": "Przestrzeń korzeniowa, światło dla roślin, pojemnik i system nawadniania wzajemnie na siebie oddziałują. Najpierw wybierz zadanie – odpowiednie produkty dobierzesz później.",
+      "paths_label": "Wybierz zakres rozwiązania",
+      "ready": "Kup mieszanki gotowe",
+      "ready_help": "Wybierz odpowiednią recepturę bezpośrednio.",
+      "custom_help": "Samodzielnie określać składniki i ich proporcje.",
+      "light": "Znajdź lampę do roślin",
+      "light_help": "Odkryj źródła światła, oprawy oświetleniowe i zestawy."
+    },
+    "knowledge_links": {
+      "label": "Kontynuuj naukę od razu",
+      "substrate": "Zrozumienie składników podłoża",
+      "monstera": "Prawidłowo dobrać podłoże dla monstera",
+      "anthurium": "Zrozumieć przestrzeń korzeniową storczyka anturium",
+      "interieur": "Planowanie oświetlenia roślin i wnętrz",
+      "blog": "Zobacz wszystkie poradniki"
+    },
+    "longtail_faq": {
+      "eyebrow": "Typowe pytania przed dokonaniem wyboru",
+      "heading": "Myśl o roślinie, podłożu, świetle i pojemniku jako o całości",
+      "intro": "Odpowiedzi na często zadawane pytania wyszukiwania – wystarczająco zwięzłe, by zacząć, z bezpośrednim przejściem do planera LEAF lub odpowiedniej kategorii produktów.",
+      "q1": "Jakie podłoże będzie odpowiednie do monstera, alokazji lub filodendrona?",
+      "a1": "Aroidy często zyskują na przewiewnej, stabilnej strukturalnie mieszance z dobrym drenażem. Kluczowe są dodatkowo stan korzeni, doniczka, stanowisko i rutyna podlewania. LEAF Planer łączy te informacje z odpowiednimi mieszankami i składnikami.",
+      "q2": "Jakie rośliny doniczkowe nadają się do pomieszczeń z małą ilością światła?",
+      "a2": "Mało światła nie jest jednolitą lokalizacją. Najpierw sprawdź odległość od okna i czas trwania światła dziennego, a następnie wybierz bardziej tolerancyjną roślinę. Jeśli naturalnego światła stale nie wystarcza, odpowiednie oświetlenie roślinne może być lepszym rozwiązaniem niż częstsze podlewanie.",
+      "q3": "Jakiej lampy roślinnej potrzebuję do roślin doniczkowych?",
+      "a3": "Kluczowe są potrzeby roślin, oświetlana powierzchnia, odległość i montaż. Porównuj udokumentowaną moc świetlistą i strumień świetlny, a także zalecenia producenta, zamiast patrzeć tylko na moc w watach.",
+      "q4": "Jak prawidłowo dobrać do siebie roślinę doniczkową, doniczkę i podłoże?",
+      "a4": "Kłąbka korzeniowa, pojemność doniczki, odpływ lub system nawadniania oraz struktura podłoża muszą do siebie pasować. Sama większa doniczka nie rozwiąże problemów związanych z lokalizacją ani podlewaniem.",
+      "q5": "Czy LEAF może zaplanować kompleksowe rozwiązanie obejmujące roślinę, doniczkę, podłoże i oświetlenie?",
+      "a5": "Tak. W planerze LEAF określ cel, pomieszczenie i wymagania dotyczące roślin. Następnie wstępna selekcja prowadzi do odpowiednich światów produktów, pojedynczych produktów i – jeśli są dostępne – dopasowanych zestawów.",
+      "q6": "Kiedy potrzebuję profesjonalnego konfiguratora?",
+      "a6": "Tylko jeśli chcesz świadomie samodzielnie precyzyjnie dostroić poszczególne elementy lub parametry techniczne. Dla większości projektów centralny planer LEAF jest prostszym punktem wyjścia; specjalistyczne narzędzia pozostają dostępne jako opcjonalny krok pogłębionej konfiguracji."
+    },
+    "worlds": {
+      "ready_mix_title": "Gotowe mieszanki podłoża",
+      "ready_mix_eyebrow": "Gotowe receptury",
+      "ready_mix_copy": "Gotowe receptury dla różnych profili roślinnych – bezpośrednio porównywalne i dostępne do zakupu bez zbędnych pośredników.",
+      "ready_mix_cta": "Odkryj mieszanki",
+      "components_title": "Składniki podłoża",
+      "components_eyebrow": "Mieszać samodzielnie",
+      "components_copy": "Celowo wybierać pojedyncze materiały i łączyć je we własnych mieszankach.",
+      "components_cta": "Odkryj składniki",
+      "planters_title": "Doniczki i systemy uprawy roślin",
+      "planters_eyebrow": "Naczynia",
+      "planters_copy": "Wybierz pojemniki według rozmiaru, materiału i warunków uprawy.",
+      "planters_cta": "Odkryj naczynia",
+      "lighting_title": "Diody LED i oświetlenie roślin",
+      "lighting_eyebrow": "Światło roślinne",
+      "lighting_copy": "Źródła światła, oprawy i zestawy do pojedynczych roślin, półek oraz większych powierzchni.",
+      "lighting_cta": "Odkryj światło roślinne",
+      "products": "Produkty"
+    },
+    "shop": {
+      "substrates_heading": "Wybierz podłoże bezpośrednio",
+      "substrates_text": "Jeśli już wiesz, czego potrzebujesz: wybierz dostępne mieszanki i produkty podłożowe bez zbędnych pośredników.",
+      "substrates_link": "Cały świat substratów",
+      "substrates_help": "Wciąż niepewny? Skonfiguruj przestrzeń korzeniową",
+      "lighting_heading": "Wybierz światło roślin bezpośrednio",
+      "lighting_text": "Jeśli już wiesz, czego potrzebujesz: porównaj i wybierz dostępne lampy do roślin od razu.",
+      "lighting_link": "Wszystkie lampki roślinne",
+      "lighting_help": "Wciąż niepewny? Rozpocznij konsultację ze specjalistą od oświetlenia",
+      "empty": "Obecnie w tej kategorii nie ma dostępnego produktu, który można zamówić bezpośrednio."
+    }
+  },
+  "plant_world": {
+    "eyebrow": "Z mojego świata roślin",
+    "fact_light": "Światło",
+    "fact_water": "Woda",
+    "fact_humidity": "Wilgotność powietrza",
+    "fact_substrate": "Substrat",
+    "fact_practice": "Praktyczny wymiar",
+    "primary_link": "Zobacz odpowiedni zestaw",
+    "practice_eyebrow": "Nie z podręcznika",
+    "practice_heading": "Co faktycznie obserwuję u tej rośliny",
+    "experience_label": "Moje doświadczenie",
+    "care_label": "Kompaktowa pielęgnacja",
+    "substrate_label": "Przestrzeń korzeniowa i podłoże",
+    "light_label": "Światło",
+    "gallery_eyebrow": "Własna dokumentacja",
+    "gallery_heading": "Tak wygląda rozwój u mnie",
+    "gallery_intro": "Brak zdjęć stockowych. Zdjęcia pochodzą z mojej własnej uprawy roślin.",
+    "products_eyebrow": "Pasujące do tematu",
+    "products_heading": "Produkty pasujące do tej konfiguracji",
+    "products_intro": "Wybrane na podstawie funkcji i zakresu zastosowania – nie jako ogólny wymóg.",
+    "longform_eyebrow": "Klasyfikacja",
+    "longform_heading": "Co z tego wyciągam do życia codziennego"
+  },
+  "social_greens": {
+    "eyebrow": "LEAFerservice · Social Greens",
+    "title": "Więcej zieleni w miejscach spotkań.",
+    "intro": "Social Greens dostarcza odpowiednie koncepcje roślinne do placówek opiekuńczo-społecznych – dostosowane do potrzeb, przejrzyście wycenione i wspólnie zrealizowane.",
+    "cta_primary": "Zapytaj o projekt Social Greens",
+    "cta_secondary": "Odkryj świat roślin",
+    "principles_label": "Zasady kosztowe Social Greens",
+    "ek_value": "Do rzeczywistej ceny zakupu",
+    "ek_label": "Rośliny, pojemniki, podłoże, światło i pozostałe materiały",
+    "work_value": "0 € czas pracy",
+    "work_label": "Planowanie, organizacja, zaopatrzenie w sprzęt i montaż przez LEAFerservice",
+    "margin_value": "0% marży",
+    "margin_label": "Brak marży w ramach projektu Social Green",
+    "audience_eyebrow": "Gdzie Social Greens działa",
+    "audience_heading": "Dla miejsc, które tworzą wspólnotę.",
+    "audience_intro": "Obszar ten jest przeznaczony dla placówek opiekuńczo-społecznych i przestrzeni wspólnych. Zakres i wybór są planowane w każdym przypadku w konkretnym miejscu.",
+    "audience_kitas": "Żłobki i edukacja"
+  }
+}
