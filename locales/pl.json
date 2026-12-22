@@ -388,7 +388,37 @@
       "substrates": "Substraty",
       "propagation": "Uprawa",
       "knowledge": "Wiedza o roślinach"
-    }
+    },
+    "copy": {
+      "plants": "Wybieraj rośliny z uwzględnieniem pomieszczenia, oświetlenia i codziennej pielęgnacji.",
+      "lighting": "Odkryj odpowiednie oświetlenie roślinne do Twojej lokalizacji.",
+      "planters": "Naczynia zapewniające efekt przestrzenny, przestrzeń dla korzeni i przewodzenie wody.",
+      "substrates": "Gotowe mieszanki i komponenty dla Twoich roślin.",
+      "propagation": "Podłoża do namnażania i praktyczne akcesoria na dobry początek.",
+      "knowledge": "Na półce z książkami zaczyna się wiedza potrzebna do Twojego kolejnego zielonego kroku."
+    },
+    "listen": "Posłuchaj wybranego fragmentu",
+    "voice": "Głos",
+    "rate": "Tempo mowy",
+    "read": "Czytaj na głos",
+    "pause": "Pauza",
+    "resume": "Dalej",
+    "stop": "Stop",
+    "audio_note": "Rozpoczyna się tylko po kliknięciu. Podczas przełączania się między kategoriami produktów odtwarzanie zostaje wstrzymane. Dostępność głosów i funkcji pauzy zależy od Twojego urządzenia; niektóre głosy korzystają z usługi online.",
+    "audio_states": {
+      "ready": "Gotowe do przeczytania.",
+      "speaking": "Zostanie przeczytane na głos.",
+      "paused": "Czytanie na głos wstrzymano.",
+      "ended": "Czytanie na głos zakończone.",
+      "no_voice": "Nie ma dostępnego odpowiedniego niemieckiego głosu. Wszystkie treści pozostają dostępne do odczytu w formie tekstowej.",
+      "no_support": "Twoja przeglądarka nie obsługuje funkcji czytania na głos. Wszystkie treści pozostają dostępne do przeczytania w formie tekstowej.",
+      "error": "Nie udało się uruchomić syntezy mowy. Sprawdź głosy w swoim urządzeniu."
+    },
+    "scene_alt": "Wygenerowana przez AI ilustracja wnętrza: rośliny, subtelne oświetlenie roślin, naczynia na tle starej drewnianej regału z książkami botanicznymi.",
+    "setup_cta": "Planowanie przestrzeni roślinnej",
+    "open_world": "Otwórz świat tematyczny",
+    "primary_cta": "Odkryj światy tematyczne",
+    "shop_cta": "Wszystkie produkty"
   },
   "collection": {
     "advisor": {
@@ -624,6 +654,170 @@
     "knowledge_eyebrow": "Najpierw wiedza",
     "knowledge_heading": "Cztery rzeczy, które są ważniejsze niż tylko liczba watów",
     "knowledge_intro": "Te podstawowe informacje pomogą Ci sensownie porównywać dane producenta i dobrać oprawę do rzeczywistej konstrukcji.",
-    "knowledge_watt_title": "Wat to tylko moc elektryczna"
+    "knowledge_watt_title": "Wat to tylko moc elektryczna",
+    "knowledge_watt_text": "Waty najpierw określają, jaką moc elektryczną pobiera lampa. W przypadku roślin istotne są dodatkowo natężenie światła, jego rozkład, odległość i widmo.",
+    "knowledge_distance_title": "Odległość zmienia natężenie światła",
+    "knowledge_distance_text": "Odległości zalecane przez producenta i udokumentowane wartości PPFD powinny być stosowane razem. Zbyt duża odległość zmniejsza natężenie, a zbyt mała może powodować niepotrzebnie wysokie obciążenie.",
+    "knowledge_spectrum_title": "Pełne spektrum nie zawsze oznacza to samo",
+    "knowledge_spectrum_text": "Pełne spektrum opisuje szeroki zakres użytecznego światła. Kluczowe pozostaje to, jak konkretna oprawa łączy ten zakres, natężenie i rozkład światła.",
+    "knowledge_area_title": "Powierzchnia determinuje formę budowy",
+    "knowledge_area_text": "Pojedyncze rośliny można często oświetlać za pomocą punktowych źródeł światła, żarówek E27 lub rozwiązań dedykowanych do doniczek. Na półki i większe powierzchnie często bardziej praktyczne są oprawy liniowe.",
+    "tips_eyebrow": "Porady praktyczne",
+    "tips_heading": "Tak sensownie zaplanujesz oświetlenie roślin",
+    "tip_1": "Najpierw określ roślinę i powierzchnię, a następnie wybierz moc.",
+    "tip_2": "Wykorzystać odstęp zalecany przez producenta jako punkt wyjścia i obserwować reakcję roślin.",
+    "tip_3": "W przypadku półek należy zadbać o równomierne rozłożenie światła, a nie o pojedynczy jasny punkt.",
+    "tip_4": "Stopniowo wprowadzaj dodatkowe światło i utrzymuj stabilny rytm dnia i nocy.",
+    "upsell_eyebrow": "Pasujące uzupełnienia",
+    "upsell_heading": "Uzupełnij swój zestaw oświetlenia roślin",
+    "upsell_intro": "Te akcesoria uzupełniają określone oprawy i systemy. Zostały celowo pominięte w porównaniu LED i pojawiają się tutaj jako odpowiednie rozszerzenie.",
+    "upsell_for": "Pasuje do",
+    "upsell_details": "Zobacz szczegóły",
+    "upsell_note": "Zawsze sprawdzaj kompatybilność na konkretnym produkcie. Akcesorium nie jest samodzielnym źródłem światła."
+  },
+  "led_article": {
+    "dynamic_eyebrow": "Aktualna oferta produktów",
+    "technical_heading": "Przykłady techniczne z aktualnej oferty oświetlenia roślin",
+    "comparison_heading": "Porównaj odpowiednie formy budowy bezpośrednio w ofercie",
+    "technical_intro": "Wybór jest ładowany z kolekcji oświetlenia roślin i zadbanych metapól produktów. Wartości pojawiają się tylko wtedy, gdy są dostępne w zestawie danych produktu.",
+    "comparison_intro": "Produkty są dynamicznie ładowane z aktualnej kolekcji oświetlenia roślin, aby poradnik nie korzystał z nieaktualnych, statycznych list.",
+    "mobile_info": "Więcej informacji o wyborze",
+    "mobile_info_text": "Dane produktu mogą ulec zmianie. Poradnik pobiera nazwę produktu, cenę, producenta i dostępne metadane techniczne bezpośrednio ze sklepu.",
+    "power": "Wydajność",
+    "mounting": "Montaż",
+    "distance": "Odległość",
+    "use": "Zastosowanie",
+    "product_details": "Zobacz szczegóły produktu",
+    "dynamic_note": "Mapy stanowią dynamiczny drogowskaz, a nie ogólną rangę. Kluczowe pozostają zapotrzebowanie roślin, powierzchnia, odstęp i montaż.",
+    "collection_cta": "Porównaj wszystkie lampy do roślin"
+  },
+  "led_home": {
+    "eyebrow": "LEAF Doradca ds. oświetlenia · Zrozumieć oświetlenie roślin",
+    "heading": "Jakie światło roślinne do Ciebie pasuje?",
+    "intro": "Wybierz swoją sytuację oświetleniową i dowiedz się, jakie rozwiązanie oświetleniowe pasuje do roślin, powierzchni i miejsca.",
+    "choices_aria": "Wybierz warunki oświetlenia",
+    "single": "Roślina pojedyncza",
+    "shelf": "Stojak na rośliny",
+    "large": "Duża powierzchnia",
+    "winter": "Zima i mało światła dziennego",
+    "single_title": "Skierowane światło dla pojedynczej rośliny",
+    "single_text": "Reflektor lub lampa do roślin E27 może wystarczyć do jednej rośliny. Najpierw sprawdź oświetlenie, zalecaną odległość od producenta i bezpieczny montaż.",
+    "shelf_title": "Równomierne oświetlenie w regale na rośliny",
+    "shelf_text": "Liniowe listwy LED często nadają się do podłużnych półek. Kluczowe są szerokość półki, wysokość arkusza i udokumentowane parametry oświetleniowe.",
+    "large_title": "Oświetlić większą powierzchnię w sposób ukierunkowany",
+    "large_text": "Na większych powierzchniach uprawnej liczy się rozkład natężenia światła na całej powierzchni – nie tylko wartość szczytowa w środku.",
+    "winter_title": "Uzupełnić światło zimą",
+    "winter_text": "Dodatkowe oświetlenie może zrekompensować niewielkie ilości światła dziennego. Czas oświetlenia, rodzaj rośliny i dostępne światło z okna determinują odpowiednie rozwiązanie.",
+    "cta": "Odkryj doradztwo i produkty LED",
+    "info_title": "Co oznaczają PPFD i DLI?",
+    "info_text": "PPFD określa natężenie światła czynnego fotosyntetycznie na liściu. DLI określa ilość światła otrzymaną w ciągu dnia. Sama moc w watach nie mówi nam, ile światła dociera do rośliny."
+  },
+  "blog_topics": {
+    "heading": "Odkrywaj według tematów",
+    "intro": "Wiedza dla Twojego projektu roślinnego: wybierz obszar tematyczny i znajdź odpowiednie podstawy, porównania oraz praktyczne instrukcje.",
+    "all": "Wszystkie poradniki",
+    "reset": "Pokaż wszystkie tematy",
+    "count": "{{ count }} wpisów",
+    "substrate_wurzeln": {
+      "title": "Podłoża & Korzenie",
+      "description": "Zrozumieć podłoże, porównać jego składniki i planować własne mieszanki."
+    },
+    "pflanzenpflege_arten": {
+      "title": "Pielęgnacja roślin i gatunki",
+      "description": "Skategoryzuj monstery, alokazje i inne rośliny według miejsca uprawy i potrzeb pielęgnacyjnych."
+    },
+    "pflanzenlicht_leds": {
+      "title": "Światło roślinne i LEDy",
+      "description": "Lampy do roślin, parametry światła, odległość i czas naświetlania wyjaśnione w przystępny sposób."
+    },
+    "pflanzgefasse_rankhilfen": {
+      "title": "Doniczki & podpory do pnączy",
+      "description": "Wybierz odpowiedni doniczka, system nawadniania i podpory do pnących roślin."
+    },
+    "anzucht_aussaat": {
+      "title": "Sadzona i wysiew",
+      "description": "Siew nasion, zrozumienie kiełkowania i wysiewanie owoców lub warzyw."
+    },
+    "interieur_pflanzenwelten": {
+      "title": "Wnętrza & światy roślin",
+      "description": "Połączyć rośliny, światło, doniczkę i podłoże w spójną koncepcję aranżacji przestrzeni."
+    },
+    "leaferservice_hilfe": {
+      "title": "LEAFerservice & Pomoc",
+      "description": "Nowości, ułatwienie orientacji w sklepie i pomoc w korzystaniu z niego bez barier."
+    }
+  },
+  "leaf_listening": {
+    "eyebrow": "Słuchaliśmy",
+    "heading": "Wasze opinie zmieniają nasz świat podłoży.",
+    "intro": "Przeglądamy sposób prezentacji i dostarczania naszych opracowanych receptur podłoży. W przyszłości zestawy receptur mają być wyraźnie oznaczane jako pojedynczo porcjowane składniki do samodzielnego mieszania – zamiast jako już gotowe do użycia podłoże. Do czasu zakończenia zmiany obowiązuje forma dostawy określona na odpowiedniej stronie produktu.",
+    "details_label": "Dlaczego to zmieniamy",
+    "details_text": "Szczere opinie dotyczące opakowania i prezentacji produktu pomagają nam uczynić naszą ofertę bardziej zrozumiałą, a wysyłkę łatwiejszą do kontrolowania. Weryfikujemy nasze procedury oraz dostosowujemy opisy i zdjęcia produktów, zanim zaoferujemy nową formę dostawy.",
+    "link_label": "Odkryj świat podłoży"
+  },
+  "led_highlights": {
+    "jump": "Prosto do odpowiedniej lampy do roślin",
+    "from": "Od",
+    "details": "Technika i zastosowanie",
+    "choose": "Wybierz warianty",
+    "tax": "zaw. VAT",
+    "shipping": "Wysyłka",
+    "description": "Opis & Zawartość zestawu",
+    "spectrum": "Spektrum",
+    "control": "Sterowanie",
+    "coverage": "Oświetlenie",
+    "voltage": "Napięcie",
+    "connector": "Podstawa / przyłącze",
+    "protection": "Stopień ochrony",
+    "use": "Odpowiedni dla",
+    "format_label": "Wybierz rodzaj produktu",
+    "format_all": "Wszystkie rodzaje produktów",
+    "format_bulb": "Tylko źródło światła",
+    "format_fixture": "Lampa",
+    "format_set": "Zestaw",
+    "format_other": "Inne produkty",
+    "result_count": "Wyświetlane produkty: [count]",
+    "scope_bulb": "Źródło światła do odpowiedniej, wymaganej oddzielnie oprawki.",
+    "scope_tube": "Rurka T8 z zapasowym zapalnikiem. Odpowiednia oprawka jest wymagana oddzielnie."
+  },
+  "shipping_notice": {
+    "title": "Czas realizacji: 1–4 dni robocze",
+    "detail": "Czas realizacji dotyczy dostępnych produktów, chyba że przy produkcie podano inny termin. Następujący czas transportu zależy od kraju dostawy i rodzaju wysyłki.",
+    "link": "Informacje o wysyłce i dostawie",
+    "special_title": "Artykuł zamówiony: inny termin wysyłki",
+    "special_detail": "Do tego artykułu mają zastosowanie informacje dotyczące pozyskiwania i wysyłki zawarte w opisie produktu. Ogólny czas realizacji wynoszący 1–4 dni robocze nie ma tutaj zastosowania jako czas szacunkowy. Czas transportu dolicza się po wysłaniu.",
+    "cart_title": "Czas realizacji i dostawy",
+    "cart_detail": "Zwróć uwagę na informacje przy każdym artykule. W przypadku artykułów zamawianych obowiązują inne terminy dostaw i wysyłki. Czas realizacji nie jest łącznym czasem dostawy; należy do niego doliczyć czas transportu."
+  },
+  "soil_globe_products": {
+    "heading": "Odkryj odpowiednie elementy podłoża",
+    "note": "Składniki do podłoży doniczkowych. Przedstawione regiony nie są informacją o pochodzeniu ani instrukcją odtwarzania naturalnych gleb.",
+    "link": "Do produktu"
+  },
+  "world_resources": {
+    "eyebrow": "Odkrywaj dalej",
+    "heading": "Wiedza, narzędzia i światy roślin.",
+    "intro": "Pogłębiaj swoją wiedzę o projekcie tam, gdzie ci pomoże – od interaktywnej przestrzeni roślinnej po spojrzenie na naturalne siedliska.",
+    "nature": "Odkrywca przyrody",
+    "nature_copy": "Odkrywaj siedliska, korzenie i gleby na globusie oraz w interaktywnych światach edukacyjnych.",
+    "community_copy": "Odkrywaj projekty roślinne i wspólną zieleń.",
+    "tools": "Narzędzia do Twojego projektu",
+    "tools_copy": "Planowanie podłoża, światła i przestrzeni przy użyciu dostępnych narzędzi LEAF."
+  },
+  "home_purchase": {
+    "details": "Szczegóły",
+    "shipping_short": "plus wysyłka",
+    "advisor": "Potrzebujesz pomocy w wyborze?",
+    "advisor_intro": "Nasi doradcy pomogą Ci, jeśli nadal nie masz pewności.",
+    "substrate_planner": "Planowanie podłoża",
+    "light_planner": "Zaplanowanie oświetlenia roślin",
+    "shipping_label": "Wysyłka",
+    "returns_label": "Zwrot",
+    "contact_label": "Kontakt",
+    "variant": "Rozmiar / Wersja",
+    "shipping": "Informacje o wysyłce i dostawie",
+    "returns": "Zwroty i anulowanie",
+    "help": "Indywidualne doradztwo",
+    "costs": "Koszty wysyłki zostaną obliczone przy kasie."
   }
 }
