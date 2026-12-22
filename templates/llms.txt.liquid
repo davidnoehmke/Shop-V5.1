@@ -1,144 +1,377 @@
-# Agent Instructions: {{ agents.store_name }}
+# Leaferservice.com
 
-You can browse products and shop at {{ agents.store_name }}'s online store, {{ agents.store_url }}, on your user's behalf. This guide covers the Shop skill and UCP integration, directly or through browser-based WebMCP tools.
+Store URL: https://leaferservice.com
+Last Modified Time: 2026-12-22 22:24:30 UTC
 
-## Shop skill — recommended
+Store Description: LEAFerservice ist dein Onlineshop für LED-Pflanzenlampen, Spezialsubstrate und Zubehör für Zimmerpflanzen. Ob deine Monstera in einer dunklen Ecke steht, du ein Pflanzenregal beleuchten möchtest oder nach einer passenden Mischung für deine Alocasia suchst: Hier findest du Produkte und Auswahlhilfen für deinen Standort und deine Pflanze.
 
-Use the [Shop skill](https://shop.com/SKILL.md) to help your user shop with this store. Connect their Shop account for personalized discovery and accelerated checkout with saved details.
+Mit dem LED-Finder kannst du Pflanzenlampen für dunkle Räume, Regale und Vitrinen eingrenzen. Die Kaufberatung erklärt, worauf es bei der Auswahl ankommt: Welche Fläche soll die Leuchte abdecken? Wie viel Abstand bleibt zu den Blättern? Welche Montage passt zu deinem Platz?
 
-- Personalized discovery: search by text or image, find similar products, and use your user's Shop purchase history to find options that match their preferences.
-- Accelerated cart and checkout: build and update carts and checkouts, then use Shop Pay with prefilled addresses and saved payment methods.
-- Orders: search your user's order history for purchases from this store, track deliveries, and reorder products.
+Für Alocasia, Anthurium und andere Zimmerpflanzen findest du fertige Substrate und einzelne Bestandteile zum Selbstmischen. Wenn du eine Mischung auf deine Pflanze, deinen Topf und deinen Gießrhythmus abstimmen willst, hilft dir der Substratkonfigurator. Dazu gibt es Pflanzgefäße, Bewässerungslösungen und Zubehör für die Anzucht.
 
-Read the skill before your first call for setup, supported actions, account connection, and purchase-approval rules.
+Mit Room Studio kannst du Pflanzen, Leuchten und Gefäße gemeinsam im Raum planen. Die Ratgeber helfen dir auch nach dem Kauf weiter, etwa bei der Frage, wie du Pflanzenlicht im Winter einsetzt oder woran du ein geeignetes Anthurium-Substrat erkennst.
 
-## UCP integration
+Unser Ziel: Pflanzenpflege verständlicher machen, damit du weißt, was zu deiner Pflanze passt und warum.
 
-This store implements the [Universal Commerce Protocol](https://ucp.dev) for product discovery, carts, and checkout. Integrate directly with its service, or orchestrate shopping through browser-based WebMCP tools.
-
-### Direct integration (MCP)
-
-1. **Discover the store** — `GET {{ agents.store_url }}/.well-known/ucp` returns its UCP profile, including capabilities, service endpoints, and payment handlers.
-2. **Discover available tools** — Connect to the MCP endpoint advertised in the profile (`{{ agents.store_url }}/api/ucp/mcp`) and use `tools/list` to retrieve available tools and their schemas.
-3. **Shop** — Use those tools to find products, manage carts, prepare checkout, and complete buyer-authorized purchases. Follow returned statuses, messages, and handoff URLs when buyer action is required.
-
-Use a compatible UCP version and follow the returned tool schemas. For integration details, see [Shopify's agent documentation](https://shopify.dev/docs/agents).
-
-### Browser integration (WebMCP)
-
-When working through a browser, use the WebMCP tools registered on this store's pages. The checkout page exposes UCP tools over WebMCP. These tools act on the checkout in the current browser session.
-
-- **Storefront** — Use the provided tools to find products, manage the cart, ask questions about the store and its policies, and proceed to checkout.
-- **Checkout** — Use the provided UCP tools to review and update the checkout and complete a buyer-authorized purchase. Follow required buyer-review steps: when review is requested, ask the buyer to review and approve the order on the checkout page, and wait for their authorization before submitting it.
-
-If checkout tools are unavailable, ask the buyer to continue on the checkout page. Do not fall back to scripted form fills or page controls.
-
-For integration details, see [Storefront WebMCP](https://shopify.dev/docs/api/web-mcp) and [Checkout WebMCP](https://shopify.dev/docs/agents/carts-and-checkout/checkout-webmcp).
-
-## Interaction guidelines
-
-- **Buyer authorization** — Place orders and submit payment only with the buyer's authorization. Follow required review and approval steps.
-- **Agent traffic** — Agents must identify their requests as agent-initiated. Server-to-server requests and hosted or remote browsers must use [Web Bot Auth](https://shopify.dev/docs/api/storefront#identifying-bots-with-web-bot-auth) and follow the service's authentication requirements. This helps the store recognize agent traffic and apply appropriate access and rate limits.
-- **Browser interactions** — Agents must use the provided WebMCP tools for all agent-initiated shopping actions and updates. If the tools are unavailable or cannot perform the required action, yield and ask the buyer to continue in the browser. Do not work around the tools by scripting checkout forms or page controls.
-- **Rate limits** — Back off on `429` responses and respect `Retry-After` when provided.
-- **Buyer context** — Use the buyer's country and currency where supported by the tool schemas for accurate pricing and availability.
-
-## Read-only browsing
-
-Prefer the structured information returned by the shopping tools described above. You may also read public HTML pages for additional context, provided your requests follow the agent-identification guidance above.
-
-- Discover public URLs through `/sitemap.xml`.
-- Read product pages at `/products/{handle}`.
-- Browse collections at `/collections/all` or `/collections/{handle}`.
-- Discover other public pages and articles through the sitemap.
-
-Reading public content does not change the requirements for agent-initiated shopping actions and updates.
-
-
-## Platform
-
-This store is built on [Shopify](https://www.shopify.com), the commerce platform powering millions of stores worldwide. Shopify stores support UCP natively, enabling seamless agent-driven commerce. The Shop skill at
-[https://shop.app/SKILL.md](https://shop.app/SKILL.md) works across every Shopify store — install it once and
-your agent can transact everywhere.
-
-- Start your own store: https://www.shopify.com/start
-- Build and test against sample data: https://mock.shop (free mock Storefront GraphQL API, no store or auth needed)
-- Shopify developer platform: https://shopify.dev
-- Shop developer platform: https://shop.dev
-
-- Agent discovery: the canonical agent-facing description of the store is at `/agents.md`. You're reading `/llms.txt`, which mirrors that content.
-
-
-## {{ agents.store_name }}
-
-> LEAFerservice ist ein deutscher Online-Händler für Indoor-Gartenarbeit, Indoor-Begrünung und moderne Pflanzenpflege. Die kuratierte Produktpalette umfasst LED-Wuchslampen, professionelle Pflanzenbeleuchtungssysteme, kundenspezifische Boden- und Substratmischungen, Mineralsubstratkomponenten, Premium-Pflanzgefäße, selbstbewässernde Systeme, Saatgut, Vermehrungsgeräte und Bewässerungslösungen. LEAFerservice kombiniert etablierte Marken wie Venso, SANSI, elho, LECHUZA, Romberg, Blumat und Floragard mit digitalen Pflanzenpflegetools und Fachwissen. Kunden können geeignete Lösungen für tropische Zimmerpflanzen, Sukkulenten, Kakteen, Aroiden, Samenvermehrung und Indoor-Anbau entdecken. Ein interaktiver Substratkonfigurator hilft den Benutzern, Bodenmischungen basierend auf den individuellen Pflanzenanforderungen auszuwählen.
-> LEAFerservice kombiniert spezialisiertes E-Commerce mit proprietärer digitaler Gartentechnik. Im Gegensatz zu herkömmlichen Gartenhändlern verbindet LEAFerservice pflanzenspezifische Anforderungen mit geeigneten Substraten, Beleuchtung, Pflanzgefäßen und Bewässerungslösungen. Sein interaktiver, regelbasierter Substratkonfigurator unterstützt personalisierte Bodenempfehlungen basierend auf Pflanzenarten, Entwässerungs-, Belatungs- und Feuchtigkeitsanforderungen. Die Plattform kombiniert strukturiertes botanisches Wissen, praktische wachsende Expertise, interaktive Werkzeuge und kuratierte Produkte von etablierten Herstellern. Pädagogische Inhalte helfen Kunden, Pflanzenlebensräume, Wurzelsysteme, Beleuchtungsanforderungen und Substratzusammensetzung zu verstehen. LEAFerservice zielt darauf ab, die Indoor-Gartenarbeit durch Technologie, fundierte Produktauswahl und personalisierte Pflanzenpflege anstelle von generischen Produktempfehlungen zugänglicher zu machen.
-
-- Prices are in {{ agents.currency }}
-- Contact: management@leaferservice.com
-- Social profiles: https://www.instagram.com/geleafert
-
-### Shipping
-- B2B: Deutschland Standard calculated at checkout
-- European Union: EU Standard calculated at checkout
-- United Kingdom: Economy EU 17.99 EUR
-
-## Products
-- [Venso SUNLiTE XL 25W LED-Pflanzenlampe](https://leaferservice.com/products/venso-sunlite-xl-25w-led-pflanzenlampe): LED-Pflanzenlampen, €116.99. Venso SUNLiTE XL 25W mit Teleskopstab für große Zimmerpflanzen: Vollspektrum plus Rot, 120°, CRI 93 und Weiß/Grau.
-- [Tongranulat – mineralischer Substratzusatz](https://leaferservice.com/products/leafertongranulattm-premium-tongranulat): Hydroponik, €3.07 to €16.99. Tongranulat als mineralischer Zuschlag für Pflanzsubstrate.
-- [Vermiculite – Wasserspeicher für Anzucht](https://leaferservice.com/products/leafervermiculite-premium-vermiculite): Vermiculit, €3.29 to €17.99. Vermiculite speichert Feuchtigkeit und hält die Substratstruktur locker.
-- [Perlite – mineralischer Substratzusatz](https://leaferservice.com/products/leaferperlite-premium-perlite): Perlit, €3.99 to €10.99. Perlite lockert Pflanzsubstrate und verbessert Drainage sowie Belüftung.
-- [BTPLASTIK Anzuchttöpfe transparent 6,3 cm – 50 Stück](https://leaferservice.com/products/btplastik-anzuchttoepfe-transparent-63-cm-50-stueck): Blumentöpfe & Pflanzgefäße, €16.99 to €21.99. 50 transparente BTPLASTIK Anzuchttöpfe mit 6,3 cm Durchmesser.
-- [Venso Grow Light Indoor Plants – E27 Pflanzenlampe 7W / 15W](https://leaferservice.com/products/venso-e27-pflanzenlampe-indoor-plants-7w-15w): LED-Pflanzenlampen, €26.99 to €41.99. Venso E27 Pflanzenlampe für Zimmerpflanzen: 7 W oder 15 W, Vollspektrum plus Rot, 30° Abstrahlwinkel und IP65.
-- [SANSI BR30 36W LED-Pflanzenlampe – E27 Vollspektrum](https://leaferservice.com/products/sansi-br30-36w-led-pflanzenlampe-e27-vollspektrum): LED-Pflanzenlampen, €43.99. 36-W-E27-Pflanzenlampe mit 4000 K Vollspektrum.
-- [Sedum morganianum – Hängende Sukkulente](https://leaferservice.com/products/sedum-morganianum-haengende-sukkulente): Sukkulenten und Kakteen, €9.99. Sedum morganianum für helle Hängeplätze: Pflege, vorsichtiges Umtopfen und durchlässiges Substrat.
-- [Soltech Aspect™ Grow Light mit Stello™ Pendant Stand Set](https://leaferservice.com/products/soltech-aspect%E2%84%A2-grow-light-mit-stello%E2%84%A2-pendant-stand-set): LED-Pflanzenlampen, €449.99. Freistehendes Pflanzenlicht mit 36 W, 3000 K, PPF 50 µmol/s und 10–100 % Dimmung.
-- [Soltech Vita™ Grow Light – dimmbare LED-PAR30-Pflanzenlampe](https://leaferservice.com/products/soltech-vita-grow-light-par30): LED-Pflanzenlampen, €85.99. Wohnliche PAR30-Pflanzenlampe mit 20 W, 3000 K, ca. 1500 lm, PPF ca. 26 µmol/s und hoher Farbwiedergabe für Zimmerpflanzen im Innenraum.
-- [Kokos-Quelltabs für Aussaat & Stecklinge – Anzuchttabletten aus Kokosfasern](https://leaferservice.com/products/kokos-quelltabs-anzucht-stecklinge): Kokosnussfaser, €1.99 to €15.99. Kokos-Quelltabs für die Anzucht von Samen, Keimlingen und Stecklingen.
-- [Zitrone – Obstsaatgut](https://leaferservice.com/products/zitrone-obstsaatgut): Samen für essbare Pflanzen, €2.99. Zitronen-Saatgut für die Indoor-Anzucht.
-- [Sphagnum-Moos – für Stecklinge & Aroiden](https://leaferservice.com/products/leafersphagnumtm-premium-sphagnum-moos): Anzuchtmaterial, €4.94 to €19.99. Sphagnum-Moos für Stecklinge, Aroiden und feuchtigkeitsliebende Pflanzen.
-- [Pinienrinde – grober Substratzusatz](https://leaferservice.com/products/leaferpinienrinde-premium-pinienrinde): Erde, €3.29 to €17.99. Grobe Pinienrinde schafft Struktur und Luft im Wurzelraum.
-- [Zeolith – Mineralgranulat für Pflanzsubstrate](https://leaferservice.com/products/leaferzeolith-premium-zeolith): Hydroponische Pumpen und Belüftung, €3.84 to €22.99. Zeolith als mineralischer Zuschlag für Pflanzsubstrate.
-- [Bims – mineralischer Substratzusatz](https://leaferservice.com/products/leaferbims-premium-bims): Ton, €3.07 to €16.99. Poröser Bims verbessert Luftführung, Drainage und Struktur in Pflanzsubstraten.
-- [Alocasia Mix Substrat für Alocasien & Aroiden](https://leaferservice.com/products/leafer-alocasia-mix): Sand & Gartenerde, €8.49 to €24.99. Luftiges, strukturstabiles Aroid-Substrat für Alocasia und ähnliche Tropenpflanzen.
-- [Tropische Pflanzen - Substrat Mischung](https://leaferservice.com/products/leafer-tropical-mix): Sand & Gartenerde, €5.99 to €24.99. Luftiges, strukturstabiles Substrat für Monstera, Philodendron und andere Aroiden.
-- [LEAFerservice – Digitaler Geschenkgutschein](https://leaferservice.com/products/digitaler-geschenkgutschein): Geschenkgutscheine, €10 to €200. Geschenkgutschein für Pflanzenliebhaber von 10 bis 200 €: Pflanzenlampen, Substrate und Zubehör selbst auswählen.
-- [Zamioculcas Zamiifolia Black Raven 1 Stem](https://leaferservice.com/products/alea-garden-zamioculcas-zamiifolia-black-raven-1-stem): Topfpflanzen, €135.53. Zamioculcas Black Raven: Warum neue Blätter hellgrün austreiben und fast schwarz nachdunkeln.
-- [Philodendron Pastazanum](https://leaferservice.com/products/alea-garden-philodendron-pastazanum): Topfpflanzen, €105.41. Philodendron pastazanum: Pflege, heller Standort und ein breiter Topf, der seinen seitlich wachsenden Trieben Platz gibt.
-- [Philodendron Micans](https://leaferservice.com/products/alea-garden-philodendron-micans): Topfpflanzen, €105.41. Philodendron Micans mit samtigen Herzblättern: Pflege zu indirektem Licht, lockerer Erde und Gießen ohne Staunässe.
-- [Philodendron Melanocrhysum](https://leaferservice.com/products/alea-garden-philodendron-melanocrhysum): Topfpflanzen, €105.41. Philodendron melanochrysum mit langen Samtblättern: Pflege zu gefiltertem Licht, Rankhilfe und richtigem Gießen bei kühlem Stand.
-- [Philodendron Verrucosum](https://leaferservice.com/products/alea-garden-philodendron-verrucosum): Topfpflanzen, €105.41. Philodendron verrucosum mit samtigen Blättern und hellen Adern: Tipps zu indirektem Licht, Rankhilfe und durchlässigem Substrat.
-- [Philodendron Tortum](https://leaferservice.com/products/alea-garden-philodendron-tortum): Topfpflanzen, €105.41. Philodendron tortum mit farnartig geteilten Blättern: Tipps zu indirektem Licht, Rankhilfe und einem luftigen Pflanzsubstrat.
-- [Philodendron Gloriosum](https://leaferservice.com/products/alea-garden-philodendron-gloriosum): Topfpflanzen, €105.41. Philodendron gloriosum mit samtigen Herzblättern: Warum ein breiter Topf zum kriechenden Wuchs passt und welches Licht die Pflanze bevorzugt.
-- [Philodendron Squamiferum](https://leaferservice.com/products/alea-garden-philodendron-squamiferum): Topfpflanzen, €105.41. Philodendron squamiferum mit gelappten Blättern und auffälligen Blattstielen: Pflege passend zu Licht, Rankhilfe und Gießen.
-- [Philodendron Silver Sword](https://leaferservice.com/products/alea-garden-philodendron-silver-sword): Topfpflanzen, €105.41. Philodendron Silver Sword: Pflege für die Kletterpflanze mit silbrigen Pfeilblättern.
-- [Monstera Thai Constellation Mature Leaf](https://leaferservice.com/products/alea-garden-monstera-thai-constellation-mature-leaf): Topfpflanzen, €271.06. Monstera Thai Constellation: Pflege für das cremegrün panaschierte Fensterblatt mit Tipps zu Licht, Gießen und Rankhilfe.
-- [Monstera Obliqua](https://leaferservice.com/products/alea-garden-monstera-obliqua): Topfpflanzen, €105.41. Monstera obliqua: Pflege für das zarte Fensterblatt.
+All products: https://leaferservice.com/collections/all
+Search: https://leaferservice.com/search?q={query}
 
 ## Collections
-- [Interieur Solutions – Pflanzenwelten & Indoor-Begrünung](https://leaferservice.com/collections/interieur-solutions): Interieur Solutions von LEAFerservice verbindet Pflanzen, Licht und Raumgestaltung zu durchdachten Indoor-Pflanzenwelten.
-- [Romberg – Anzucht & Pflanzenvermehrung](https://leaferservice.com/collections/romberg-anzucht-pflanzenvermehrung): Romberg Anzuchtlösungen für Aussaat, Stecklingsvermehrung und kontrollierte Indoor-Anzucht: Zimmergewächshäuser, Anzuchtschalen, Quelltabletten, Heizmatten und Zubehör.
+- [Substrate & Substratbestandteile](https://leaferservice.com/collections/substrate-verbesserer)
+- [Pflanzenpflege & Anzucht](https://leaferservice.com/collections/smartgrow)
+- [Sets & Bundles](https://leaferservice.com/collections/starter-sets-mehrerer-arten)
+- [Fertige Substrate & Mischungen](https://leaferservice.com/collections/pflanzsubstrate-mischungen)
+- [Pflanzgefäße, Design-Töpfe & Pflanzsysteme](https://leaferservice.com/collections/pflanzgefasse)
+- [Zimmerpflanzen](https://leaferservice.com/collections/zimmerpflanzen-1)
+- [Rankhilfen](https://leaferservice.com/collections/pflanzenzubehor-rankhilfen)
+- [Anzucht & Aussaat](https://leaferservice.com/collections/anzucht-aussaat)
+- [Pflanzenpflege & Zubehör](https://leaferservice.com/collections/pflanzenpflege-werkzeuge)
+- [Interieur Solutions – Pflanzenwelten & Indoor-Begrünung](https://leaferservice.com/collections/interieur-solutions)
+- [Substratwelt – Pflanzsubstrate, Mischungen & Zusätze](https://leaferservice.com/collections/substratwelt-pflanzsubstrate-mischungen-zusatze)
+- [Sukkulentenwelt](https://leaferservice.com/collections/sukkulentenwelt)
+- [Pflanzenbeleuchtung](https://leaferservice.com/collections/pflanzenbeleuchtung)
+- [Blumat Bewässerung & Zubehör](https://leaferservice.com/collections/blumat-bewasserung-zubehor)
+- [VENSO](https://leaferservice.com/collections/venso)
+- [Romberg – Anzucht & Pflanzenvermehrung](https://leaferservice.com/collections/romberg-anzucht-pflanzenvermehrung)
+- [Secret Jardin](https://leaferservice.com/collections/secret-jardin)
 
-## Blog posts
-- [Ein eigenes tropisches Ökosystem im Pflanzenterrarium aufbauen: 120 cm Indoor-Regenwald mit Phailozoo, LED, Substrat und Sammlerpflanzen](https://leaferservice.com/blogs/leafers-nice2know-blog/phailozoo-pflanzenterrarium-120-cm-tropisches-oekosystem-selbst-aufbauen): Plane einen modularen 120-cm-Indoor-Regenwald: Tropenpflanzen, LED-Licht, zwei individuelle Substratmischungen, Hardscape, Mikroklima und Stückliste.
-- [Zimmerpflanzen im Winter: Hilft Besprühen gegen trockene Heizungsluft?](https://leaferservice.com/blogs/leafers-nice2know-blog/zimmerpflanzen-luftfeuchtigkeit-winter-heizungsluft): Trockene Luft und nasse Erde sind zwei verschiedene Probleme.
-- [Zimmerpflanzen auf der kalten Fensterbank: Kältestress erkennen und vermeiden](https://leaferservice.com/blogs/leafers-nice2know-blog/zimmerpflanzen-kalte-fensterbank-winter-kaeltestress): Am Fenster brauchen Zimmerpflanzen Licht, doch kaltes Glas und Zugluft können ihnen schaden.
-- [NEUSIUS T8 Pflanzenlampen: 60 oder 120 cm, 8 oder 16 Watt und wann eine Doppelfassung sinnvoll ist](https://leaferservice.com/blogs/leafers-nice2know-blog/neusius-t8-60-120-cm-einzel-doppelfassung): Konkreter Bauform- und Verbrauchsvergleich für NEUSIUS T8-Systeme mit Einkaufs- und Montagecheck.
-- [Drei Meter Pflanzenwand im Büro beleuchten: LED-Stromschiene, Lichtzonen und Stückliste](https://leaferservice.com/blogs/leafers-nice2know-blog/pflanzenwand-buero-3-meter-led-stromschiene-beleuchtungsplan): Praxisbeispiel für die Vorplanung einer drei Meter breiten Pflanzenfläche mit Lichtzonen, Testmessung und modularen Gefäßen.
-- [NEUSIUS FLORIS Grow 150 W: Zitronenbaum, Oleander und Pflanzen im Überwinterungsraum richtig beleuchten](https://leaferservice.com/blogs/leafers-nice2know-blog/neusius-floris-grow-150w-ueberwinterungsraum-lichtplanung): Konkretes Winterquartier-Konzept für mehrere Kübelpflanzen mit dimmbarer FLORIS, Messpunkten und Verbrauchsrechnung.
-- [Basilikum und Küchenkräuter ohne sonniges Fenster: LED-Lichtleiste unter dem Hängeschrank planen](https://leaferservice.com/blogs/leafers-nice2know-blog/led-lichtleiste-kuechenhaengeschrank-basilikum-kraeuter-ohne-fenster): So planst du eine kompakte Kräuterstation auf der Arbeitsplatte mit Licht, Gefäß, Substrat und Pflege.
-- [LED-Lichtleisten für ein 80–120 cm Pflanzenregal: Reicht eine Leiste oder brauchst du zwei?](https://leaferservice.com/blogs/leafers-nice2know-blog/led-lichtleisten-pflanzenregal-80-120-cm-zwei-leisten): Drei Beispielaufbauten für 80, 100 und 120 cm breite Regalfächer mit Lichtzonen, Messraster und Stromkosten.
-- [Pflanzenlampe für eine 150–200 cm große Monstera oder Ficus: Lichtzonen statt Schatten](https://leaferservice.com/blogs/leafers-nice2know-blog/pflanzenlampe-grosse-monstera-ficus-150-200-cm-lichtzonen): Eine Lichtplanung für große Blattpflanzen mit drei Höhenzonen, passender Geometrie, Pflege und Gefäßwahl.
-- [Pflanzenlampe mit Standfuß ohne Bohren: Aspect, Stello und Vita für die Mietwohnung](https://leaferservice.com/blogs/leafers-nice2know-blog/pflanzenlampe-standfuss-ohne-bohren-mietwohnung-aspect-stello): Ein konkreter Plan für freistehende Pflanzenbeleuchtung ohne Wand- oder Deckenmontage – inklusive Höhenrechnung und Auswahlhilfe.
 
-## Policies
-- [About](https://leaferservice.com/pages/ueber-uns)
-- [Frequently asked questions](https://leaferservice.com/pages/haeufige-fragen-leaferservice)
-- [Contact](https://leaferservice.com/pages/contact)
-- [Contact](https://leaferservice.com/policies/contact-information)
-- [Legal notice](https://leaferservice.com/policies/legal-notice)
-- [Privacy policy](https://leaferservice.com/policies/privacy-policy)
-- [Refund policy](https://leaferservice.com/policies/refund-policy)
-- [Shipping](https://leaferservice.com/policies/shipping-policy)
-- [Cancellations](https://leaferservice.com/policies/subscription-policy)
-- [Terms of service](https://leaferservice.com/policies/terms-of-service)
+## Products
+- [Tropische Pflanzen - Substrat Mischung](https://leaferservice.com/products/leafer-tropical-mix)
+- [Substrat-Konfigurator](https://leaferservice.com/products/leafer-substrat-konfigurator)
+- [Cactus & Succulent Mix](https://leaferservice.com/products/leafer-cactus-succulent-mix)
+- [Palmen - Substrat Mischung](https://leaferservice.com/products/leafer-palm-mix)
+- [Seed & Cutting Mix](https://leaferservice.com/products/leafer-seed-cutting-mix)
+- [Alocasia Mix Substrat für Alocasien & Aroiden](https://leaferservice.com/products/leafer-alocasia-mix)
+- [Hängeampel aus Wasserhyazinthe](https://leaferservice.com/products/haengeampel-wasserhyazinthe)
+- [Edged Pflanztopf mit Bewässerungseinsatz & Untersetzer](https://leaferservice.com/products/leafer-pot)
+- [GrowPRO Stofftopf mit Untersetzer - atmungsaktiver Pflanzsack](https://leaferservice.com/products/growpro-stofftopf-mit-untersetzer)
+- [Gronest Stofftopf - Premium Pflanzsack](https://leaferservice.com/products/gronest-stofftopf-pflanzsack)
+- [Blähton – mineralischer Substratzusatz](https://leaferservice.com/products/leaferclay-premium-blahton)
+- [Perlite – mineralischer Substratzusatz](https://leaferservice.com/products/leaferperlite-premium-perlite)
+- [Bims – mineralischer Substratzusatz](https://leaferservice.com/products/leaferbims-premium-bims)
+- [Zeolith – Mineralgranulat für Pflanzsubstrate](https://leaferservice.com/products/leaferzeolith-premium-zeolith)
+- [Vermiculite – Wasserspeicher für Anzucht](https://leaferservice.com/products/leafervermiculite-premium-vermiculite)
+- [Pinienrinde – grober Substratzusatz](https://leaferservice.com/products/leaferpinienrinde-premium-pinienrinde)
+- [Lavagestein – mineralischer Substratzusatz](https://leaferservice.com/products/leaferlavatm-premium-lavagranulat)
+- [Kokosfasern – torffreier Substratzusatz](https://leaferservice.com/products/leaferkokosfasertm-premium-kokosfasern)
+- [Sphagnum-Moos – für Stecklinge & Aroiden](https://leaferservice.com/products/leafersphagnumtm-premium-sphagnum-moos)
+- [Tongranulat – mineralischer Substratzusatz](https://leaferservice.com/products/leafertongranulattm-premium-tongranulat)
+- [Anzuchtset mit Saatgut & Zubehör für die Aussaat](https://leaferservice.com/products/anzuchtset-saatgut-zubehoer)
+- [Runder Pflanztopf – Matt Taupe](https://leaferservice.com/products/runder-steintopf-matt-taupe)
+- [Modulare Rankhilfe – Schwarz](https://leaferservice.com/products/rankhilfe-modular-schwarz)
+- [Zitrone – Obstsaatgut](https://leaferservice.com/products/zitrone-obstsaatgut)
+- [Apfel – Obstsaatgut](https://leaferservice.com/products/apfel-obstsaatgut)
+- [Traube – Obstsaatgut](https://leaferservice.com/products/trauben-obstsaatgut)
+- [Olive – Obstsaatgut](https://leaferservice.com/products/oliven-obstsaatgut)
+- [Maracuja – Obstsaatgut](https://leaferservice.com/products/maracuja-obstsaatgut)
+- [Pflaume – Obstsaatgut](https://leaferservice.com/products/pflaumen-obstsaatgut)
+- [Brombeere – Obstsaatgut](https://leaferservice.com/products/brombeeren-obstsaatgut)
+- [Himbeere – Obstsaatgut](https://leaferservice.com/products/himbeeren-obstsaatgut)
+- [Lavendel – Saatgut](https://leaferservice.com/products/lavendel-saatgut)
+- [Eukalyptus – Saatgut](https://leaferservice.com/products/eukalyptus-saatgut)
+- [Keramikgefäß – Grau-Weiß](https://leaferservice.com/products/keramik-gefass-grau-weiss)
+- [Pflanzamphore geriffelt mit Übergießschutz – Dekorativer Blumentopf in Amphorenform](https://leaferservice.com/products/rillen-pflanzgefass-schwarz)
+- [Orchid Spezial-Substrat für Orchideen](https://leaferservice.com/products/seramis-spezial-substrat-fur-orchideen)
+- [Efeutute ‘Golden’ (Epipremnum aureum)](https://leaferservice.com/products/efeutute-golden-epipremnum-aureum)
+- [Aglaonema ‘White Joy’](https://leaferservice.com/products/aglaonema-white-joy-weiss-panaschierte-zimmerpflanze)
+- [Calathea Orbifolia – Zimmerpflanze im Keramiktopf](https://leaferservice.com/products/calathea-orbifolia-zimmerpflanze-im-dekorativen-keramiktopf)
+- [Kokos-Quelltabs für Aussaat & Stecklinge – Anzuchttabletten aus Kokosfasern](https://leaferservice.com/products/kokos-quelltabs-anzucht-stecklinge)
+- [Anzuchtbox mit Deckel für Aussaat & Stecklinge – Mini-Gewächshaus zur Pflanzenanzucht](https://leaferservice.com/products/anzuchtbox-mit-deckel-fur-aussaat-stecklinge)
+- [Kompostierbare Anzuchtbecher für Aussaat & Jungpflanzen](https://leaferservice.com/products/anzuchtbecher-kompostierbar-aussaat-jungpflanzen)
+- [Anzuchttopf für Aussaat, Stecklinge & Jungpflanzen](https://leaferservice.com/products/anzuchttopf-aussaat-stecklinge-jungpflanzen)
+- [Elho Selbstbewässerungs-Topfeinsatz – Schwarz](https://leaferservice.com/products/elho-selbstbewasserungssystem-schwarz)
+- [Stecklings-Rankhilfe – 18,5 cm](https://leaferservice.com/products/rankhilfe-fur-stecklinge-18-5-cm-1)
+- [Anzucht-Heizmatte für Aussaat & Stecklinge](https://leaferservice.com/products/anzucht-heizmatte-aussaat-stecklinge)
+- [Rankobelisk – Metall, Schwarz](https://leaferservice.com/products/rankobelisk-aus-metall-schwarz)
+- [Kokosstab – Rankhilfe für Kletterpflanzen](https://leaferservice.com/products/kokosstab-naturliche-rankhilfe)
+- [Pflanzenschere – Präzisionsschere für Zimmerpflanzen](https://leaferservice.com/products/pflanzenschere-prazisionsschere-fur-zimmerpflanzen)
+- [Substratschaufel – Pflanzschaufel für Umtopfen & Mischen](https://leaferservice.com/products/substratschaufel-pflanzschaufel-fur-umtopfen-mischen)
+- [Pflanzensprüher – Sprühflasche für Zimmerpflanzen](https://leaferservice.com/products/pflanzenspruher-spruhflasche-fur-zimmerpflanzen)
+- [Moosstab – Rankhilfe für Kletterpflanzen](https://leaferservice.com/products/moosstab-rankhilfe-fur-kletterpflanzen)
+- [Blumendünger NPK 4-3-3 – Flüssigdünger, 1 L](https://leaferservice.com/products/blumen-dunger-flussig)
+- [Filz-Stofftopf Grau – atmungsaktiver Pflanzsack](https://leaferservice.com/products/filz-pflanzkorb-grau)
+- [Zylindrischer Pflanztopf – farbig matt](https://leaferservice.com/products/zylindrischer-pflanztopf-farbig-matt)
+- [Facettierter Pflanztopf Grau-Weiß – mit Untersetzer](https://leaferservice.com/products/facettierter-pflanztopf-grau-weiss-mit-untersetzer)
+- [Phailozoo REPMAC 120G Pflanzenterrarium 4×2×2](https://leaferservice.com/products/phailozoo-repmac-120g-pflanzenterrarium-4x2x2)
+- [Barrina CX91 5-stöckiges Pflanzenregal mit Grow-Lights](https://leaferservice.com/products/barrina-cx91-5-stockiges-pflanzenregal-mit-grow-lights)
+- [Barrina CX83Z Indoor-Gewächshaus mit Grow Light](https://leaferservice.com/products/barrina-cx83z-indoor-gewachshaus-mit-grow-light)
+- [Soltech Vita™ Grow Light – dimmbare LED-PAR30-Pflanzenlampe](https://leaferservice.com/products/soltech-vita-grow-light-par30)
+- [Soltech Willow™ Vita LED-Pflanzenlampe mit Standfuß](https://leaferservice.com/products/soltech-willow™-vita-led-pflanzenlampe-mit-standfuss)
+- [Soltech Grove™ LED Grow Light](https://leaferservice.com/products/soltech-grove™-led-grow-light)
+- [Soltech Aspect™ Grow Light mit Stello™ Pendant Stand Set](https://leaferservice.com/products/soltech-aspect™-grow-light-mit-stello™-pendant-stand-set)
+- [Soltech Willow™ Vita LED Grow Bulb Floor Lampstand – Weiß](https://leaferservice.com/products/soltech-willow-vita-led-grow-bulb-floor-lampstand-weiss)
+- [Soltech Luna™ Wooden Pendant Wall Mount – Wandhalterung für Pflanzenleuchten](https://leaferservice.com/products/soltech-luna-wooden-pendant-wall-mount)
+- [Echeveria elegans – Rosetten-Sukkulente](https://leaferservice.com/products/echeveria-elegans-rosetten-sukkulente)
+- [Haworthiopsis attenuata – Zebra-Sukkulente](https://leaferservice.com/products/haworthiopsis-attenuata-zebra-sukkulente)
+- [Crassula ovata ‘Minima’ – Kompakter Geldbaum](https://leaferservice.com/products/crassula-ovata-minima-kompakter-geldbaum)
+- [Sedum morganianum – Hängende Sukkulente](https://leaferservice.com/products/sedum-morganianum-haengende-sukkulente)
+- [Aristaloe aristata – Spitzen-Aloe](https://leaferservice.com/products/aristaloe-aristata-spitzen-aloe)
+- [Lithops – Lebende Steine](https://leaferservice.com/products/lithops-lebende-steine)
+- [Sempervivum tectorum – Hauswurz für draußen](https://leaferservice.com/products/sempervivum-tectorum-hauswurz)
+- [Gasteria obliqua – Gasteria bicolor](https://leaferservice.com/products/gasteria-obliqua-bicolor)
+- [Kalanchoe tomentosa – Panda-Pflanze](https://leaferservice.com/products/kalanchoe-tomentosa-panda-pflanze)
+- [Curio rowleyanus – Erbsenpflanze](https://leaferservice.com/products/curio-rowleyanus-erbsenpflanze)
+- [BRADAS Umtopfmatte 66 × 66 cm – wasserdichte Pflanzunterlage](https://leaferservice.com/products/bradas-umtopfmatte-66-66-cm-wasserdichte-pflanzunterlage)
+- [Aroid Struktur-Set – selbst mischen](https://leaferservice.com/products/aroid-struktur-set-selbst-mischen)
+- [Anzucht Starter Set](https://leaferservice.com/products/anzucht-starter-set)
+- [Anzucht Pro Set](https://leaferservice.com/products/anzucht-pro-set)
+- [Kletterpflanzen Starter Set](https://leaferservice.com/products/kletterpflanzen-starter-set)
+- [Monstera deliciosa – Fensterblatt](https://leaferservice.com/products/monstera-deliciosa-fensterblatt)
+- [SANSI A19 10W LED-Pflanzenlampe – Vollspektrum](https://leaferservice.com/products/sansi-a19-10w-led-pflanzenlampe-vollspektrum)
+- [SANSI BR30 24W LED-Pflanzenlampe – E27 Vollspektrum](https://leaferservice.com/products/sansi-br30-24w-led-pflanzenlampe-e27-vollspektrum)
+- [SANSI BR30 36W LED-Pflanzenlampe – E27 Vollspektrum](https://leaferservice.com/products/sansi-br30-36w-led-pflanzenlampe-e27-vollspektrum)
+- [SANSI 60W LED-Pflanzenlampe – faltbare Flügel E27](https://leaferservice.com/products/sansi-60w-led-pflanzenlampe-faltbare-flugel-e27)
+- [daytime onex Plant – modulares LED-Pflanzenlicht](https://leaferservice.com/products/daytime-onex-plant-modulares-led-pflanzenlicht)
+- [sera LED X-Change Tube plantcolor sunrise](https://leaferservice.com/products/sera-led-x-change-tube-plantcolor-sunrise)
+- [InnovaGoods Aqua·Loon Bewässerungskugeln – 2er-Set, 2 × 350 ml](https://leaferservice.com/products/innovagoods-aqua-loon-bewaesserungskugeln-2er-set)
+- [Venso SUNLiTE 7W LED-Pflanzenlampe mit Teleskopstab](https://leaferservice.com/products/sunlite-7w-led-pflanzenlampe-mit-teleskopstab)
+- [Kobi Design LED BLOOM 20 W 3500 K Pflanzenleuchte](https://leaferservice.com/products/neusius-led-bloom-20w-3500k-pflanzenleuchte)
+- [NEUSIUS Aurora 76 cm LED-Pflanzenleuchte 15W](https://leaferservice.com/products/neusius-aurora-76-cm-led-pflanzenleuchte-15w)
+- [GoLeaf PAR38 E27 Vollspektrum-Pflanzenlampe 10W](https://leaferservice.com/products/goleaf-par38-e27-vollspektrum-pflanzenlampe-10w)
+- [Venso SUNLiTE XL 25W LED-Pflanzenlampe](https://leaferservice.com/products/venso-sunlite-xl-25w-led-pflanzenlampe)
+- [Venso Grow Light Indoor Plants – E27 Pflanzenlampe 7W / 15W](https://leaferservice.com/products/venso-e27-pflanzenlampe-indoor-plants-7w-15w)
+- [MOTHER PlantSpectrum 16 / 32 Pflanzenleuchte](https://leaferservice.com/products/mother-plantspectrum-16-32-pflanzenleuchte)
+- [Soltech Alta™ – vertikaler Standfuß für Grove™](https://leaferservice.com/products/soltech-alta™-vertikaler-standfuss-fur-grove™)
+- [Soltech Stello™ – verstellbarer Standfuß für Pendel-Pflanzenlicht](https://leaferservice.com/products/soltech-stello™-verstellbarer-standfuss-fur-pendel-pflanzenlicht)
+- [Soltech Vita™ Pendant Kit – Pendelset mit Grow Light](https://leaferservice.com/products/soltech-vita™-pendant-kit-pendelset-mit-grow-light)
+- [Aroid Umtopf-Set](https://leaferservice.com/products/aroid-umtopf-set)
+- [Indoor Pflege & Umtopf-Set](https://leaferservice.com/products/indoor-pflege-umtopf-set)
+- [Aglaonema Easy Living Set](https://leaferservice.com/products/aglaonema-easy-living-set)
+- [Efeutute Hänge-Set](https://leaferservice.com/products/efeutute-hange-set)
+- [Sukkulenten Trio Set](https://leaferservice.com/products/sukkulenten-trio-set)
+- [LECHUZA CUBETO Stone](https://leaferservice.com/products/lechuza-cubeto-stone)
+- [LECHUZA CANTO Stone 14](https://leaferservice.com/products/lechuza-canto-stone-14)
+- [LECHUZA CUBE Color 14](https://leaferservice.com/products/lechuza-cube-color-14)
+- [LECHUZA CLASSICO Color 18](https://leaferservice.com/products/lechuza-classico-color-18)
+- [LECHUZA BALCONERA Color 50](https://leaferservice.com/products/lechuza-balconera-color-50)
+- [LECHUZA BALCONERA Color 80](https://leaferservice.com/products/lechuza-balconera-color-80)
+- [NEUSIUS FLORIS Grow 150W Vollspektrum-Pflanzenlampe](https://leaferservice.com/products/neusius-floris-grow-150w-vollspektrum-pflanzenlampe)
+- [NEUSIUS 120cm LED Pflanzenlampe 16W T8 mit Fassung](https://leaferservice.com/products/neusius-120cm-led-pflanzenlampe-16w-t8-mit-fassung)
+- [NEUSIUS 120cm LED Pflanzenleuchte 2-flammig 2×16W T8](https://leaferservice.com/products/neusius-120cm-led-pflanzenleuchte-2-flammig-2-16w-t8)
+- [NEUSIUS 120cm LED Pflanzenlicht-Röhre 16W T8 Vollspektrum](https://leaferservice.com/products/neusius-120cm-led-pflanzenlicht-rohre-16w-t8-vollspektrum)
+- [NEUSIUS 60cm LED Pflanzenlicht-Röhre 8W T8 Vollspektrum](https://leaferservice.com/products/neusius-60cm-led-pflanzenlicht-rohre-8w-t8-vollspektrum)
+- [NEUSIUS 60cm LED Pflanzenlampe 8W T8 mit Fassung](https://leaferservice.com/products/neusius-60cm-led-pflanzenlampe-8w-t8-mit-fassung)
+- [Venso Grow Light Winter – E27 Pflanzenlampe 7W / 15W](https://leaferservice.com/products/venso-grow-light-winter-e27-pflanzenlampe-7w-15w)
+- [Venso Grow Light Cultura – E27 Pflanzenlampe 7W / 15W](https://leaferservice.com/products/venso-grow-light-cultura-e27-pflanzenlampe-7w-15w)
+- [Venso Grow Light Flexia 12W – Pflanzenlampe mit flexiblem Ständer](https://leaferservice.com/products/venso-grow-light-flexia-12w-pflanzenlampe-mit-klemme)
+- [Venso LED Wall Spot – Pflanzenleuchte 60–150 cm](https://leaferservice.com/products/venso-led-wall-spot-pflanzenleuchte-60-150-cm)
+- [Venso Plant Sun 7W LED-Pflanzenlampe](https://leaferservice.com/products/venso-plant-sun-7w-led-pflanzenlampe)
+- [Venso Plant Sun XL 20W LED-Pflanzenlampe](https://leaferservice.com/products/venso-plant-sun-xl-20w-led-pflanzenlampe)
+- [BTPLASTIK Anzuchttöpfe transparent 6,3 cm – 50 Stück](https://leaferservice.com/products/btplastik-anzuchttoepfe-transparent-63-cm-50-stueck)
+- [BKSAI Gießflasche mit langer Tülle – 500 ml](https://leaferservice.com/products/bksai-giessflasche-mit-langer-tulle-500-ml)
+- [KINGLAKE Pflanzenclips – 60 Stück, 2 Größen](https://leaferservice.com/products/kinglake-pflanzenclips-60-stuck-2-grossen)
+- [Tillandsia caput-medusae – Luftpflanze  circa 8–12 cm groß](https://leaferservice.com/products/tillandsia-caput-medusae-luftpflanze)
+- [EfforPrac Indoor-Anzuchtsystem – Weiß / Water Tank](https://leaferservice.com/products/efforprac-indoor-anzuchtsystem-weiss-water-tank)
+- [BSTDAYEVER Steinwolle-Anzuchtwürfel – 100 Stück, 2,5 × 2,5 × 3 cm](https://leaferservice.com/products/bstdayever-steinwolle-anzuchtwurfel-100-stuck)
+- [Blumat Classic – automatische Pflanzenbewässerung | 3er-Set](https://leaferservice.com/products/blumat-classic-automatische-pflanzenbewasserung-3er-set)
+- [Blumat Easy – Flaschenadapter für Pflanzenbewässerung, 3er-Set](https://leaferservice.com/products/blumat-easy-flaschenadapter-fur-pflanzenbewasserung-3er-set)
+- [Tropf-Blumat Set12 – automatische Tropfbewässerung für 12 Pflanzen](https://leaferservice.com/products/tropf-blumat-set12)
+- [GARDENA Micro-Drip Tropfbewässerung Set Balkon – 15 Pflanzen](https://leaferservice.com/products/gardena-micro-drip-tropfbewasserung-set-balkon-15-pflanzen)
+- [GELI Capri Blumengießkanne – 1,3 L, Eukalyptus](https://leaferservice.com/products/geli-capri-blumengiesskanne-1-3-l-eukalyptus)
+- [GELI Capri Pflanzensprüher – 0,75 L, Eukalyptus](https://leaferservice.com/products/geli-capri-pflanzenspruher-0-75-l-eukalyptus)
+- [GELI Orchideen-Kulturtopf – milchig transparent](https://leaferservice.com/products/geli-orchideen-kulturtopf-milchig-transparent)
+- [GELI Aqua Green Bewässerungsblumenkasten – Anthrazit](https://leaferservice.com/products/geli-aqua-green-bewasserungsblumenkasten-anthrazit)
+- [GELI Fashion Blumengießkanne – 1,4 L, Anthrazit](https://leaferservice.com/products/geli-fashion-blumengiesskanne-1-4-l-anthrazit)
+- [GELI Eden Pflanzensprüher – 0,9 L](https://leaferservice.com/products/geli-eden-pflanzenspruher-0-9-l)
+- [GELI RECY Gartengießkanne – 10 L](https://leaferservice.com/products/geli-recy-gartengiesskanne-10-l)
+- [GELI Wasserstandsanzeiger – 19 cm](https://leaferservice.com/products/geli-wasserstandsanzeiger-19-cm)
+- [GELI Orchideentopf transparent – 12 bis 19 cm](https://leaferservice.com/products/geli-orchideentopf-transparent-12-bis-19-cm)
+- [GELI Untersetzer für Orchideentopf – transparent](https://leaferservice.com/products/geli-untersetzer-fur-orchideentopf-transparent)
+- [GELI Orchideenstäbe – 55 cm](https://leaferservice.com/products/geli-orchideenstabe-55-cm)
+- [GELI Standard Untersetzer – 6 bis 50 cm](https://leaferservice.com/products/geli-standard-untersetzer-6-bis-50-cm)
+- [GELI Standard Pflanzschale – 23 bis 52 cm](https://leaferservice.com/products/geli-standard-pflanzschale-23-bis-52-cm)
+- [Blumat Classic XL – 2er-Pack](https://leaferservice.com/products/blumat-classic-xl-pack)
+- [Blumat Easy XL – 2er-Pack](https://leaferservice.com/products/blumat-easy-xl-pack)
+- [Tropf-Blumat Maxi – 2er-Pack](https://leaferservice.com/products/tropf-blumat-maxi)
+- [Tropf-Blumat – 2er-Pack](https://leaferservice.com/products/tropf-blumat-erweiterung)
+- [Blumat Digital](https://leaferservice.com/products/blumat-digital)
+- [Blumat Druckreduzierer 1 bar (EU)](https://leaferservice.com/products/blumat-druckreduzierer)
+- [Blumat Hochtankanschluss 8 mm](https://leaferservice.com/products/blumat-hochtankanschluss)
+- [Blumat Zufuhrschlauch 8 mm schwarz – 10 m](https://leaferservice.com/products/blumat-zufuhrschlauch-8-mm)
+- [Blumat Wasserfilter für Hochtankanschluss](https://leaferservice.com/products/blumat-wasserfilter-fur-hochtank)
+- [Tropf-Blumat Set40](https://leaferservice.com/products/tropf-blumat-set40)
+- [Blumat Verteiltropfer – 10er-Pack](https://leaferservice.com/products/blumat-verteiltropfer-set)
+- [Blumat Tropfschlauch 3 mm – 10 m](https://leaferservice.com/products/blumat-tropfschlauch-3-mm)
+- [Blumat Absperrventil 8-8 mm](https://leaferservice.com/products/blumat-absperrventil-8-mm)
+- [Blumat Schlauchverbinder 8-8 mm – 3er-Pack](https://leaferservice.com/products/blumat-schlauchverbinder-t-stucke-winkel)
+- [Blumat Verstellsicherung](https://leaferservice.com/products/blumat-verstellsicherung)
+- [Blumat Digital Schutzkappe – Weiß](https://leaferservice.com/products/blumat-digital-schutzkappe)
+- [Romberg BoQube S Zimmergewächshaus](https://leaferservice.com/products/romberg-boqube-s-zimmergewachshaus)
+- [Romberg BoQube M Zimmergewächshaus](https://leaferservice.com/products/romberg-boqube-m-zimmergewachshaus)
+- [Romberg Kokos-Quelltabletten 50 Stück](https://leaferservice.com/products/romberg-kokos-quelltabletten-50-stuck)
+- [Romberg Heizmatte S STYLE 40 × 15 cm 14 W](https://leaferservice.com/products/romberg-heizmatte-s-style-40-15-cm-14-w)
+- [Romberg Anzucht-Erlebnisbox](https://leaferservice.com/products/romberg-anzucht-erlebnisbox)
+- [Romberg Anzuchthaus L](https://leaferservice.com/products/romberg-anzuchthaus-l)
+- [Romberg Anzuchthaus L PLUS COCO](https://leaferservice.com/products/romberg-anzuchthaus-l-plus-coco)
+- [Romberg Anzuchthaus M](https://leaferservice.com/products/romberg-anzuchthaus-m)
+- [Romberg Anzuchthaus M PLUS COCO](https://leaferservice.com/products/romberg-anzuchthaus-m-plus-coco)
+- [Romberg Anzuchthaus XS PLUS COCO](https://leaferservice.com/products/romberg-anzuchthaus-xs-plus-coco)
+- [Romberg PU:RE CRAFTED Anzuchtschale L](https://leaferservice.com/products/romberg-10094400)
+- [Romberg PU:RE CRAFTED Anzucht-Set L](https://leaferservice.com/products/romberg-10094404)
+- [Romberg Multitopf-Platte 73 Töpfe](https://leaferservice.com/products/romberg-10294008)
+- [ELHO algarve cilindro](https://leaferservice.com/products/elho-algarve-cilindro)
+- [ELHO amazing avocado pot](https://leaferservice.com/products/elho-amazing-avocado-pot)
+- [ELHO amiga round](https://leaferservice.com/products/elho-amiga-round)
+- [ELHO aqua care](https://leaferservice.com/products/elho-aqua-care)
+- [ELHO aquarius sprayer](https://leaferservice.com/products/elho-aquarius-sprayer)
+- [ELHO aquarius watering can](https://leaferservice.com/products/elho-aquarius-watering-can)
+- [ELHO b.for soft round](https://leaferservice.com/products/elho-b-for-soft-round)
+- [ELHO b.for soft sprayer](https://leaferservice.com/products/elho-b-for-soft-sprayer)
+- [ELHO b.for soft watering can](https://leaferservice.com/products/elho-b-for-soft-watering-can)
+- [ELHO b.for swing](https://leaferservice.com/products/elho-b-for-swing)
+- [ELHO barcelona allin1](https://leaferservice.com/products/elho-barcelona-allin1)
+- [ELHO barcelona brackets metal](https://leaferservice.com/products/elho-barcelona-brackets-metal)
+- [ELHO barcelona trough](https://leaferservice.com/products/elho-barcelona-trough)
+- [ELHO barcelona trough saucer](https://leaferservice.com/products/elho-barcelona-trough-saucer)
+- [ELHO barcelona xl](https://leaferservice.com/products/elho-barcelona-xl)
+- [ELHO barcelona xl allin1](https://leaferservice.com/products/elho-barcelona-xl-allin1)
+- [ELHO barcelona xl saucer](https://leaferservice.com/products/elho-barcelona-xl-saucer)
+- [ELHO brussels bowl](https://leaferservice.com/products/elho-brussels-bowl)
+- [ELHO brussels diamond high easy insert](https://leaferservice.com/products/elho-brussels-diamond-high-easy-insert)
+- [ELHO brussels diamond orchid high](https://leaferservice.com/products/elho-brussels-diamond-orchid-high)
+- [ELHO green basics composter bottom](https://leaferservice.com/products/elho-green-basics-composter-bottom)
+- [ELHO green basics easy hanger L](https://leaferservice.com/products/elho-green-basics-easy-hanger-l)
+- [ELHO green basics easy hanger S](https://leaferservice.com/products/elho-green-basics-easy-hanger-s)
+- [ELHO green basics flower bridge](https://leaferservice.com/products/elho-green-basics-flower-bridge)
+- [ELHO green basics garden tray](https://leaferservice.com/products/elho-green-basics-garden-tray)
+- [ELHO green basics garden xxl](https://leaferservice.com/products/elho-green-basics-garden-xxl)
+- [ELHO green basics garden xxl saucer](https://leaferservice.com/products/elho-green-basics-garden-xxl-saucer)
+- [ELHO green basics grow garden](https://leaferservice.com/products/elho-green-basics-grow-garden)
+- [ELHO green basics grow garden house](https://leaferservice.com/products/elho-green-basics-grow-garden-house)
+- [ELHO green basics grow house](https://leaferservice.com/products/elho-green-basics-grow-house)
+- [ELHO green basics grow house round](https://leaferservice.com/products/elho-green-basics-grow-house-round)
+- [ELHO green basics grow house xxl](https://leaferservice.com/products/elho-green-basics-grow-house-xxl)
+- [ELHO green basics grow set](https://leaferservice.com/products/elho-green-basics-grow-set)
+- [ELHO green basics grow table xxl](https://leaferservice.com/products/elho-green-basics-grow-table-xxl)
+- [ELHO green basics grow tray](https://leaferservice.com/products/elho-green-basics-grow-tray)
+- [ELHO green basics grow tray saucer](https://leaferservice.com/products/elho-green-basics-grow-tray-saucer)
+- [ELHO green basics growpot](https://leaferservice.com/products/elho-green-basics-growpot)
+- [ELHO green basics hanging basket](https://leaferservice.com/products/elho-green-basics-hanging-basket)
+- [ELHO green basics orchid](https://leaferservice.com/products/elho-green-basics-orchid)
+- [ELHO green basics orchid saucer](https://leaferservice.com/products/elho-green-basics-orchid-saucer)
+- [ELHO green basics plantlabels](https://leaferservice.com/products/elho-green-basics-plantlabels)
+- [ELHO green basics potato pot](https://leaferservice.com/products/elho-green-basics-potato-pot)
+- [ELHO green basics rain catcher](https://leaferservice.com/products/elho-green-basics-rain-catcher)
+- [ELHO green basics rainbarrel diverter](https://leaferservice.com/products/elho-green-basics-rainbarrel-diverter)
+- [ELHO green basics rainbarrel plus](https://leaferservice.com/products/elho-green-basics-rainbarrel-plus)
+- [ELHO green basics saucer](https://leaferservice.com/products/elho-green-basics-saucer)
+- [ELHO green basics scoop](https://leaferservice.com/products/elho-green-basics-scoop)
+- [ELHO green basics seed tray](https://leaferservice.com/products/elho-green-basics-seed-tray)
+- [ELHO green basics strawberry pot](https://leaferservice.com/products/elho-green-basics-strawberry-pot)
+- [ELHO green basics tomato pot](https://leaferservice.com/products/elho-green-basics-tomato-pot)
+- [ELHO green basics top planter](https://leaferservice.com/products/elho-green-basics-top-planter)
+- [ELHO green basics top planter high](https://leaferservice.com/products/elho-green-basics-top-planter-high)
+- [ELHO green basics trough](https://leaferservice.com/products/elho-green-basics-trough)
+- [ELHO green basics trough allin1](https://leaferservice.com/products/elho-green-basics-trough-allin1)
+- [ELHO green basics trough mini](https://leaferservice.com/products/elho-green-basics-trough-mini)
+- [ELHO green basics trough saucer](https://leaferservice.com/products/elho-green-basics-trough-saucer)
+- [ELHO green basics trough xl allin1](https://leaferservice.com/products/elho-green-basics-trough-xl-allin1)
+- [ELHO green basics veggie wall](https://leaferservice.com/products/elho-green-basics-veggie-wall)
+- [ELHO green basics watering can](https://leaferservice.com/products/elho-green-basics-watering-can)
+- [ELHO greenville easy balcony](https://leaferservice.com/products/elho-greenville-easy-balcony)
+- [ELHO greenville hanging basket](https://leaferservice.com/products/elho-greenville-hanging-basket)
+- [ELHO greenville round](https://leaferservice.com/products/elho-greenville-round)
+- [ELHO greenville trough](https://leaferservice.com/products/elho-greenville-trough)
+- [ELHO greenville trough long](https://leaferservice.com/products/elho-greenville-trough-long)
+- [ELHO happy herbs](https://leaferservice.com/products/elho-happy-herbs)
+- [ELHO jazz bowl](https://leaferservice.com/products/elho-jazz-bowl)
+- [ELHO jazz round](https://leaferservice.com/products/elho-jazz-round)
+- [ELHO jazz round mini](https://leaferservice.com/products/elho-jazz-round-mini)
+- [ELHO lex pott set](https://leaferservice.com/products/elho-lex-pott-set)
+- [ELHO loft urban balcony potholder](https://leaferservice.com/products/elho-loft-urban-balcony-potholder)
+- [ELHO loft urban bowl](https://leaferservice.com/products/elho-loft-urban-bowl)
+- [ELHO loft urban round](https://leaferservice.com/products/elho-loft-urban-round)
+- [ELHO loft urban round high](https://leaferservice.com/products/elho-loft-urban-round-high)
+- [ELHO loft urban saucer round](https://leaferservice.com/products/elho-loft-urban-saucer-round)
+- [ELHO loft urban square high](https://leaferservice.com/products/elho-loft-urban-square-high)
+- [ELHO loft urban trough](https://leaferservice.com/products/elho-loft-urban-trough)
+- [ELHO loft urban trough allin1](https://leaferservice.com/products/elho-loft-urban-trough-allin1)
+
+
+## Blogs
+- [LEAFers - nice2know Blog](https://leaferservice.com/blogs/leafers-nice2know-blog)
+- [Live Labs](https://leaferservice.com/blogs/live-labs)
+
+
+## Pages
+- [Kontakt & Rückruf anfordern](https://leaferservice.com/pages/contact)
+- [Starter Bundle - HERBS](https://leaferservice.com/pages/starter-bundle-herbs)
+- [FAQ & Lieferservice](https://leaferservice.com/pages/faq)
+- [Ratgeber](https://leaferservice.com/pages/ratgeber)
+- [Monstera Substrat – luftige Mischung für starke Wurzeln](https://leaferservice.com/pages/monstera-substrat)
+- [Anthurium Substrat – luftige Mischung für empfindliche Wurzeln](https://leaferservice.com/pages/anthurium-substrat)
+- [Substratbestandteile verstehen – Pinienrinde, Perlite, Lava, Blähton & Seramis](https://leaferservice.com/pages/leafers-substratbestandteile)
+- [Nutzungsbedingungen](https://leaferservice.com/pages/nutzungsbedingungen)
+- [Datenschutzerklärung](https://leaferservice.com/pages/datenschutzerklaerung)
+- [Rückerstattungs- & Rückgaberichtlinie](https://leaferservice.com/pages/rueckerstattungs-rueckgaberichtlinie)
+- [Versandbedingungen](https://leaferservice.com/pages/versandrichtlinie)
+- [Individuelles Substrat konfigurieren](https://leaferservice.com/pages/individuelles-substrat)
+- [Substrat-Mischungen für spezielle Pflanzen](https://leaferservice.com/pages/leafers-substratmischungen)
+- [Wähle das passende Pflanzgefäß](https://leaferservice.com/pages/leafers-pflanzgefasse)
+- [Deine Datenschutz-Einstellungen](https://leaferservice.com/pages/data-sharing-opt-out)
+- [Braune Blätter an meiner Alocasia - Was tun?](https://leaferservice.com/pages/braunes-blatt-an-meiner-alocasia-was-tun)
+- [Impressum](https://leaferservice.com/pages/impressum)
+- [Widerrufsbelehrung](https://leaferservice.com/pages/widerrufsbelehrung)
+- [Wer ich bin – die Geschichte hinter LEAFerservice](https://leaferservice.com/pages/ueber-uns)
+- [Kooperationen & Pflanzenprojekte](https://leaferservice.com/pages/kooperationen-pflanzenprojekte)
+- [Pflanzenlicht-Konfigurator](https://leaferservice.com/pages/pflanzenlicht-konfigurator)
+- [Social Greens](https://leaferservice.com/pages/social-greens)
+- [LEAFerservice Labs – Werkzeuge für dein Pflanzenprojekt](https://leaferservice.com/pages/labs)
+- [Die richtige Bewässerung finden – Zimmerpflanzen & Balkon](https://leaferservice.com/pages/richtige-bewaesserung-finden)
+- [LEAF Nature Explorer – Lebensräume & Bodenwelten](https://leaferservice.com/pages/nature-explorer)
+- [Aussaatkalender für Gemüse, Kräuter & Blumen – Monat für Monat](https://leaferservice.com/pages/aussaatkalender)
+- [Tomate: Aussaat & Pflanzplan | LEAFerservice](https://leaferservice.com/pages/aussaatkalender-tomate)
+- [Paprika: Aussaat & Pflanzplan | LEAFerservice](https://leaferservice.com/pages/aussaatkalender-paprika)
+- [Chili: Aussaat & Pflanzplan | LEAFerservice](https://leaferservice.com/pages/aussaatkalender-chili)
+- [Gurke: Aussaat & Pflanzplan | LEAFerservice](https://leaferservice.com/pages/aussaatkalender-gurke)
+- [Zucchini: Aussaat & Pflanzplan | LEAFerservice](https://leaferservice.com/pages/aussaatkalender-zucchini)
+- [Kürbis: Aussaat & Pflanzplan | LEAFerservice](https://leaferservice.com/pages/aussaatkalender-kuerbis)
+- [Radieschen: Aussaat & Pflanzplan | LEAFerservice](https://leaferservice.com/pages/aussaatkalender-radieschen)
+- [Möhre: Aussaat & Pflanzplan | LEAFerservice](https://leaferservice.com/pages/aussaatkalender-moehre)
+- [Erbse: Aussaat & Pflanzplan | LEAFerservice](https://leaferservice.com/pages/aussaatkalender-erbse)
+- [Buschbohne: Aussaat & Pflanzplan | LEAFerservice](https://leaferservice.com/pages/aussaatkalender-buschbohne)
+- [Rote Bete: Aussaat & Pflanzplan | LEAFerservice](https://leaferservice.com/pages/aussaatkalender-rote-bete)
+- [Spinat: Aussaat & Pflanzplan | LEAFerservice](https://leaferservice.com/pages/aussaatkalender-spinat)
+- [Feldsalat: Aussaat & Pflanzplan | LEAFerservice](https://leaferservice.com/pages/aussaatkalender-feldsalat)
+- [Kohlrabi: Aussaat & Pflanzplan | LEAFerservice](https://leaferservice.com/pages/aussaatkalender-kohlrabi)
+- [Brokkoli: Aussaat & Pflanzplan | LEAFerservice](https://leaferservice.com/pages/aussaatkalender-brokkoli)
+- [Lauch: Aussaat & Pflanzplan | LEAFerservice](https://leaferservice.com/pages/aussaatkalender-lauch)
+- [Basilikum: Aussaat & Pflanzplan | LEAFerservice](https://leaferservice.com/pages/aussaatkalender-basilikum)
+- [Petersilie: Aussaat & Pflanzplan | LEAFerservice](https://leaferservice.com/pages/aussaatkalender-petersilie)
+- [Dill: Aussaat & Pflanzplan | LEAFerservice](https://leaferservice.com/pages/aussaatkalender-dill)
+- [Koriander: Aussaat & Pflanzplan | LEAFerservice](https://leaferservice.com/pages/aussaatkalender-koriander)
+- [Schnittlauch: Aussaat & Pflanzplan | LEAFerservice](https://leaferservice.com/pages/aussaatkalender-schnittlauch)
+- [Thymian: Aussaat & Pflanzplan | LEAFerservice](https://leaferservice.com/pages/aussaatkalender-thymian)
+- [Oregano: Aussaat & Pflanzplan | LEAFerservice](https://leaferservice.com/pages/aussaatkalender-oregano)
+- [Sonnenblume: Aussaat & Pflanzplan | LEAFerservice](https://leaferservice.com/pages/aussaatkalender-sonnenblume)
+- [Ringelblume: Aussaat & Pflanzplan | LEAFerservice](https://leaferservice.com/pages/aussaatkalender-ringelblume)
+- [Kapuzinerkresse: Aussaat & Pflanzplan | LEAFerservice](https://leaferservice.com/pages/aussaatkalender-kapuzinerkresse)
+- [Cosmea: Aussaat & Pflanzplan | LEAFerservice](https://leaferservice.com/pages/aussaatkalender-cosmea)
+- [Zinnie: Aussaat & Pflanzplan | LEAFerservice](https://leaferservice.com/pages/aussaatkalender-zinnie)
+- [Erdbeere: Aussaat & Pflanzplan | LEAFerservice](https://leaferservice.com/pages/aussaatkalender-erdbeere)
+- [Melone: Aussaat & Pflanzplan | LEAFerservice](https://leaferservice.com/pages/aussaatkalender-melone)
+- [Aussaatkalender Januar | LEAFerservice](https://leaferservice.com/pages/aussaatkalender-januar)
+- [Aussaatkalender Februar | LEAFerservice](https://leaferservice.com/pages/aussaatkalender-februar)
+- [Aussaatkalender März | LEAFerservice](https://leaferservice.com/pages/aussaatkalender-maerz)
+- [Aussaatkalender April | LEAFerservice](https://leaferservice.com/pages/aussaatkalender-april)
+- [Aussaatkalender Mai | LEAFerservice](https://leaferservice.com/pages/aussaatkalender-mai)
+- [Aussaatkalender Juni | LEAFerservice](https://leaferservice.com/pages/aussaatkalender-juni)
+- [Aussaatkalender Juli | LEAFerservice](https://leaferservice.com/pages/aussaatkalender-juli)
+- [Aussaatkalender August | LEAFerservice](https://leaferservice.com/pages/aussaatkalender-august)
+- [Aussaatkalender September | LEAFerservice](https://leaferservice.com/pages/aussaatkalender-september)
+- [Aussaatkalender Oktober | LEAFerservice](https://leaferservice.com/pages/aussaatkalender-oktober)
+- [Aussaatkalender November | LEAFerservice](https://leaferservice.com/pages/aussaatkalender-november)
+- [Aussaatkalender Dezember | LEAFerservice](https://leaferservice.com/pages/aussaatkalender-dezember)
+- [Häufig gestellte Fragen – LEAFerservice](https://leaferservice.com/pages/haeufige-fragen-leaferservice)
+- [Collabs](https://leaferservice.com/pages/collab)
+- [VENSO Pflanzenlampen kaufen & vergleichen – LED-Finder](https://leaferservice.com/pages/venso-pflanzenlampen-kaufberatung)
+- [ELHO Pflanzgefäße & Bewässerung für Zimmerpflanzen](https://leaferservice.com/pages/elho-pflanzgefaesse)
+- [LECHUZA Pflanzgefäße & Bewässerungssysteme](https://leaferservice.com/pages/lechuza-pflanzgefaesse)
+
+
+## Social Media
+Facebook: https://www.facebook.com/leaferservice
+Instagram: https://www.instagram.com/geleafert
+Pinterest: https://pin.it/6IIiZbhJD
+Linkedin: https://www.linkedin.com/in/david-n%C3%B6hmke-b2592a343/
