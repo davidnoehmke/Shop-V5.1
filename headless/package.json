@@ -20,7 +20,7 @@
   },
   "prettier": "@shopify/prettier-config",
   "dependencies": {
-    "@shopify/hydrogen": "2026.4.4",
+    "@shopify/hydrogen": "2026.4.9",
     "@supabase/ssr": "0.12.7",
     "@supabase/supabase-js": "2.119.0",
     "graphql": "^16.10.0",
@@ -29,8 +29,8 @@
     "parse5": "8.1.1",
     "react": "19.2.8",
     "react-dom": "19.2.8",
-    "react-router": "7.16.0",
-    "react-router-dom": "7.16.0"
+    "react-router": "7.18.5",
+    "react-router-dom": "7.18.5"
   },
   "devDependencies": {
     "@eslint/compat": "^1.2.5",
@@ -38,9 +38,9 @@
     "@eslint/js": "^9.18.0",
     "@graphql-codegen/cli": "5.0.2",
     "@playwright/test": "^1.64.1",
-    "@react-router/dev": "7.16.0",
-    "@react-router/fs-routes": "7.16.0",
-    "@react-router/node": "7.16.0",
+    "@react-router/dev": "7.18.5",
+    "@react-router/fs-routes": "7.18.5",
+    "@react-router/node": "7.18.5",
     "@shopify/cli": "3.93.2",
     "@shopify/hydrogen-codegen": "0.3.3",
     "@shopify/mini-oxygen": "4.2.1",

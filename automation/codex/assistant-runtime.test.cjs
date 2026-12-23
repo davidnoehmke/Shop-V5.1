@@ -123,6 +123,20 @@ test('server creates slow natural voice with automatic interruption and prior co
   assert.match(config.instructions, /read an article aloud/);
 });
 
+test('voice preserves legacy automatic replies and deployed opt-in client turn control', async () => {
+  for (const [options, clientTurnControl] of [
+    [{}, false], [{client_turn_control: false}, false], [{client_turn_control: true}, true],
+  ]) {
+    const app = runtime('key');
+    const response = await app.send({action: 'voice_connect', sdp: offer, ...options});
+    assert.equal(response.status, 200);
+    assert.equal((await response.json()).capabilities.client_turn_control, clientTurnControl);
+    const detection = app.requests[0].config.audio.input.turn_detection;
+    assert.equal(detection.create_response, !clientTurnControl);
+    assert.equal(detection.interrupt_response, true);
+  }
+});
+
 test('voice accepts only bounded audio offers and does not create video calls', async () => {
   const app = runtime('key');
   const response = await app.send({ action: 'voice_connect', sdp: offer + 'm=video 9 UDP/TLS/RTP/SAVPF 96\r\n' });

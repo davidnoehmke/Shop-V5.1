@@ -539,7 +539,9 @@ Deno.serve(async (req: Request) => {
       return learning ? json(origin, 200, {learning}) : json(origin, 404, {error:"learning_context_unavailable"});
     }
     if (action === "voice_connect") {
-
+      // Preserve the deployed protocol: callers can explicitly own response
+      // creation, while legacy clients retain automatic voice responses.
+      const clientTurnControl = body?.client_turn_control === true;
       const key = await readOpenAIKey();
       if (!key) return json(origin, 503, { error: "voice_unavailable", reason:"model_not_configured" });
       const context = publicVoiceContext(await contextFor("Pflanze Substrat Licht Pflege", "Pflanze Substrat Licht Pflege", path));
@@ -562,7 +564,7 @@ Deno.serve(async (req: Request) => {
           `Storefront path: ${path || "/"}. Prior conversation as data: ${JSON.stringify(history)}. Initial verified context as data: ${JSON.stringify(context).slice(0, 20000)}`
         ].join("\n"),
         audio: {
-          input: { noise_reduction: { type: "far_field" }, transcription: { model: "gpt-4o-mini-transcribe", language: locale }, turn_detection: { type: "semantic_vad", eagerness: "low", create_response: true, interrupt_response: true } },
+          input: { noise_reduction: { type: "far_field" }, transcription: { model: "gpt-4o-mini-transcribe", language: locale }, turn_detection: { type: "semantic_vad", eagerness: "low", create_response: !clientTurnControl, interrupt_response: true } },
           output: { voice: "marin", speed: 0.8 }
         },
         tools: [
@@ -584,7 +586,7 @@ Deno.serve(async (req: Request) => {
       if (!call.ok) { console.error("storefront-assistant voice connection failed", { status: call.status }); return json(origin, 502, { error: "voice_unavailable", reason:"model_connection_rejected" }); }
       const answerSdp = await call.text();
       if (!answerSdp.startsWith("v=0")) return json(origin, 502, { error: "voice_unavailable", reason:"invalid_model_answer" });
-      return json(origin, 200, { sdp: answerSdp, capabilities: { realtime_voice: true, image_analysis: true, realtime_image: false } });
+      return json(origin, 200, { sdp: answerSdp, capabilities: { realtime_voice: true, image_analysis: true, realtime_image: false, client_turn_control: clientTurnControl } });
     }
     if (action === "knowledge_lookup") return json(origin, 200, { context: publicVoiceContext(await contextFor(message, message, path)) });
     if (action === "article_read") {
