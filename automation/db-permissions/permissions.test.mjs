@@ -9,6 +9,7 @@ const migrationDir = new URL('supabase/migrations/', root);
 const migrations = readdirSync(migrationDir).filter(p => p.endsWith('.sql')).sort()
   .map(path => ({ path, sql: readFileSync(new URL(path, migrationDir), 'utf8') }));
 const correction = migrations.find(m => m.path.endsWith('_explicit_data_api_grants.sql'));
+const productPublicationGate = migrations.find(m => m.path.endsWith('_gate_storefront_product_content_by_shopify_publication.sql'));
 const tables = {
   'public.content_approval_queue': ['SELECT', 'INSERT', 'UPDATE', 'DELETE'],
   'public.knowledge_entities': ['SELECT', 'INSERT', 'UPDATE', 'DELETE'],
@@ -106,6 +107,10 @@ async function replay({ legacy = false, omitCorrection = false } = {}) {
   `);
   try {
     for (const migration of migrations) {
+      // The exact applied publication migration intentionally aborts if its
+      // reviewed live population differs. Run it against a representative
+      // fixture explicitly below, not in this DDL-only partial replay.
+      if (migration === productPublicationGate) continue;
       if (migration === correction) {
         if (!omitCorrection) await db.exec(migration.sql);
         continue;
@@ -135,6 +140,7 @@ test('SQL splitting keeps function bodies, quoted names and semicolons in string
 
 test('every created table/view/function requires an explicit reviewed permission contract', () => {
   const expected = new Set([...Object.keys(tables), ...Object.keys(additionalTables), 'public.knowledge_dynamic_answers',
+    'private.storefront_product_publications',
     ...Object.keys(functions).map(f => f.split('(')[0])]);
   const actual = new Set();
   for (const m of migrations) for (const sql of statements(m.sql)) {
@@ -412,5 +418,49 @@ test('table-management hardening preserves application grants, RLS and future de
     assert.deepEqual((await db.query('select id from public.fixture_projects')).rows, [{ id: 2 }]);
     await db.exec('reset role; set role service_role');
     assert.equal(await scalar(db, 'select count(*)::int from public.fixture_projects'), 2);
+  } finally { await db.close(); }
+});
+
+test('public product profile policy uses verified publication membership, not public schema access', async () => {
+  assert.ok(productPublicationGate);
+  const verified = [...productPublicationGate.sql.matchAll(/\('gid:\/\/shopify\/Product\/(\d+)'\)/g)]
+    .map(match => `gid://shopify/Product/${match[1]}`);
+  assert.equal(verified.length, 198);
+  assert.equal(new Set(verified).size, verified.length);
+  const hidden = Array.from({length: 36}, (_, i) => `synthetic-hidden-${i}`);
+  const db = new PGlite();
+  try {
+    await db.exec(`
+      create role anon; create role authenticated; create role service_role bypassrls;
+      create schema private;
+      grant usage on schema public to anon, authenticated, service_role;
+      grant usage on schema private to service_role;
+      create table public.storefront_product_content(product_gid text primary key);
+      alter table public.storefront_product_content enable row level security;
+      grant select on public.storefront_product_content to anon, authenticated, service_role;
+      create policy "public read storefront product content" on public.storefront_product_content
+        for select to anon, authenticated using (true);
+    `);
+    for (const gid of [...verified, ...hidden])
+      await db.query('insert into public.storefront_product_content(product_gid) values($1)', [gid]);
+    await db.exec(productPublicationGate.sql);
+    for (const role of ['anon', 'authenticated']) {
+      await db.exec(`set role ${role}`);
+      assert.equal(await scalar(db, 'select count(*)::int from public.storefront_product_content'), 198);
+      assert.equal(await scalar(db, "select count(*)::int from public.storefront_product_content where product_gid like 'synthetic-%'"), 0);
+      await assert.rejects(db.query('select product_gid from private.storefront_product_publications'), /permission denied/);
+      await assert.rejects(db.query("insert into public.storefront_product_content values ('unauthorized')"), /permission denied/);
+      await db.exec('reset role');
+    }
+    await db.exec("insert into public.storefront_product_content(product_gid) values ('synthetic-future')");
+    await db.exec('set role service_role');
+    assert.equal(await scalar(db, 'select count(*)::int from public.storefront_product_content'), 235);
+    // Future publication and withdrawal are trusted backend operations.
+    await db.query('insert into private.storefront_product_publications(product_gid) values($1)', ['synthetic-future']);
+    await db.query('delete from private.storefront_product_publications where product_gid=$1', [verified[0]]);
+    await db.exec('reset role; set role anon');
+    assert.equal(await scalar(db, "select count(*)::int from public.storefront_product_content where product_gid='synthetic-future'"), 1);
+    assert.equal(await scalar(db, 'select count(*)::int from public.storefront_product_content where product_gid=$1', [verified[0]]), 0);
+    await db.exec('reset role');
   } finally { await db.close(); }
 });

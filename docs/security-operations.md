@@ -6,6 +6,7 @@
 - Treat user-owned projects, uploads and assistant conversations as private. Enforce ownership in the database and verify the same boundary in every server endpoint. A valid user session is not by itself authorization to read another user's record. White-label applications additionally need tenant membership checks and explicit tenant-scoped uniqueness and access policies, including Storage, RPC and exports.
 - Keep payment entry and verification with the authorized commerce/payment backend; do not infer payment success from a browser redirect.
 - Use explicit database grants and RLS together. Do not grant browser roles table-administration privileges. New public tables need a reviewed access and publication contract before deployment.
+- The public product-profile API is gated by `private.storefront_product_publications`. Direct client access to the private schema is denied. A privileged reconciliation runner must read the full current profile ID set, verify every corresponding Shopify Admin product status and Online Store URL, and only then reconcile membership. `automation/catalog-sync/publication-gate.mjs` validates complete responses and builds a single guarded transaction. New profiles are hidden until verified, and withdrawn profiles must be removed promptly. This is not a real-time webhook by itself. Never use historical snapshots or incomplete results as permission to publish.
 
 ## Credentials and releases
 
