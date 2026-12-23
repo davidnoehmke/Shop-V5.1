@@ -4,8 +4,9 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const { stripTypeScriptTypes } = require('node:module');
 
-function runtime(key = '', vaultKey = '', datasets = {}) {
+function runtime(key = '', vaultKey = '', datasets = {}, {limit = () => ({data: true})} = {}) {
   const requests = [];
+  const limits = [];
   const from = name => {
     let rows = [...(datasets[name] || [])];
     return {
@@ -21,8 +22,18 @@ function runtime(key = '', vaultKey = '', datasets = {}) {
   };
   let handler;
   const scope = vm.createContext({
-    Request, Response, FormData, TextEncoder, crypto: globalThis.crypto, AbortSignal, console,
-    createClient: () => ({ from, rpc: async name => ({ data: name === 'leaf_read_server_secret' ? vaultKey : true }) }),
+    Request, Response, FormData, TextEncoder, TextDecoder, crypto: globalThis.crypto, AbortSignal, console,
+    jpeg: {},
+    // The production codec's actual decode/re-encode is exercised by the shared Photo v2 tests.
+    normalizePhoto: value => {
+      if (value !== plantImage) throw new Error('invalid_image');
+      return sanitizedImage;
+    },
+    createClient: () => ({ from, rpc: async (name, args) => {
+      if (name === 'leaf_read_server_secret') return {data: vaultKey};
+      limits.push(args);
+      return limit(args);
+    } }),
     Deno: { env: { get: name => ({ SUPABASE_URL: 'https://example.supabase.co', SUPABASE_SERVICE_ROLE_KEY: 'test-service', OPENAI_API_KEY: key })[name] }, serve: value => { handler = value; } },
     fetch: async (url, options) => {
       if (url.endsWith('/realtime/calls')) {
@@ -35,11 +46,16 @@ function runtime(key = '', vaultKey = '', datasets = {}) {
   });
   const source = fs.readFileSync('supabase/functions/storefront-assistant/index.ts', 'utf8').replace(/^import [^\r\n]*;\r?\n/gm, '');
   vm.runInContext(stripTypeScriptTypes(source), scope);
-  return { requests, publicContext: scope.publicVoiceContext, send: body => handler(new Request('https://example.test', { method: 'POST', headers: { origin: 'https://leaferservice.com', 'content-type': 'application/json' }, body: JSON.stringify(body) })) };
+  const send = (body, headers = {}) => handler(new Request('https://example.test', {
+    method: 'POST', headers: {origin: 'https://leaferservice.com', 'content-type': 'application/json', ...headers},
+    body: JSON.stringify(body),
+  }));
+  return { requests, limits, send, raw: handler, publicContext: scope.publicVoiceContext };
 }
 const offer = 'v=0\r\nm=audio 9 UDP/TLS/RTP/SAVPF 111\r\n';
 
 const plantImage = 'data:image/jpeg;base64,ZmFrZS1wbGFudC1pbWFnZS1wYXlsb2Fk';
+const sanitizedImage = 'data:image/jpeg;base64,c2FuaXRpemVkLXBpeGVscw==';
 
 test('plant images are forwarded to the Responses API as bounded vision input', async () => {
   const app = runtime('private-key');
@@ -52,7 +68,7 @@ test('plant images are forwarded to the Responses API as bounded vision input', 
   assert.equal(app.requests[0].store, false);
   assert.equal(app.requests[0].input[0].content[0].type, 'input_text');
   assert.equal(app.requests[0].input[0].content[1].type, 'input_image');
-  assert.equal(app.requests[0].input[0].content[1].image_url, plantImage);
+  assert.equal(app.requests[0].input[0].content[1].image_url, sanitizedImage);
   assert.equal(app.requests[0].input[0].content[1].detail, 'high');
   assert.match(app.requests[0].instructions, /separate visible observations from interpretation/i);
   assert.match(app.requests[0].instructions, /Never present a pest, pathogen, nutrient deficiency or watering diagnosis as certain/i);
@@ -210,7 +226,7 @@ test('article summaries use a larger approved article context than ordinary ques
   assert.match(app.requests[0].instructions, /WICHTIGER-SPAETER-ABSCHNITT/);
 });
 
-test('article read returns approved sourced text in resumable chunks and rejects unsourced articles', async () => {
+test('article read returns published sourced text in resumable chunks and rejects unsourced articles', async () => {
   const sourced = '<p>' + 'A'.repeat(3500) + '</p><p>ENDE-DES-ARTIKELS</p>';
   const app = runtime('', '', { content_articles: [
     { id: 'a1', title: 'Lesetest', handle: 'lesetest', status: 'published', source_citations: ['https://example.test/source'], body_html: sourced },
@@ -451,4 +467,65 @@ test('tutor only commits a completed and played segment; barge-in preserves the 
   instance.tutorPending={token:'b',id:'b',cursor:0,done:true,stopped:true};
   instance.finishTutorSegment();
   assert.equal(instance.tutor.cursor,1);
+});
+
+test('edge handler rejects cross-origin, non-JSON, and oversized streams before any database or model call', async () => {
+  const app = runtime('key');
+  assert.equal((await app.send({message: 'Hallo'}, {origin: 'https://unrelated.example'})).status, 403);
+  assert.equal((await app.send({message: 'Hallo'}, {'content-type': 'application/json-invalid'})).status, 415);
+  assert.equal((await app.send(['not an object'])).status, 400);
+  let cancelled = false;
+  const input = new ReadableStream({
+    start(controller) { controller.enqueue(new Uint8Array(4_500_001)); },
+    cancel() { cancelled = true; },
+  });
+  const oversized = await app.raw(new Request('https://example.test', {
+    method: 'POST', headers: {origin: 'https://leaferservice.com', 'content-type': 'application/json'},
+    body: input, duplex: 'half',
+  }));
+  assert.equal(oversized.status, 413);
+  assert.equal(cancelled, true);
+  assert.equal(app.limits.length, 0);
+  assert.equal(app.requests.length, 0);
+});
+
+test('wrong JPEG content never reaches the model', async () => {
+  const app = runtime('key');
+  assert.equal((await app.send({images: ['data:image/jpeg;base64,VGhpcyBpc24ndCBhIEpQRUc=']})).status, 415);
+  assert.equal(app.requests.length, 0);
+});
+
+test('anonymous image, voice and text have independent shared budgets; limiter failures deny the model call', async () => {
+  const app = runtime('key', '', {}, {
+    limit: args => ({data: !args.p_fingerprint.endsWith(':global')}),
+  });
+  const image = await app.send({images: [plantImage]});
+  const voice = await app.send({action: 'voice_connect', sdp: offer});
+  const text = await app.send({message: 'Hallo'});
+  assert.equal(image.headers.get('retry-after'), '60');
+  assert.deepEqual([image.status, voice.status, text.status], [429, 429, 429]);
+  assert.equal(app.requests.length, 0);
+  assert.equal(app.limits.filter(args => args.p_fingerprint.endsWith(':global')).length, 3);
+
+  const failed = runtime('key', '', {}, {limit: () => ({error: true})});
+  assert.equal((await failed.send({message: 'Hallo'})).status, 503);
+  assert.equal(failed.requests.length, 0);
+
+  const allowed = runtime('key');
+  await allowed.send({action: 'voice_connect', sdp: offer});
+  assert.ok(allowed.limits.some(args => args.p_window_seconds === 3600));
+});
+
+test('reviewed but unpublished blog articles stay outside public voice and text context', async () => {
+  const app = runtime('key', '', {content_articles: [
+    {handle: 'entwurf', title: 'Alocasia', status: 'approved', source_citations: ['https://example.test/source'], body_html: '<p>FIXTURE-PRIVATE-CONTENT</p>'}
+  ]});
+  const response = await app.send({action: 'article_read', message: 'Alocasia', handle: 'entwurf'});
+  assert.equal(response.status, 404);
+  assert.doesNotMatch(await response.text(), /FIXTURE-PRIVATE-CONTENT/);
+  const lookup = await app.send({action: 'knowledge_lookup', message: 'Alocasia'});
+  assert.doesNotMatch(await lookup.text(), /FIXTURE-PRIVATE-CONTENT/);
+  const text = await app.send({message: 'Alocasia'});
+  assert.equal(text.status, 200);
+  assert.doesNotMatch(app.requests[0].instructions, /FIXTURE-PRIVATE-CONTENT/);
 });

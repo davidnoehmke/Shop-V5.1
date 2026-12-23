@@ -1,27 +1,35 @@
 import type {Route} from './+types/api.assistant';
 import {assistantDeadline, assistantServerTiming, ASSISTANT_PROXY_TIMEOUT_MS} from '~/lib/assistant-transport';
+import {isSameOriginBrowserRequest, readBoundedObject} from '~/lib/request-security.server.mjs';
 
 const ENDPOINT = 'https://vbqimcwaxcydegqlkkgw.supabase.co/functions/v1/storefront-assistant';
+const MAX_REQUEST_BYTES = 100_000;
+const MAX_RESPONSE_BYTES = 512_000;
 const errorResponse = (error: string, status: number, timing?: string) =>
   Response.json({error}, {status, headers: {
-    'cache-control': 'no-store',
+    'cache-control': 'private, no-store',
+    'x-content-type-options': 'nosniff',
+    ...(status === 405 ? {allow: 'POST'} : {}),
     ...(timing ? {'server-timing': timing} : {}),
   }});
 
 export async function action({request}: Route.ActionArgs) {
   if (request.method !== 'POST') return errorResponse('method_not_allowed', 405);
-  const contentType = request.headers.get('content-type') || '';
-  if (!contentType.includes('application/json')) return errorResponse('invalid_content_type', 415);
-  if (Number(request.headers.get('content-length')) > 100_000) return errorResponse('payload_too_large', 413);
+  if (!isSameOriginBrowserRequest(request)) return errorResponse('origin_not_allowed', 403);
 
   const receiveStart = performance.now();
-  let raw: string;
+  let input;
+  const receive = assistantDeadline(request.signal, 8_000);
   try {
-    raw = await request.text();
-    if (new TextEncoder().encode(raw).byteLength > 100_000) return errorResponse('payload_too_large', 413);
-    if (!raw.trim()) return errorResponse('invalid_request', 400);
-  } catch {
+    input = await readBoundedObject(request, MAX_REQUEST_BYTES, receive.signal);
+  } catch (error) {
+    if (receive.signal.aborted) return errorResponse('request_cancelled', 408);
+    const code = error instanceof Error ? error.message : '';
+    if (code === 'payload_too_large') return errorResponse(code, 413);
+    if (code === 'invalid_content_type') return errorResponse(code, 415);
     return errorResponse('invalid_request', 400);
+  } finally {
+    receive.dispose();
   }
 
   const upstreamStart = performance.now();
@@ -34,19 +42,24 @@ export async function action({request}: Route.ActionArgs) {
       headers: {
         'content-type': 'application/json',
         origin: 'https://leaferservice.com',
-        'user-agent': request.headers.get('user-agent') || 'LEAFerservice Hydrogen',
+        'user-agent': 'LEAFerservice Hydrogen',
       },
-      body: raw,
+      body: JSON.stringify(input),
       signal: deadline.signal,
+      redirect: 'error',
     });
 
-    const body = await upstream.text();
-    return new Response(body, {
+    // Never serve upstream HTML or arbitrary response headers on this origin.
+    const body = await readBoundedObject(upstream, MAX_RESPONSE_BYTES, deadline.signal);
+    const retryAfter = upstream.headers.get('retry-after');
+    return Response.json(body, {
       status: upstream.status,
       headers: {
-        'content-type': upstream.headers.get('content-type') || 'application/json; charset=utf-8',
-        'cache-control': 'no-store',
+        'cache-control': 'private, no-store',
+        'x-content-type-options': 'nosniff',
         'server-timing': timing(),
+        ...(upstream.status === 429 && retryAfter && /^\d{1,4}$/.test(retryAfter)
+          ? {'retry-after': retryAfter} : {}),
       },
     });
   } catch {
