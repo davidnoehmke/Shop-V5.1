@@ -357,3 +357,60 @@ test('the public explorer requires published, sourced parents and stations', asy
     assert.deepEqual((await db.query('select slug from public.ecosystem_public_hotspots')).rows, [{slug: 'ok'}]);
   } finally { await db.close(); }
 });
+
+test('table-management hardening preserves application grants, RLS and future defaults', async () => {
+  const migration = migrations.find(m => m.path === '20261223110840_restrict_public_table_admin_privileges.sql');
+  assert.ok(migration, 'Missing the applied security migration');
+  const db = new PGlite();
+  try {
+    await db.exec(`
+      create role anon; create role authenticated; create role service_role bypassrls;
+      grant usage on schema public to anon, authenticated, service_role;
+      alter default privileges for role postgres in schema public grant all on tables to anon, authenticated, service_role;
+      create table public.fixture_catalogue (id int primary key, published boolean not null);
+      create table public.fixture_projects (id int primary key, owner_id text not null);
+      alter table public.fixture_catalogue enable row level security;
+      alter table public.fixture_projects enable row level security;
+      create policy fixture_published on public.fixture_catalogue for select to anon, authenticated using (published);
+      create policy fixture_owner on public.fixture_projects for all to authenticated
+        using (owner_id = current_setting('request.jwt.claim.sub', true))
+        with check (owner_id = current_setting('request.jwt.claim.sub', true));
+      revoke insert, update, delete on public.fixture_catalogue from anon, authenticated;
+      revoke select, insert, update, delete on public.fixture_projects from anon;
+      insert into public.fixture_catalogue values (1,true),(2,false);
+      insert into public.fixture_projects values (1,'owner-a'),(2,'owner-b');
+    `);
+    const dml = ['SELECT', 'INSERT', 'UPDATE', 'DELETE'];
+    const administrative = ['TRUNCATE', 'REFERENCES', 'TRIGGER'];
+    if (Number(await scalar(db, "select current_setting('server_version_num')")) >= 170000) administrative.push('MAINTAIN');
+    const roles = ['anon', 'authenticated', 'service_role'];
+    const names = ['public.fixture_catalogue', 'public.fixture_projects'];
+    const signature = async (privileges) => {
+      const result = [];
+      for (const role of roles) for (const name of names) for (const p of privileges)
+        result.push(await scalar(db, 'select has_table_privilege($1,$2,$3)', [role,name,p]));
+      return result;
+    };
+    const before = await signature(dml);
+    assert.ok((await signature(administrative)).every(Boolean), 'legacy grant fixture is effective');
+    await db.exec(migration.sql);
+    await db.exec(migration.sql); // idempotent on a previously hardened database
+    assert.deepEqual(await signature(dml), before);
+    await db.exec('create table public.fixture_future (id int primary key);');
+    for (const name of [...names, 'public.fixture_future']) for (const role of roles) for (const p of administrative)
+      assert.equal(await scalar(db, 'select has_table_privilege($1,$2,$3)', [role,name,p]), role === 'service_role', `${role} ${name} ${p}`);
+    for (const name of names)
+      assert.equal(await scalar(db, 'select relrowsecurity from pg_class where oid=$1::regclass', [name]), true);
+    await db.exec('set role anon');
+    assert.deepEqual((await db.query('select id from public.fixture_catalogue')).rows, [{ id: 1 }]);
+    await assert.rejects(db.exec('truncate public.fixture_catalogue'), /permission denied/);
+    await assert.rejects(db.query('select id from public.fixture_projects'), /permission denied/);
+    await db.exec("reset role; set role authenticated; select set_config('request.jwt.claim.sub','owner-a',false)");
+    assert.deepEqual((await db.query('select id from public.fixture_projects')).rows, [{ id: 1 }]);
+    await assert.rejects(db.exec("insert into public.fixture_projects values(3,'owner-b')"), /row-level security/);
+    await db.exec("select set_config('request.jwt.claim.sub','owner-b',false)");
+    assert.deepEqual((await db.query('select id from public.fixture_projects')).rows, [{ id: 2 }]);
+    await db.exec('reset role; set role service_role');
+    assert.equal(await scalar(db, 'select count(*)::int from public.fixture_projects'), 2);
+  } finally { await db.close(); }
+});

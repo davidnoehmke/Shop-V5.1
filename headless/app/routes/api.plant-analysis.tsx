@@ -18,6 +18,7 @@ import {
   validatePhotoRequest,
   validateReport,
 } from '../lib/plant-photo-contract.server.mjs';
+import {readBoundedObject} from '../lib/request-security.server.mjs';
 
 export async function loader() {
   return Response.json(
@@ -59,6 +60,7 @@ export async function action({request, context}: Route.ActionArgs) {
       {status: 401, headers: auth.headers},
     );
   try {
+    const deadline = AbortSignal.any([request.signal, AbortSignal.timeout(50_000)]);
     const upstream = await fetch(
       `${context.env.SUPABASE_URL}/functions/v1/plant-photo-analysis-v2`,
       {
@@ -69,10 +71,13 @@ export async function action({request, context}: Route.ActionArgs) {
           apikey: context.env.SUPABASE_PUBLISHABLE_KEY!,
         },
         body: JSON.stringify({...input, consent: true}),
-        signal: AbortSignal.any([request.signal, AbortSignal.timeout(50_000)]),
+        redirect: 'error',
+        signal: deadline,
       },
     );
-    const payload = (await upstream.json()) as Record<string, unknown>;
+    const payload: Record<string, unknown> = await readBoundedObject(upstream, 128_000, deadline);
+    const requestId = typeof payload.requestId === 'string' && /^[a-f0-9-]{36}$/i.test(payload.requestId)
+      ? payload.requestId : undefined;
     if (upstream.ok) {
       const report = validateReport(payload.report) as PlantPhotoReport;
       const rule = photoProductRule(report, input.care as PlantCare);
@@ -113,11 +118,20 @@ export async function action({request, context}: Route.ActionArgs) {
           // Product lookup failure must never discard the completed care report.
         }
       }
-      payload.products = products;
+      return Response.json({report, products, requestId}, {headers: auth.headers});
     }
-    if (upstream.headers.has('Retry-After'))
-      auth.headers.set('Retry-After', upstream.headers.get('Retry-After')!);
-    return Response.json(payload, {
+    const retryAfter = upstream.headers.get('Retry-After');
+    if (retryAfter && /^\d{1,4}$/.test(retryAfter)) auth.headers.set('Retry-After', retryAfter);
+    const allowedErrors = new Set([
+      'authentication_required', 'auth_unavailable', 'consent_required',
+      'invalid_request', 'invalid_mode', 'invalid_locale', 'invalid_context',
+      'invalid_care', 'invalid_follow_up', 'invalid_images', 'invalid_image',
+      'image_dimensions', 'payload_too_large', 'invalid_content_type',
+      'analysis_unavailable', 'analysis_timeout', 'rate_limited', 'provider_busy',
+    ]);
+    const code = typeof payload.error === 'string' && allowedErrors.has(payload.error)
+      ? payload.error : 'analysis_unavailable';
+    return Response.json({error: code, requestId}, {
       status: upstream.status,
       headers: auth.headers,
     });

@@ -33,7 +33,7 @@ jobs:
         run: node automation/codex/live-links.cjs --focused
       - name: Preserve DE/EN link report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: public-de-en-links
           path: /tmp/leaf-live-links.json
@@ -55,7 +55,7 @@ jobs:
         run: node automation/codex/live-links.cjs
       - name: Preserve full audit report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: nightly-public-de-en-links
           path: /tmp/leaf-live-links.json
