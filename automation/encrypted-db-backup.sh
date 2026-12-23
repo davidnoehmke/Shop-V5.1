@@ -22,15 +22,16 @@ if [[ -z "${PGSERVICE:-}" && ( -z "${PGHOST:-}" || -z "${PGDATABASE:-}" || -z "$
   exit 2
 fi
 # Do not put database credentials into command-line parameters. Configure a
-# protected service/passfile locally. Require server certificate verification.
-export PGSSLMODE=verify-full
+# protected service/passfile locally. Explicit connection parameters below take
+# precedence over service-file and environment settings. GSS encryption is
+# disabled so the connection must use verified TLS.
 recipient="$2"
 gpg --batch --list-keys -- "$recipient" >/dev/null 2>&1 || { printf 'Verified encryption recipient is not in the local keyring.\n' >&2; exit 2; }
 temporary=$(mktemp "$destination/.leaf-db-$(date -u +%Y%m%dT%H%M%SZ)-XXXXXXXX.pgdump.gpg")
 trap 'rm -f -- "$temporary"' EXIT
 # The plaintext PostgreSQL dump exists only in the pipe, never in a file.
 # pipefail ensures a partial output is discarded even if encryption succeeds.
-pg_dump --no-password --format=custom | gpg --batch --yes --no-tty --trust-model always --recipient "$recipient" --output "$temporary" --encrypt
+pg_dump --no-password --format=custom --dbname='sslmode=verify-full gssencmode=disable' | gpg --batch --yes --no-tty --trust-model always --recipient "$recipient" --output "$temporary" --encrypt
 [[ -s "$temporary" ]] || { printf 'Backup output is empty.\n' >&2; exit 1; }
 final="$(dirname -- "$temporary")/$(basename -- "$temporary" | sed 's/^\.//')"
 [[ ! -e "$final" ]] || { printf 'Backup output already exists.\n' >&2; exit 1; }
