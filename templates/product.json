@@ -55,6 +55,19 @@
     "1796293469ea1ab450": {
       "type": "apps",
       "settings": {}
+    },
+    "17981072283d7b5b79": {
+      "type": "apps",
+      "blocks": {
+        "trustify_reviews_app_stars_block_mRbVAt": {
+          "type": "shopify://apps/trustify-reviews/blocks/app-stars-block/60d505af-e468-47cf-a184-a06ccd6703ac",
+          "settings": {}
+        }
+      },
+      "block_order": [
+        "trustify_reviews_app_stars_block_mRbVAt"
+      ],
+      "settings": {}
     }
   },
   "order": [
@@ -67,6 +80,7 @@
     "cross_sell",
     "loox_reviews",
     "1793566691bdb4dc08",
-    "1796293469ea1ab450"
+    "1796293469ea1ab450",
+    "17981072283d7b5b79"
   ]
 }
