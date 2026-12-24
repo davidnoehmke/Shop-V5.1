@@ -26,11 +26,24 @@ zum produktiven Datenpfad.
 | Pfad | Inhalt |
 | --- | --- |
 | `assets/`, `blocks/`, `config/`, `layout/`, `locales/`, `sections/`, `snippets/`, `templates/` | Shopify Online Store 2.0 Theme im Repository-Stamm |
+| `headless/` | Hydrogen-/Vercel-Pilot neben dem Live-Shopify-Theme |
 | `supabase/migrations/` | versionierte Supabase-Schema-/Policy-Änderungen |
+| `supabase/functions/` | Edge Functions für Assistent, Advisor, Fotoanalyse und Control Plane |
 | `automation/content-agent/` | Verträge und Vorlagen für kontrollierte Content-Vorbereitung |
 | `automation/codex/` | Policy-/Delivery-Helfer und Tests für CI, kein Scheduler |
+| `automation/nature-learning/` | Nature-Explorer-Validierung und Shopify-Projektion |
+| `automation/catalog-sync/` | Katalog- und Publikationsverträge |
+| `apps/grow-calendar/` | native Kalenderquelle, in das Theme projiziert |
+| `tests/` | Theme-Regressionstests, die CI über feste Pfade aufruft |
 | `.github/workflows/ci.yml` | Validierung/Tests bei PR und Push |
 | `docs/` | Architektur, SEO, Deployment und QA |
+| `AGENTS.md` | Einstieg für Coding-Agents; Control Plane bleibt verbindlich |
+| `docs/README.md` | Dokumentationsindex |
+| `docs/REPOSITORY_MAP.md` | Verzeichnisgrenzen, generierte Dateien und Testorte |
+
+Die verbindliche Produktionsroute und Freeze-Regeln stehen unverändert in den
+Abschnitten unten sowie in `docs/SOURCE_OF_TRUTH.md`. Theme-Verzeichnisse,
+`headless/`, `supabase/` und `automation/` bleiben an ihren bestehenden Pfaden.
 
 ## Betriebsregeln
 
