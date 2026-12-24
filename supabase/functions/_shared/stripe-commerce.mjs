@@ -174,6 +174,7 @@ export function buildCheckoutSessionParams({
       price_data: {
         currency: CHECKOUT_CURRENCY,
         unit_amount: line.unit_amount_cents,
+        tax_behavior: 'inclusive',
         product_data: {
           name: line.variant_title && line.variant_title !== 'Default Title'
             ? `${line.product_title} – ${line.variant_title}`

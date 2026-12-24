@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {readdirSync, readFileSync} from 'node:fs';
 import {
   cartLinesToCheckoutItems,
   checkoutCopy,
@@ -51,6 +51,16 @@ test('German checkout copy uses du and stays calm', () => {
   assert.match(copy.handoffBody, /\bDu\b/);
   assert.match(copy.cancelBody, /\bDein\b|\bDu\b/);
   assert.doesNotMatch(copy.successBody, /jetzt kaufen|nur heute|sale/i);
+});
+
+test('Stripe success and cancel routes stay siblings of the checkout handoff', () => {
+  const routes = readdirSync(new URL('../app/routes/', import.meta.url));
+  assert.equal(routes.includes('checkout_.success.tsx'), true);
+  assert.equal(routes.includes('checkout_.cancel.tsx'), true);
+  assert.equal(routes.includes('en.checkout_.success.tsx'), true);
+  assert.equal(routes.includes('en.checkout_.cancel.tsx'), true);
+  assert.equal(routes.includes('checkout.success.tsx'), false);
+  assert.equal(routes.includes('checkout.cancel.tsx'), false);
 });
 
 test('Liquid storefront and Shopify checkout seam stay free of Stripe secrets', () => {

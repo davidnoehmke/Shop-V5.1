@@ -75,5 +75,6 @@ Order payment and fulfillment state change only after a verified webhook. The su
 ## Tax and shipping notes
 
 - Catalog prices stay gross EUR amounts from Supabase.
+- Checkout line items use `tax_behavior: inclusive`, so a later automatic-tax enablement cannot add tax on top of those gross prices.
 - `automatic_tax` stays off unless `STRIPE_AUTOMATIC_TAX=true`.
 - Checkout collects a shipping address for the configured countries. Approved customer shipping rates are still owned by the existing shop shipping setup; do not invent Stripe shipping amounts in this adapter.

@@ -1,13 +1,13 @@
 import {useLocation} from 'react-router';
-import type {Route} from './+types/checkout.cancel';
+import type {Route} from './+types/checkout_.success';
 import {CheckoutStatus} from '~/components/CheckoutStatus';
 
 export const meta: Route.MetaFunction = ({location}) => {
   const english = location.pathname.startsWith('/en/');
-  return [{title: `${english ? 'Payment cancelled' : 'Zahlung abgebrochen'} | LEAFerservice`}];
+  return [{title: `${english ? 'Thank you' : 'Danke'} | LEAFerservice`}];
 };
 
-export default function CheckoutCancelRoute() {
+export default function CheckoutSuccessRoute() {
   const locale = useLocation().pathname.startsWith('/en/') ? 'en' : 'de';
-  return <CheckoutStatus locale={locale} kind="cancel" />;
+  return <CheckoutStatus locale={locale} kind="success" />;
 }

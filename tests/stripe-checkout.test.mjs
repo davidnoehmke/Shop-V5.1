@@ -65,6 +65,7 @@ test('Stripe session params omit payment_method_types and keep tax off by defaul
   assert.equal('automatic_tax' in params, false);
   assert.equal(params.integration_identifier, 'leafer_checkout_abcdefgh');
   assert.equal(params.line_items[0].price_data.unit_amount, 5299);
+  assert.equal(params.line_items[0].price_data.tax_behavior, 'inclusive');
   assert.match(params.success_url, /session_id=\{CHECKOUT_SESSION_ID\}/);
   assert.equal(automaticTaxEnabled('true'), true);
 });
