@@ -84,11 +84,6 @@
         "disabled": true,
         "settings": {}
       },
-      "11556762269829088362": {
-        "type": "shopify://apps/indexgpt/blocks/schema_markup/019ff2af-aa2f-763f-82f0-dea6ed984c56",
-        "disabled": false,
-        "settings": {}
-      },
       "15912215999290715800": {
         "type": "shopify://apps/orbe-geolocation/blocks/app-embed-modal/7cb09287-cd2b-4646-837c-f1f9b6ea703e",
         "disabled": true,
@@ -172,11 +167,6 @@
       },
       "13429640401162358610": {
         "type": "shopify://apps/google-reviews/blocks/app-embed-block/4eeaae1c-902b-481c-bec5-3f32291a58d5",
-        "disabled": false,
-        "settings": {}
-      },
-      "6603664506335945664": {
-        "type": "shopify://apps/transtore-translate-language/blocks/switcher_embed_block/afeffe82-e563-4f78-90f4-f1e3d96286c3",
         "disabled": false,
         "settings": {}
       },
@@ -295,6 +285,11 @@
           "agent_activator_font_size": 13,
           "agent_border_radius": 16
         }
+      },
+      "9432750614194193090": {
+        "type": "shopify://apps/trustify-reviews/blocks/app-embed-block/60d505af-e468-47cf-a184-a06ccd6703ac",
+        "disabled": false,
+        "settings": {}
       }
     }
   },
