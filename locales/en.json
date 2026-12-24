@@ -193,6 +193,7 @@
     "sold_out": "Sold out",
     "unavailable": "Unavailable",
     "purchase_benefits": "Purchase benefits",
+    "payment_methods": "Accepted payment methods",
     "breadcrumbs": "Breadcrumbs",
     "bestseller": "Bestseller",
     "special_mix": "Special mix",
@@ -210,9 +211,9 @@
     },
     "trust": {
       "label": "Purchase benefits",
-      "shipping": "Shipping costs are shown at checkout",
-      "payment": "Secure payment via Shopify",
-      "support": "Personal help when needed"
+      "shipping": "Ships from Arnsberg, Germany",
+      "payment": "Secure Shopify checkout",
+      "support": "Delivery across Germany and the EU"
     },
     "decision": {
       "eyebrow": "Decision support",
@@ -591,7 +592,9 @@
     "remove": "Remove",
     "subtotal": "Subtotal",
     "update": "Update cart",
-    "checkout": "Checkout"
+    "checkout": "Checkout",
+    "christmas_hint": "Christmas offer: code WEIHNACHTEN20, 20% off the entire cart, once per customer.",
+    "christmas_dismiss": "Dismiss notice"
   },
   "footer": {
     "text": "Specialist substrates, functional ingredients, planters and grow equipment for people who want to understand what happens below the surface.",
@@ -1722,7 +1725,8 @@
     "special_title": "Special-order item: different dispatch time",
     "special_detail": "The sourcing and dispatch information in the product description applies to this item. The general processing time of 1–4 business days does not apply as a blanket promise. Transit time is additional after dispatch.",
     "cart_title": "Processing and delivery times",
-    "cart_detail": "Check the information for each item. Special-order items have different sourcing and dispatch times. Processing time is not the total delivery time; transit time is additional."
+    "cart_detail": "Check the information for each item. Special-order items have different sourcing and dispatch times. Processing time is not the total delivery time; transit time is additional.",
+    "cost": "Shipping in Germany from €2.99 up to 2 kg or €4.99 over 2 kg. Rest of the EU from €7.99."
   },
   "soil_globe_products": {
     "heading": "Choose your substrate components",

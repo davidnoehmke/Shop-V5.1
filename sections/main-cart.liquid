@@ -5,6 +5,7 @@
     <p>{{ 'cart.empty' | t }}</p>
     <a class="main-cart__continue" href="{{ routes.all_products_collection_url }}">{{ 'general.continue_shopping' | t }}</a>
   {% else %}
+    {% render 'leaf-christmas-cart-hint' %}
     {% form 'cart', cart, id: 'LeafCartMainForm' %}
       <div class="main-cart__layout">
         <div class="main-cart__items">
@@ -67,6 +68,7 @@
             <button class="button button--secondary" type="submit" name="update">{{ 'cart.update' | t }}</button>
             <a class="main-cart__continue" href="{% render 'leaf-localized-url', url: routes.all_products_collection_url %}">{{ 'general.continue_shopping' | t }}</a>
           </div>
+          {% render 'leaf-payment-icons' %}
           <div class="main-cart__assurances">
             <span>{% if request.locale.iso_code == 'de' %}Sichere Zahlung{% else %}Secure payment{% endif %}</span>
             <span>{% if request.locale.iso_code == 'de' %}Versandinformationen vor Abschluss{% else %}Shipping details before completion{% endif %}</span>

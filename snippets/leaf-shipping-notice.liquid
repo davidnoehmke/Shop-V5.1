@@ -9,6 +9,7 @@ Renders processing and transit information with product-specific exceptions.
   if description_text contains 'bestellartikel' or description_text contains 'project/order' or description_text contains 'special-order item'
     assign special_order = true
   endif
+  assign shipping_policy_url = shop.shipping_policy.url | default: '/policies/shipping-policy'
 %}
 <div class="leaf-shipping-notice">
   {% if cart_mode %}
@@ -25,6 +26,6 @@ Renders processing and transit information with product-specific exceptions.
     <p><strong>{{ 'shipping_notice.title' | t }}</strong></p>
     <p>{{ 'shipping_notice.detail' | t }}</p>
   {% endif %}
-  <p><a href="{% render 'leaf-localized-url', url: '/pages/versandrichtlinie' %}">{{ 'shipping_notice.link' | t }}</a></p>
+  <p class="leaf-shipping-notice__cost">{{ 'shipping_notice.cost' | t }}</p>
+  <p><a href="{% render 'leaf-localized-url', url: shipping_policy_url %}">{{ 'shipping_notice.link' | t }}</a></p>
 </div>
-

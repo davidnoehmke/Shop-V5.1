@@ -197,6 +197,7 @@
     "sold_out": "Ausverkauft",
     "unavailable": "Nicht verfügbar",
     "purchase_benefits": "Vorteile beim Einkauf",
+    "payment_methods": "Akzeptierte Zahlungsarten",
     "breadcrumbs": "Brotkrümelnavigation",
     "bestseller": "Bestseller",
     "special_mix": "Spezialmischung",
@@ -214,9 +215,9 @@
     },
     "trust": {
       "label": "Vorteile beim Kauf",
-      "shipping": "Versandkosten werden im Checkout angezeigt",
-      "payment": "Sichere Zahlung über Shopify",
-      "support": "Persönliche Hilfe bei Fragen"
+      "shipping": "Versand aus Arnsberg, Deutschland",
+      "payment": "Sicherer Shopify Checkout",
+      "support": "Lieferung nach Deutschland und in die EU"
     },
     "decision": {
       "eyebrow": "Entscheidungshilfe",
@@ -595,7 +596,9 @@
     "remove": "Entfernen",
     "subtotal": "Zwischensumme",
     "update": "Warenkorb aktualisieren",
-    "checkout": "Zur Kasse"
+    "checkout": "Zur Kasse",
+    "christmas_hint": "Weihnachtsaktion: Code WEIHNACHTEN20 – 20 % auf den gesamten Warenkorb, 1× pro Kunde.",
+    "christmas_dismiss": "Hinweis schließen"
   },
   "footer": {
     "text": "Spezialsubstrate, funktionale Bestandteile, Pflanzgefäße und Grow-Zubehör für Menschen, die verstehen möchten, was unter der Oberfläche passiert.",
@@ -1726,7 +1729,8 @@
     "special_title": "Bestellartikel: abweichende Versandfrist",
     "special_detail": "Für diesen Artikel gelten die Beschaffungs- und Versandangaben in der Produktbeschreibung. Die allgemeine Bearbeitungszeit von 1–4 Werktagen gilt hier nicht pauschal. Die Transportzeit kommt nach dem Versand hinzu.",
     "cart_title": "Bearbeitungs- und Lieferzeiten",
-    "cart_detail": "Beachte die Angaben bei jedem Artikel. Bei Bestellartikeln gelten abweichende Beschaffungs- und Versandfristen. Die Bearbeitungszeit ist keine Gesamtlieferzeit; die Transportzeit kommt hinzu."
+    "cart_detail": "Beachte die Angaben bei jedem Artikel. Bei Bestellartikeln gelten abweichende Beschaffungs- und Versandfristen. Die Bearbeitungszeit ist keine Gesamtlieferzeit; die Transportzeit kommt hinzu.",
+    "cost": "Versand DE ab 2,99 € bis 2 kg bzw. 4,99 € über 2 kg. Übrige EU ab 7,99 €."
   },
   "soil_globe_products": {
     "heading": "Passende Substratbausteine entdecken",
