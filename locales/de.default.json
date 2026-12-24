@@ -1730,7 +1730,7 @@
     "special_detail": "Für diesen Artikel gelten die Beschaffungs- und Versandangaben in der Produktbeschreibung. Die allgemeine Bearbeitungszeit von 1–4 Werktagen gilt hier nicht pauschal. Die Transportzeit kommt nach dem Versand hinzu.",
     "cart_title": "Bearbeitungs- und Lieferzeiten",
     "cart_detail": "Beachte die Angaben bei jedem Artikel. Bei Bestellartikeln gelten abweichende Beschaffungs- und Versandfristen. Die Bearbeitungszeit ist keine Gesamtlieferzeit; die Transportzeit kommt hinzu.",
-    "cost": "Versand DE ab 2,99 € bis 2 kg bzw. 4,99 € über 2 kg. Übrige EU ab 7,99 €."
+    "cost": "Versandkosten richten sich nach Lieferland und Versandgewicht. Die Preise für deinen Warenkorb werden vor dem Kauf im Checkout angezeigt."
   },
   "soil_globe_products": {
     "heading": "Passende Substratbausteine entdecken",
