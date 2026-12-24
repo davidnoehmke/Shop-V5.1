@@ -87,7 +87,7 @@ def render(kind, locale, slug="", suffix="", *, optimized=True, fallback=True, s
         shop["metafields"]["tapita-seo-schema"] = {"tapita-ai-meta-object-1": {
             "value": [{"language": locale, "handle": path, "title": "Stale Tapita title",
                        "description": "Stale Tapita description"}]}}
-    variant = {"sku": "SKU-FIXTURE", "price": 1999, "available": True, "url": path + "?variant=1"}
+    variant = {"id": 4242, "sku": "SKU-FIXTURE", "price": 1999, "available": True, "url": path + "?variant=4242"}
     resource = {"handle": slug, "title": "Fixture item", "description": "<p>Fixture body</p>",
                 "content": "Fixture body", "excerpt": "Fixture excerpt", "author": "Fixture author",
                 "published_at": "2026-12-20", "created_at": "2026-12-20", "updated_at": "2026-12-20",
@@ -219,6 +219,7 @@ class SeoTests(unittest.TestCase):
                 self.assertTrue(product.get("image"))
                 self.assertEqual(product["offers"]["@type"], "Offer")
                 self.assertEqual(product["offers"]["price"], 19.99)
+                self.assertEqual(product["offers"]["url"], canonical + "?variant=4242")
     def test_robots_allows_ai_crawlers_and_llms_files(self):
         robots = (ROOT / "templates/robots.txt.liquid").read_text(encoding="utf-8")
         for bot in ("GPTBot", "PerplexityBot", "Google-Extended", "Anthropic-AI", "ClaudeBot",

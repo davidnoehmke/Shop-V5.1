@@ -31,6 +31,9 @@
   endif
   assign schema_price = schema_variant.price | divided_by: 100.0
   assign schema_offer_url = schema_url
+  if schema_variant.id != blank
+    assign schema_offer_url = schema_url | append: '?variant=' | append: schema_variant.id
+  endif
 %}
 <script type="application/ld+json">
   {
