@@ -442,11 +442,157 @@
         "heading": "Pflanzenpflege im Zusammenhang verstehen",
         "text": "<p>Substrat, Gefäß, Licht und Wissen gehören zusammen. Entdecke passende Produktwelten und informiere dich, wie die Bereiche zusammenspielen.</p>"
       }
+    },
+    "leaf_home_neusius": {
+      "type": "leaf-home-shelf",
+      "blocks": {
+        "bloom": {
+          "type": "product",
+          "settings": {
+            "product": "neusius-led-bloom-20w-3500k-pflanzenleuchte",
+            "title_de": "NEUSIUS BLOOM 20W",
+            "title_en": "NEUSIUS BLOOM 20W"
+          }
+        },
+        "floris": {
+          "type": "product",
+          "settings": {
+            "product": "neusius-floris-grow-150w-vollspektrum-pflanzenlampe"
+          }
+        },
+        "aurora": {
+          "type": "product",
+          "settings": {
+            "product": "neusius-aurora-76-cm-led-pflanzenleuchte-15w"
+          }
+        },
+        "t8_120": {
+          "type": "product",
+          "settings": {
+            "product": "neusius-120cm-led-pflanzenlampe-16w-t8-mit-fassung"
+          }
+        }
+      },
+      "block_order": [
+        "bloom",
+        "floris",
+        "aurora",
+        "t8_120"
+      ],
+      "settings": {
+        "tone": "standard",
+        "eyebrow_de": "NEUSIUS Pflanzenlicht",
+        "eyebrow_en": "NEUSIUS grow lights",
+        "heading_de": "NEUSIUS BLOOM & NEUSIUS Pflanzenlicht",
+        "heading_en": "NEUSIUS BLOOM & NEUSIUS grow lights",
+        "intro_de": "Die kompakte NEUSIUS BLOOM 20W für Küchenkräuter und kleine Zimmerpflanzen – dazu FLORIS Grow, Aurora und LED-Röhren für größere Pflanzenplätze.",
+        "intro_en": "The compact NEUSIUS BLOOM 20W for kitchen herbs and small houseplants, plus FLORIS Grow, Aurora and LED tubes for larger plant spots.",
+        "link_label_de": "Alle Pflanzenlampen ansehen",
+        "link_label_en": "View all grow lights",
+        "collection": "pflanzenbeleuchtung"
+      }
+    },
+    "leaf_home_gefaesse": {
+      "type": "leaf-home-shelf",
+      "blocks": {
+        "amphore": {
+          "type": "product",
+          "settings": {
+            "product": "rillen-pflanzgefass-schwarz"
+          }
+        },
+        "keramik": {
+          "type": "product",
+          "settings": {
+            "product": "keramik-gefass-grau-weiss"
+          }
+        },
+        "leafer_pot": {
+          "type": "product",
+          "settings": {
+            "product": "leafer-pot"
+          }
+        },
+        "facette": {
+          "type": "product",
+          "settings": {
+            "product": "facettierter-pflanztopf-grau-weiss-mit-untersetzer"
+          }
+        }
+      },
+      "block_order": [
+        "amphore",
+        "keramik",
+        "leafer_pot",
+        "facette"
+      ],
+      "settings": {
+        "tone": "standard",
+        "eyebrow_de": "Gefäße & Pflanzgefäße",
+        "eyebrow_en": "Pots & planters",
+        "heading_de": "Pflanzgefäße für Zimmerpflanzen",
+        "heading_en": "Planters for houseplants",
+        "intro_de": "Übertöpfe, Pflanztöpfe mit Ablauf und Gefäße mit Bewässerungseinsatz – passend zu Wurzelraum, Substrat und Standort.",
+        "intro_en": "Decorative pots, planters with drainage and pots with watering inserts, matched to root space, substrate and location.",
+        "link_label_de": "Alle Pflanzgefäße ansehen",
+        "link_label_en": "View all planters",
+        "collection": "pflanzgefasse"
+      }
+    },
+    "leaf_home_elho": {
+      "type": "leaf-home-shelf",
+      "blocks": {
+        "bfor": {
+          "type": "product",
+          "settings": {
+            "product": "elho-b-for-soft-round"
+          }
+        },
+        "vibes": {
+          "type": "product",
+          "settings": {
+            "product": "elho-vibes-fold-round"
+          }
+        },
+        "jazz": {
+          "type": "product",
+          "settings": {
+            "product": "elho-jazz-round"
+          }
+        },
+        "pure": {
+          "type": "product",
+          "settings": {
+            "product": "elho-pure-round"
+          }
+        }
+      },
+      "block_order": [
+        "bfor",
+        "vibes",
+        "jazz",
+        "pure"
+      ],
+      "settings": {
+        "tone": "brand",
+        "eyebrow_de": "Marken-Spotlight · ELHO",
+        "eyebrow_en": "Brand spotlight · ELHO",
+        "heading_de": "ELHO Pflanzgefäße – Indoor & Outdoor",
+        "heading_en": "ELHO planters – indoor & outdoor",
+        "intro_de": "Als ELHO-Händler führen wir runde Designtöpfe für den Wohnraum, Balkonkästen und passende Bewässerungslösungen der niederländischen Marke ELHO.",
+        "intro_en": "As an ELHO dealer we carry round designer pots for living spaces, balcony troughs and matching watering solutions from the Dutch brand ELHO.",
+        "link_label_de": "ELHO Sortiment entdecken",
+        "link_label_en": "Explore the ELHO range",
+        "link": "/pages/elho-pflanzgefaesse"
+      }
     }
   },
   "order": [
     "leaf_conversion",
     "leaf_lighting_recommendations",
+    "leaf_home_neusius",
+    "leaf_home_gefaesse",
+    "leaf_home_elho",
     "leaf_worlds",
     "1796347726f7fb4517",
     "leaf_led_finder",

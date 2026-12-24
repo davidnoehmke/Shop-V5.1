@@ -1,0 +1,125 @@
+{%- liquid
+  assign is_de = false
+  if request.locale.iso_code == 'de'
+    assign is_de = true
+  endif
+  assign eyebrow = section.settings.eyebrow_en
+  assign heading = section.settings.heading_en
+  assign intro = section.settings.intro_en
+  assign link_label = section.settings.link_label_en
+  if is_de
+    assign eyebrow = section.settings.eyebrow_de
+    assign heading = section.settings.heading_de
+    assign intro = section.settings.intro_de
+    assign link_label = section.settings.link_label_de
+  endif
+  assign shelf_url = section.settings.link
+  if section.settings.collection != blank
+    assign shelf_url = section.settings.collection.url
+  endif
+-%}
+<section class="page-width leaf-home-shelf leaf-home-shelf--{{ section.settings.tone }}" aria-labelledby="LeafHomeShelf-{{ section.id }}" data-home-shelf="{{ section.settings.tone }}">
+  <header class="leaf-home-shelf__head">
+    <div>
+      {%- if eyebrow != blank %}<p class="leaf-home-shelf__eyebrow">{{ eyebrow | escape }}</p>{% endif -%}
+      <h2 id="LeafHomeShelf-{{ section.id }}">{{ heading | escape }}</h2>
+      {%- if intro != blank %}<p class="leaf-home-shelf__intro">{{ intro | escape }}</p>{% endif -%}
+    </div>
+    {%- if shelf_url != blank and link_label != blank -%}
+      <a class="leaf-home-shelf__all" href="{% render 'leaf-localized-url', url: shelf_url %}">{{ link_label | escape }} <span aria-hidden="true">→</span></a>
+    {%- endif -%}
+  </header>
+  <div class="leaf-home-shelf__grid">
+    {%- for block in section.blocks -%}
+      {%- liquid
+        assign item = block.settings.product
+        assign item_variant = item.selected_or_first_available_variant
+        assign card_title = block.settings.title_en
+        if is_de
+          assign card_title = block.settings.title_de
+        endif
+        assign card_title = card_title | default: item.title
+        assign card_image = item_variant.featured_image | default: item.featured_image
+        assign image_alt = card_image.alt | default: card_title
+      -%}
+      {%- if item != blank and item_variant != blank -%}
+        <article class="leaf-home-shelf__card" {{ block.shopify_attributes }}>
+          <a class="leaf-home-shelf__link" href="{% render 'leaf-localized-url', url: item_variant.url %}">
+            {%- if card_image != blank -%}
+              <div class="leaf-home-shelf__media">
+                {{ card_image | image_url: width: 720 | image_tag: widths: '240, 360, 480, 640, 720', sizes: '(min-width: 860px) 25vw, 48vw', loading: 'lazy', alt: image_alt }}
+              </div>
+            {%- endif -%}
+            <div class="leaf-home-shelf__copy">
+              {%- if item.vendor != blank %}<span class="leaf-home-shelf__vendor">{{ item.vendor | escape }}</span>{% endif -%}
+              <h3>{{ card_title | escape }}</h3>
+              <strong class="leaf-home-shelf__price">
+                {%- if item.price_varies %}{% assign from_price = item.price_min | money %}{{ 'product.from_price' | t: price: from_price }}{% else %}{{ item_variant.price | money }}{% endif -%}
+              </strong>
+              {%- unless item_variant.available -%}
+                <span class="leaf-home-shelf__availability">{{ 'product.sold_out' | t }}</span>
+              {%- endunless -%}
+              <span class="leaf-home-shelf__cta">{{ 'product.card.view_details' | t }} <span aria-hidden="true">→</span></span>
+            </div>
+          </a>
+        </article>
+      {%- endif -%}
+    {%- endfor -%}
+  </div>
+</section>
+{% stylesheet %}
+  .leaf-home-shelf{padding-block:clamp(1.25rem,3vw,2.4rem)}
+  .leaf-home-shelf__head{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;margin-bottom:1.15rem}
+  .leaf-home-shelf__eyebrow{margin:0 0 .35rem;font-size:.76rem;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--accent,#244c3c)}
+  .leaf-home-shelf__head h2{margin:0;font-size:clamp(1.45rem,2.5vw,2rem);line-height:1.2;text-wrap:balance}
+  .leaf-home-shelf__intro{margin:.5rem 0 0;color:var(--muted,var(--text));line-height:1.5;max-width:62ch}
+  .leaf-home-shelf__all{display:inline-flex;align-items:center;gap:.45rem;flex-shrink:0;min-height:44px;font-weight:650;color:var(--accent,var(--text));text-underline-offset:4px}
+  .leaf-home-shelf__grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem}
+  .leaf-home-shelf__card{min-width:0;border:1px solid var(--border,#dce1d6);border-radius:var(--radius,.5rem);overflow:hidden;background:var(--background,#f7f6ef)}
+  .leaf-home-shelf--brand .leaf-home-shelf__card{background:#fff}
+  .leaf-home-shelf__link{display:flex;flex-direction:column;height:100%;padding:.75rem;color:inherit;text-decoration:none}
+  .leaf-home-shelf__media{aspect-ratio:1;display:grid;place-items:center;overflow:hidden;background:var(--surface,#edeee5);border-radius:calc(var(--radius,.5rem) - 2px)}
+  .leaf-home-shelf__media img{display:block;width:100%;height:100%;object-fit:contain}
+  .leaf-home-shelf__copy{display:flex;flex:1;flex-direction:column;gap:.35rem;padding:.75rem .1rem .1rem}
+  .leaf-home-shelf__vendor{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted,var(--text))}
+  .leaf-home-shelf__copy h3{margin:0;font-size:1rem;line-height:1.35;overflow-wrap:anywhere}
+  .leaf-home-shelf__price{font-size:1.1rem;line-height:1.35}
+  .leaf-home-shelf__availability{font-size:.875rem}
+  .leaf-home-shelf__cta{display:block;margin-top:auto;padding-top:.45rem;font-weight:650;text-decoration:underline;text-underline-offset:3px;color:var(--accent,var(--text))}
+  .leaf-home-shelf__link:focus-visible,.leaf-home-shelf__all:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+  @media(prefers-reduced-motion:no-preference){.leaf-home-shelf__media img{transition:transform .35s ease}.leaf-home-shelf__link:is(:hover,:focus-visible) img{transform:scale(1.04)}}
+  @media(max-width:859px){.leaf-home-shelf__head{display:block}.leaf-home-shelf__grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}}
+  @media(max-width:480px){.leaf-home-shelf__link{padding:.55rem}.leaf-home-shelf__copy{padding:.6rem 0 0}.leaf-home-shelf__copy h3{font-size:.9rem}.leaf-home-shelf__cta{font-size:.85rem}}
+{% endstylesheet %}
+{% schema %}
+{
+  "name": "LEAF · Startseiten-Regal",
+  "enabled_on": { "templates": ["index"] },
+  "max_blocks": 8,
+  "settings": [
+    {"type":"select","id":"tone","label":"Darstellung","options":[{"value":"standard","label":"Standard"},{"value":"brand","label":"Marken-Spotlight"}],"default":"standard"},
+    {"type":"text","id":"eyebrow_de","label":"Dachzeile DE"},
+    {"type":"text","id":"eyebrow_en","label":"Eyebrow EN"},
+    {"type":"text","id":"heading_de","label":"Überschrift DE"},
+    {"type":"text","id":"heading_en","label":"Heading EN"},
+    {"type":"textarea","id":"intro_de","label":"Einleitung DE"},
+    {"type":"textarea","id":"intro_en","label":"Intro EN"},
+    {"type":"collection","id":"collection","label":"Ziel-Kollektion (optional)"},
+    {"type":"url","id":"link","label":"Alternativer Link (falls keine Kollektion)"},
+    {"type":"text","id":"link_label_de","label":"Linktext DE"},
+    {"type":"text","id":"link_label_en","label":"Link text EN"}
+  ],
+  "blocks": [
+    {
+      "type": "product",
+      "name": "Produkt",
+      "settings": [
+        {"type":"product","id":"product","label":"Produkt"},
+        {"type":"text","id":"title_de","label":"Produkttitel DE (optional)"},
+        {"type":"text","id":"title_en","label":"Product title EN (optional)"}
+      ]
+    }
+  ],
+  "presets": [{ "name": "LEAF · Startseiten-Regal" }]
+}
+{% endschema %}

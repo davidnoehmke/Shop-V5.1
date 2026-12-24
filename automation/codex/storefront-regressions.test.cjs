@@ -67,13 +67,17 @@ test('dedicated mixer supports bounded auto-balance and visual drag ordering', (
   assert.match(liquid, /data-order=/);
   // Preserve the storefront's core hierarchy without binding it to a generated app section ID.
   const activeSections = index.order.filter(id => !index.sections[id].disabled);
-  assert.deepEqual(activeSections.map(id => index.sections[id].type), ['leaf-conversion-home', 'leaf-lighting-recommendations', 'leaf-botanical-room', 'apps', 'leaf-led-home-finder', 'home-guides']);
+  // Core hierarchy stays intact; the assortment shelves (NEUSIUS, Pflanzgefäße, ELHO) sit between lighting recommendations and the botanical room.
+  const coreTypes = ['leaf-conversion-home', 'leaf-lighting-recommendations', 'leaf-botanical-room', 'apps', 'leaf-led-home-finder', 'home-guides'];
+  const activeTypes = activeSections.map(id => index.sections[id].type);
+  assert.deepEqual(activeTypes.filter(type => type !== 'leaf-home-shelf'), coreTypes);
+  assert.deepEqual(activeTypes, ['leaf-conversion-home', 'leaf-lighting-recommendations', 'leaf-home-shelf', 'leaf-home-shelf', 'leaf-home-shelf', 'leaf-botanical-room', 'apps', 'leaf-led-home-finder', 'home-guides']);
   assert.equal(activeSections[0], 'leaf_conversion');
   assert.equal(activeSections[1], 'leaf_lighting_recommendations');
-  assert.equal(activeSections[2], 'leaf_worlds');
-  assert.equal(activeSections[4], 'leaf_led_finder');
-  assert.equal(activeSections[5], 'home_guides');
-  const reviews = index.sections[activeSections[3]];
+  assert.equal(activeSections[5], 'leaf_worlds');
+  assert.equal(activeSections[7], 'leaf_led_finder');
+  assert.equal(activeSections[8], 'home_guides');
+  const reviews = index.sections[activeSections[6]];
   assert.ok(reviews.block_order.some(id => {
     const block = reviews.blocks[id];
     return block && block.disabled !== true && /^shopify:\/\/apps\/loox-reviews\/blocks\/loox-testimonial-carousel-section\//.test(block.type);
