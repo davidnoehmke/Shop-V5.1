@@ -338,7 +338,12 @@ Organization and Website Schema Markup
       "image": "{{ logo_url | remove: "\" }}",
       "logo": "{{ logo_url | remove: "\" }}",
     {%- endunless -%}
-    "sameAs": ["{{ booster_config.same_as | join: '", "'}}"],
+    "sameAs": [
+      {%- for leaf_same_as_url in booster_config.same_as -%}
+        {%- capture leaf_same_as_normalized -%}{% render 'leaf-https-url', url: leaf_same_as_url %}{%- endcapture -%}
+        {{ leaf_same_as_normalized | strip | json }}{% unless forloop.last %},{% endunless %}
+      {%- endfor -%}
+    ],
     "telephone": "{{ shop.phone }}",
     "address": {
       "@type": "PostalAddress",

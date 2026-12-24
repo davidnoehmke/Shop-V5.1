@@ -53,7 +53,8 @@ def make_env():
     return env
 
 def render(kind, locale, slug="", suffix="", *, optimized=True, fallback=True, schemas=True,
-           verification=TOKEN, tapita=False, prefix=True, logo=True, page_title=None):
+           verification=TOKEN, tapita=False, prefix=True, logo=True, page_title=None,
+           same_as=None, article_title_tag="", extra_header=""):
     path = {"index": "/", "article": "/blogs/leafers-nice2know-blog/" + slug,
             "page": "/pages/" + slug, "product": "/products/" + slug}[kind]
     native = ("Geprüfter Titel & Licht" if locale == "de" else "Reviewed title & light",
@@ -69,7 +70,7 @@ def render(kind, locale, slug="", suffix="", *, optimized=True, fallback=True, s
         "google_verification_meta_tag": verification,
         "google_snippets_enabled": schemas,
         "company_logo_url": "https://cdn.example.test/booster.png",
-        "same_as": ["https://example.test/social"],
+        "same_as": ["https://example.test/social"] if same_as is None else same_as,
     }
     for k in ("blogs", "pages", "products"):
         cfg["auto_meta_title_" + k + "_template"] = "Booster title [title]"
@@ -93,13 +94,15 @@ def render(kind, locale, slug="", suffix="", *, optimized=True, fallback=True, s
                 "published_at": "2026-12-20", "created_at": "2026-12-20", "updated_at": "2026-12-20",
                 "url": path, "vendor": "LEAFerservice", "featured_image": "fixture",
                 "metafields": {"custom": {"seo_title": {"value": "Stale custom title"},
-                "seo_description": {"value": "Stale custom description"}}, "booster_apps_seo": {"config": {"value": {}}}},
+                "seo_description": {"value": "Stale custom description"}}, "booster_apps_seo": {"config": {"value": {}}},
+                "global": {"title_tag": {"value": article_title_tag} if article_title_tag else {}}},
                 "variants": [variant], "selected_or_first_available_variant": variant, "collections": []}
     if kind == "article" and prefix:
         resource["handle"] = "leafers-nice2know-blog/" + slug
     # Shopify content_for_header is unavailable locally; synthetic hreflang only
     # establishes that the layout retains the fixture (not real Shopify output).
     header = ''.join(f'<link rel="alternate" hreflang="{l}" href="{DOMAIN}{"/en" if l=="en" else ""}{path}">' for l in LOCALES)
+    header += extra_header
     ctx = dict(shop=shop, template={"name": kind, "suffix": suffix},
                request={"page_type": kind, "locale": {"iso_code": locale, "root_url": "/en" if locale=="en" else "/"}, "path": ("/en" if locale=="en" else "") + path},
                page_title=page_title or native[0], page_description=native[1], current_page=1,
@@ -133,9 +136,19 @@ class SeoTests(unittest.TestCase):
                             self.assertEqual(len(self.schema(doc, "WebSite")), int(schemas))
                             org, = self.schema(doc, "Organization")
                             self.assertEqual(org["@id"], DOMAIN + "#organization")
-                            if schemas:
-                                self.assertEqual(org["sameAs"], ["https://example.test/social"])
-                                self.assertEqual(org["address"]["streetAddress"], 'Fixture "street"')
+                            self.assertEqual(org["sameAs"], ["https://example.test/social"])
+                            self.assertEqual(org["address"]["@type"], "PostalAddress")
+                            self.assertEqual(org["address"]["streetAddress"], "Franz-Stock-Straße 14")
+                            self.assertEqual(org["address"]["postalCode"], "59755")
+                            self.assertEqual(org["address"]["addressLocality"], "Arnsberg")
+                            self.assertEqual(org["address"]["addressCountry"], "DE")
+                            self.assertEqual(org["geo"]["@type"], "GeoCoordinates")
+                            self.assertAlmostEqual(org["geo"]["latitude"], 51.453999)
+                            self.assertAlmostEqual(org["geo"]["longitude"], 7.969349)
+                            self.assertEqual([area["name"] for area in org["areaServed"]],
+                                             ["Arnsberg-Neheim", "Sauerland", "Deutschland"])
+                            self.assertNotIn("openingHours", org)
+                            self.assertNotIn("openingHoursSpecification", org)
                             self.assertEqual(doc.xpath('//link[@rel="canonical"]/@href'), [canonical])
                             self.assertEqual(doc.xpath('//link[@rel="alternate"]/@hreflang'), list(LOCALES))
                             self.assertNotIn("Stale Tapita", raw)
@@ -206,6 +219,33 @@ class SeoTests(unittest.TestCase):
                 doc, _, _, _ = render("article", locale, "hoya-pflegen-giessen-substrat-wachsblume",
                                      page_title="Fixture item")
                 self.assertEqual(doc.xpath("//head/title/text()"), ["Fixture item | LEAFerservice"])
+    def test_article_seo_title_tag(self):
+        seo_title = "Hoya pflegen: Gießen & Substrat für die Wachsblume | LEAFerservice"
+        for locale in LOCALES:
+            with self.subTest(locale=locale):
+                doc, _, native, _ = render("article", locale, "hoya-pflegen-giessen-substrat-wachsblume",
+                                          fallback=False, article_title_tag=seo_title)
+                self.assert_metadata(doc, (seo_title, "Booster description Fixture item"))
+                self.assertEqual(doc.xpath('//meta[@property="og:title"]/@content'), [seo_title])
+                doc, _, native, _ = render("article", locale, ARTICLE_SLUGS[0], fallback=False,
+                                          article_title_tag=seo_title)
+                self.assertEqual(doc.xpath("//head/title/text()"), [seo_title])
+                self.assertEqual(doc.xpath('//head/meta[@name="description"]/@content'), [native[1]])
+    def test_protocol_less_same_as_is_normalized(self):
+        header = ('<script type="application/ld+json">'
+                  '{"@type":"OnlineStore","sameAs":["facebook.de/mildavi","instagram.com/leafer-service"]}'
+                  '</script>')
+        doc, raw, _, _ = render("index", "de", same_as=["facebook.de/mildavi", "instagram.com/leafer-service"],
+                               extra_header=header)
+        org, = self.schema(doc, "Organization")
+        self.assertEqual(org["sameAs"], ["https://facebook.de/mildavi", "https://instagram.com/leafer-service"])
+        self.assertIn('"https://facebook.de/mildavi"', raw)
+        self.assertIn('"https://instagram.com/leafer-service"', raw)
+        self.assertNotIn('"facebook.de/mildavi"', raw)
+        self.assertNotIn('"instagram.com/leafer-service"', raw)
+        doc, _, _, _ = render("index", "de", same_as=[])
+        org, = self.schema(doc, "Organization")
+        self.assertEqual(org["sameAs"], ["https://facebook.de/mildavi", "https://instagram.com/leafer-service"])
     def test_product_schema_without_booster_snippets(self):
         for locale in LOCALES:
             with self.subTest(locale=locale):
