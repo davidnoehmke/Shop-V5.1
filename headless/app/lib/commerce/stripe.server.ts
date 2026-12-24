@@ -41,7 +41,11 @@ export async function createStripeCheckoutSession({
   if (!response.ok || !payload.url || !payload.sessionId) {
     throw new Error(payload.error || 'stripe_checkout_failed');
   }
-  return {sessionId: payload.sessionId, url: payload.url};
+  const checkoutUrl = new URL(payload.url);
+  if (checkoutUrl.protocol !== 'https:' || (checkoutUrl.hostname !== 'checkout.stripe.com' && !checkoutUrl.hostname.endsWith('.stripe.com'))) {
+    throw new Error('stripe_checkout_failed');
+  }
+  return {sessionId: payload.sessionId, url: checkoutUrl.toString()};
 }
 
 export function checkoutItemsFromCart(cart: unknown) {

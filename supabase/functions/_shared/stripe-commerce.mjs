@@ -124,16 +124,23 @@ export function validateCheckoutPayload(input) {
   });
 
   const locale = input.locale === 'en' ? 'en' : 'de';
-  const customerUserId = cleanText(input.customer_user_id, 36);
-  if (customerUserId && !UUID_PATTERN.test(customerUserId)) {
-    throw new Error('invalid_customer_user_id');
+  if (input.customer_user_id) {
+    throw new Error('customer_user_id_rejected');
   }
 
   return {
     lines,
     locale,
-    customer_user_id: customerUserId || null,
   };
+}
+
+export function isStripeCheckoutUrl(value) {
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' && (url.hostname === 'checkout.stripe.com' || url.hostname.endsWith('.stripe.com'));
+  } catch {
+    return false;
+  }
 }
 
 export function buildCheckoutSessionParams({

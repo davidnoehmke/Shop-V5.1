@@ -2,6 +2,7 @@ import {
   automaticTaxEnabled,
   buildCheckoutSessionParams,
   buildIntegrationIdentifier,
+  isStripeCheckoutUrl,
   parseAllowedCountries,
   validateCheckoutPayload,
 } from '../_shared/stripe-commerce.mjs';
@@ -21,7 +22,7 @@ function corsHeaders(origin) {
     'referrer-policy': 'no-referrer',
     vary: 'Origin',
   };
-  if (ALLOWED_ORIGINS.has(origin) || origin.endsWith('.vercel.app')) {
+  if (originAllowed(origin) && origin) {
     headers['access-control-allow-origin'] = origin;
   }
   return headers;
@@ -32,7 +33,15 @@ function json(origin, status, body) {
 }
 
 function originAllowed(origin) {
-  return origin === '' || ALLOWED_ORIGINS.has(origin) || origin.endsWith('.vercel.app');
+  if (origin === '' || ALLOWED_ORIGINS.has(origin)) return true;
+  try {
+    const url = new URL(origin);
+    return url.protocol === 'https:'
+      && url.hostname.endsWith('.vercel.app')
+      && url.hostname.includes('leaferservice');
+  } catch {
+    return false;
+  }
 }
 
 async function readJson(req) {
@@ -53,6 +62,10 @@ export function createCheckoutSessionHandler(deps) {
     if (!originAllowed(origin)) return json(origin, 403, {error: 'origin_not_allowed'});
 
     try {
+      if (typeof deps.rateLimit === 'function') {
+        const allowed = await deps.rateLimit(req);
+        if (!allowed) return json(origin, 429, {error: 'rate_limited'});
+      }
       const payload = validateCheckoutPayload(await readJson(req));
       const resolved = await deps.resolveLines(payload.lines);
       if (!Array.isArray(resolved) || resolved.length !== payload.lines.length) {
@@ -61,7 +74,6 @@ export function createCheckoutSessionHandler(deps) {
 
       const order = await deps.createPendingOrder({
         locale: payload.locale,
-        customer_user_id: payload.customer_user_id,
         items: resolved,
       });
 
@@ -78,7 +90,7 @@ export function createCheckoutSessionHandler(deps) {
         }),
       );
 
-      if (!session?.id || !session?.url) throw new Error('stripe_session_incomplete');
+      if (!session?.id || !isStripeCheckoutUrl(session.url)) throw new Error('stripe_session_incomplete');
       await deps.attachSession(order.id, session.id);
       return json(origin, 200, {sessionId: session.id, url: session.url});
     } catch (error) {
@@ -88,6 +100,7 @@ export function createCheckoutSessionHandler(deps) {
         'invalid_lines', 'too_many_lines', 'invalid_line', 'invalid_quantity', 'invalid_variant_id',
         'invalid_sku', 'invalid_handle', 'missing_line_identity', 'invalid_customer_user_id',
         'variant_not_found', 'invalid_price', 'insufficient_inventory', 'unsupported_currency',
+        'customer_user_id_rejected',
       ]);
       const status = clientErrors.has(message) ? 400 : 503;
       return json(origin, status, {error: clientErrors.has(message) ? message : 'temporarily_unavailable'});

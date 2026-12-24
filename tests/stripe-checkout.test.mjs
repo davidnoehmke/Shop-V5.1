@@ -37,6 +37,10 @@ test('checkout payload validation accepts identities and rejects client prices',
   assert.throws(() => validateCheckoutPayload({lines: [{quantity: 1}]}), /missing_line_identity/);
   assert.throws(() => validateCheckoutPayload({price: 12, lines: [{sku: 'X', quantity: 1}]}), /client_price_rejected/);
   assert.throws(() => validateCheckoutPayload({lines: [{sku: 'X', quantity: 1.5}]}), /invalid_quantity/);
+  assert.throws(() => validateCheckoutPayload({
+    customer_user_id: '11111111-1111-4111-8111-111111111111',
+    lines: [{sku: 'X', quantity: 1}],
+  }), /customer_user_id_rejected/);
 });
 
 test('Stripe session params omit payment_method_types and keep tax off by default', () => {
@@ -122,6 +126,9 @@ test('checkout handler resolves catalog prices and never uses client amounts', a
     async attachSession(orderId, sessionId) {
       calls.push(['attach', orderId, sessionId]);
     },
+    async rateLimit() {
+      return true;
+    },
   });
 
   const response = await handler(new Request('https://example.test', {
@@ -131,6 +138,13 @@ test('checkout handler resolves catalog prices and never uses client amounts', a
   }));
   assert.equal(response.status, 400);
   assert.equal((await response.json()).error, 'client_price_rejected');
+
+  const foreign = await handler(new Request('https://example.test', {
+    method: 'POST',
+    headers: {'content-type': 'application/json', origin: 'https://evil.vercel.app'},
+    body: JSON.stringify({lines: [{sku: 'BUNDLE-AGL-EASY', quantity: 1}]}),
+  }));
+  assert.equal(foreign.status, 403);
 
   const ok = await handler(new Request('https://example.test', {
     method: 'POST',

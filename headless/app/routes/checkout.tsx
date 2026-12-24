@@ -3,6 +3,7 @@ import type {Route} from './+types/checkout';
 import {CheckoutStatus} from '~/components/CheckoutStatus';
 import {resolveCommerceAdapter} from '~/lib/commerce/adapter';
 import {checkoutItemsFromCart, createStripeCheckoutSession} from '~/lib/commerce/stripe.server';
+import {assertSameOriginPost} from '~/lib/supabase-auth.server';
 
 function localeFromPath(pathname: string): 'de' | 'en' {
   return pathname.startsWith('/en/') ? 'en' : 'de';
@@ -25,6 +26,7 @@ export async function loader({request, context}: Route.LoaderArgs) {
 }
 
 export async function action({request, context}: Route.ActionArgs) {
+  assertSameOriginPost(request);
   const locale = localeFromPath(new URL(request.url).pathname);
   const adapter = resolveCommerceAdapter(context.env.COMMERCE_ADAPTER);
   if (adapter !== 'stripe') {

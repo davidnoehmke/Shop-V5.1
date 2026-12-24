@@ -41,13 +41,23 @@ Deno.serve(createCheckoutSessionHandler({
   async resolveLines(lines: unknown) {
     return await rpc('stripe_checkout_resolve_lines', {p_lines: lines});
   },
-  async createPendingOrder({locale, customer_user_id, items}: {
+  async rateLimit(req: Request) {
+    const source = (req.headers.get('cf-connecting-ip') || req.headers.get('x-forwarded-for') || '')
+      .split(',', 1)[0].trim().slice(0, 64);
+    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`leaf-stripe-checkout:${source}`));
+    const fingerprint = [...new Uint8Array(digest)].slice(0, 12).map((value) => value.toString(16).padStart(2, '0')).join('');
+    return await rpc('consume_storefront_assistant_rate_limit', {
+      p_fingerprint: `stripe-checkout:${fingerprint}`,
+      p_limit: 8,
+      p_window_seconds: 600,
+    }) === true;
+  },
+  async createPendingOrder({locale, items}: {
     locale: string;
-    customer_user_id: string | null;
     items: unknown;
   }) {
     return await rpc('stripe_checkout_create_pending_order', {
-      p_order: {locale, customer_user_id},
+      p_order: {locale},
       p_items: items,
     });
   },
