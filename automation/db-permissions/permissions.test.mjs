@@ -50,7 +50,12 @@ const additionalTables = {
   'public.nature_learning_public_releases': { rls: false, anon: ['SELECT'], authenticated: ['SELECT'], service_role: ['SELECT'] },
   // 20261224110000_plant_vision_analyses.sql: service-role only; reads scoped by
   // session_token happen inside the plant-vision-analyzer Edge Function.
-  'public.plant_vision_analyses': { rls: true, service_role: ['SELECT', 'INSERT'] }
+  'public.plant_vision_analyses': { rls: true, service_role: ['SELECT', 'INSERT'] },
+  // 20261224193000_stripe_checkout_commerce.sql: Stripe orders stay in core.
+  // service_role writes; authenticated customers may read only their own rows.
+  'core.orders': { rls: true, authenticated: ['SELECT'], service_role: ['SELECT', 'INSERT', 'UPDATE'] },
+  'core.order_items': { rls: true, authenticated: ['SELECT'], service_role: ['SELECT', 'INSERT', 'UPDATE'] },
+  'core.stripe_webhook_events': { rls: true, service_role: ['SELECT', 'INSERT', 'UPDATE'] }
 };
 const functions = {
   'private.admin_panel_snapshot(text,integer)': ['anon', 'authenticated', 'service_role'],
@@ -69,7 +74,14 @@ const functions = {
   'public.build_nature_learning_snapshot(text,timestamp with time zone)': ['service_role'],
   'public.publish_nature_learning_release(text)': ['service_role'],
   'public.nature_learning_index()': ['anon', 'authenticated', 'service_role'],
-  'public.nature_learning_scenario_detail(text)': ['anon', 'authenticated', 'service_role']
+  'public.nature_learning_scenario_detail(text)': ['anon', 'authenticated', 'service_role'],
+  'core.touch_order_updated_at()': [],
+  'public.stripe_checkout_resolve_lines(jsonb)': ['service_role'],
+  'public.stripe_checkout_create_pending_order(jsonb,jsonb)': ['service_role'],
+  'public.stripe_checkout_attach_session(uuid,text)': ['service_role'],
+  'public.stripe_checkout_claim_webhook_event(text,text,jsonb)': ['service_role'],
+  'public.stripe_checkout_apply_session_event(text,text,text,text,text,text,text,jsonb,jsonb,integer)': ['service_role'],
+  'public.stripe_checkout_finish_webhook_event(text,text,text)': ['service_role']
 };
 
 // These are NOT a recovered production baseline. They allow permission DDL and
@@ -78,8 +90,24 @@ const fixtures = `
   create role anon; create role authenticated; create role service_role bypassrls;
   create schema private;
   create schema auth;
+  create schema core;
   create table auth.users(id uuid primary key);
+  create table core.products (
+    id uuid primary key, handle text, title text, status text
+  );
+  create table core.product_variants (
+    id uuid primary key, product_id uuid references core.products(id), sku text,
+    title text, price numeric, currency char(3) default 'EUR',
+    track_inventory boolean default false, status text
+  );
+  create table core.variant_inventory (
+    variant_id uuid, available_quantity numeric, reserved_quantity numeric, safety_stock numeric
+  );
+  create table core.media_assets (
+    product_id uuid, source_url text, role text, position integer, created_at timestamptz default now()
+  );
   grant usage on schema public to anon, authenticated, service_role;
+  grant usage on schema core to service_role;
   create table public.content_articles(id uuid primary key);
   create table public.collection_content(shopify_gid text primary key);
   create table public.product_readiness(product_gid text primary key);
