@@ -47,7 +47,10 @@ const additionalTables = {
   'public.nature_learning_releases': { rls: true, anon: ['SELECT'], authenticated: ['SELECT'], service_role: ['SELECT', 'INSERT', 'UPDATE', 'DELETE'] },
   'public.nature_learning_sources': { rls: true, service_role: ['SELECT', 'INSERT', 'UPDATE', 'DELETE'] },
   'public.nature_learning_items': { rls: true, service_role: ['SELECT', 'INSERT', 'UPDATE', 'DELETE'] },
-  'public.nature_learning_public_releases': { rls: false, anon: ['SELECT'], authenticated: ['SELECT'], service_role: ['SELECT'] }
+  'public.nature_learning_public_releases': { rls: false, anon: ['SELECT'], authenticated: ['SELECT'], service_role: ['SELECT'] },
+  // 20261224110000_plant_vision_analyses.sql: service-role only; reads scoped by
+  // session_token happen inside the plant-vision-analyzer Edge Function.
+  'public.plant_vision_analyses': { rls: true, service_role: ['SELECT', 'INSERT'] }
 };
 const functions = {
   'private.admin_panel_snapshot(text,integer)': ['anon', 'authenticated', 'service_role'],

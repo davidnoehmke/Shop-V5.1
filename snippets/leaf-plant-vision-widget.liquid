@@ -1,0 +1,97 @@
+{%- comment -%}
+  LEAFerservice Pflanzenanalyse (Plant Vision) – standalone camera widget.
+  Rendered from layout/theme.liquid directly after the shop assistant.
+  Talks only to the Supabase Edge Function plant-vision-analyzer. Does not touch the assistant.
+{%- endcomment -%}
+{%- assign pv_en = false -%}
+{%- if request.locale.iso_code == 'en' -%}{%- assign pv_en = true -%}{%- endif -%}
+<link rel="stylesheet" href="{{ 'leaf-plant-vision.css' | asset_url }}" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="{{ 'leaf-plant-vision.css' | asset_url }}"></noscript>
+
+<leaf-plant-vision
+  class="leaf-plant-vision"
+  data-endpoint="https://vbqimcwaxcydegqlkkgw.supabase.co/functions/v1/plant-vision-analyzer"
+  data-locale="{% if pv_en %}en{% else %}de{% endif %}"
+  data-root="{{ routes.root_url | escape }}"
+>
+  <button
+    type="button"
+    class="leaf-plant-vision__trigger"
+    data-pv-open
+    aria-haspopup="dialog"
+    aria-controls="LeafPlantVisionDialog"
+    aria-expanded="false"
+    aria-label="{% if pv_en %}Analyse plant by photo{% else %}Pflanze per Foto analysieren{% endif %}"
+    title="{% if pv_en %}Plant analysis{% else %}Pflanzenanalyse{% endif %}"
+  >
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M4 8.5A2.5 2.5 0 0 1 6.5 6H8l1.2-1.8A1.5 1.5 0 0 1 10.45 3.5h3.1a1.5 1.5 0 0 1 1.25.7L16 6h1.5A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5v-8Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+      <circle cx="12" cy="12.3" r="3.4" fill="none" stroke="currentColor" stroke-width="1.7"/>
+      <path d="M15.6 8.2c.9-1.6 2.3-2.2 3.6-2.1-.1 1.6-1.1 2.9-2.8 3.3" fill="currentColor"/>
+    </svg>
+  </button>
+
+  <dialog class="leaf-plant-vision__dialog" id="LeafPlantVisionDialog" data-pv-dialog aria-labelledby="LeafPlantVisionTitle">
+    <div class="leaf-plant-vision__panel">
+      <header class="leaf-plant-vision__header">
+        <div>
+          <p class="leaf-plant-vision__eyebrow">LEAFerservice</p>
+          <h2 id="LeafPlantVisionTitle">{% if pv_en %}Plant analysis{% else %}Pflanzenanalyse{% endif %}</h2>
+        </div>
+        <button type="button" class="leaf-plant-vision__close" data-pv-close aria-label="{% if pv_en %}Close{% else %}Schließen{% endif %}">&times;</button>
+      </header>
+
+      <div class="leaf-plant-vision__body">
+        <p class="leaf-plant-vision__intro">{% if pv_en %}Take or upload a photo of your plant. The analysis identifies the species and looks for pests, nutrient deficiencies, diseases and care issues.{% else %}Fotografiere deine Pflanze oder lade ein Foto hoch. Die Analyse erkennt die Art und achtet auf Schädlingsbefall, Nährstoffmangel, Krankheiten und Pflegeprobleme.{% endif %}</p>
+
+        <form class="leaf-plant-vision__form" data-pv-form novalidate>
+          <div class="leaf-plant-vision__drop" data-pv-drop>
+            <div class="leaf-plant-vision__preview" data-pv-preview hidden>
+              <img data-pv-preview-img alt="{% if pv_en %}Selected plant photo{% else %}Ausgewähltes Pflanzenfoto{% endif %}" width="320" height="240">
+              <button type="button" class="leaf-plant-vision__remove" data-pv-remove>{% if pv_en %}Remove photo{% else %}Foto entfernen{% endif %}</button>
+            </div>
+            <div class="leaf-plant-vision__pick" data-pv-pick>
+              <label class="leaf-plant-vision__btn leaf-plant-vision__btn--primary">
+                <input type="file" accept="image/*" capture="environment" data-pv-camera hidden>
+                {% if pv_en %}Take photo{% else %}Foto aufnehmen{% endif %}
+              </label>
+              <label class="leaf-plant-vision__btn">
+                <input type="file" accept="image/jpeg,image/png,image/webp,image/*" data-pv-upload hidden>
+                {% if pv_en %}Upload photo{% else %}Foto hochladen{% endif %}
+              </label>
+              <p class="leaf-plant-vision__hint">{% if pv_en %}Or drag a photo here. Photos are resized in your browser before upload.{% else %}Oder ziehe ein Foto hierher. Fotos werden vor dem Upload im Browser verkleinert.{% endif %}</p>
+            </div>
+          </div>
+
+          <label class="leaf-plant-vision__note">
+            <span>{% if pv_en %}Short note (optional){% else %}Kurze Notiz (optional){% endif %}</span>
+            <textarea data-pv-note maxlength="400" rows="2" placeholder="{% if pv_en %}Where does the plant stand / how often do you water?{% else %}Wo steht die Pflanze / wie oft gießt du?{% endif %}"></textarea>
+          </label>
+
+          <p class="leaf-plant-vision__privacy">{% if pv_en %}Your photo is analysed by an AI service (OpenAI). Only the structured result is saved in our database, linked to an anonymous ID in this browser – not the photo. Please do not include people.{% else %}Dein Foto wird von einem KI-Dienst (OpenAI) ausgewertet. Gespeichert wird nur das strukturierte Ergebnis in unserer Datenbank, verknüpft mit einer anonymen ID in diesem Browser – nicht das Foto. Bitte keine Personen abbilden.{% endif %}</p>
+
+          <button type="submit" class="leaf-plant-vision__btn leaf-plant-vision__btn--primary leaf-plant-vision__submit" data-pv-submit disabled>{% if pv_en %}Start analysis{% else %}Analyse starten{% endif %}</button>
+        </form>
+
+        <p class="leaf-plant-vision__status" data-pv-status role="status" aria-live="polite"></p>
+
+        <section class="leaf-plant-vision__result" data-pv-result hidden aria-live="polite"></section>
+
+        <section class="leaf-plant-vision__history" data-pv-history hidden>
+          <h3>{% if pv_en %}Your previous analyses{% else %}Deine bisherigen Analysen{% endif %}</h3>
+          <ul data-pv-history-list></ul>
+        </section>
+      </div>
+    </div>
+  </dialog>
+
+  <script type="application/json" data-pv-strings>
+    {% if pv_en %}
+    {"loading":"Analysing photo …","preparing":"Preparing photo …","invalid":"This file could not be read as an image. Please use JPG, PNG or WebP.","tooLarge":"The photo is too large even after compression. Please choose a smaller photo.","network":"Connection failed. Please try again.","rate":"Too many analyses in a short time. Please wait a few minutes.","species":"Identified plant species","unknownSpecies":"Species not clearly identifiable","confidence":"Confidence","health":"Health status","healthy":"Healthy","attention":"Attention","critical":"Critical","uncertain":"Uncertain","observations":"Visible observations","problems":"Detected issues","none":"No obvious problems detected.","pest":"Pest infestation","nutrient_deficiency":"Nutrient deficiency","disease":"Diseases / fungi","environment":"Location / care","evidence":"Visible signs","actions":"Immediate steps","links":"Matching from LEAFerservice","severityLow":"mild","severityMedium":"moderate","severityHigh":"severe","again":"Analyse another photo","saved":"Saved","historyEmpty":"No saved analyses yet.","open":"Open","disclaimer":"Photo-based assessment, not a confirmed diagnosis."}
+    {% else %}
+    {"loading":"Foto wird analysiert …","preparing":"Foto wird vorbereitet …","invalid":"Diese Datei konnte nicht als Bild gelesen werden. Bitte JPG, PNG oder WebP verwenden.","tooLarge":"Das Foto ist auch nach dem Verkleinern zu groß. Bitte wähle ein kleineres Foto.","network":"Verbindung fehlgeschlagen. Bitte versuche es erneut.","rate":"Zu viele Analysen in kurzer Zeit. Bitte warte ein paar Minuten.","species":"Erkannte Pflanzenart","unknownSpecies":"Art nicht eindeutig erkennbar","confidence":"Konfidenz","health":"Gesundheitsstatus","healthy":"gesund","attention":"Achtung","critical":"kritisch","uncertain":"unklar","observations":"Sichtbare Beobachtungen","problems":"Erkannte Probleme","none":"Keine offensichtlichen Probleme erkannt.","pest":"Schädlingsbefall","nutrient_deficiency":"Nährstoffmangel","disease":"Krankheiten / Pilze","environment":"Standort / Pflege","evidence":"Sichtbare Merkmale","actions":"Sofortmaßnahmen","links":"Passend dazu bei LEAFerservice","severityLow":"leicht","severityMedium":"mittel","severityHigh":"stark","again":"Weiteres Foto analysieren","saved":"Gespeichert","historyEmpty":"Noch keine gespeicherten Analysen.","open":"Öffnen","disclaimer":"Einschätzung anhand eines Fotos, keine gesicherte Diagnose."}
+    {% endif %}
+  </script>
+</leaf-plant-vision>
+
+<script src="{{ 'leaf-plant-vision.js' | asset_url }}" defer></script>

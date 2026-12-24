@@ -20,3 +20,7 @@ verify_jwt = false
 # Versioned rollout: v1 remains available for the current storefront.
 [functions.plant-photo-analysis-v2]
 verify_jwt = false
+
+# Public storefront plant vision widget; CORS allowlist + rate limiting inside the handler.
+[functions.plant-vision-analyzer]
+verify_jwt = false
