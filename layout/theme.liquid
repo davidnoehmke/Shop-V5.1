@@ -126,6 +126,10 @@
       endif
       assign leaf_booster_config = shop.metafields.booster_apps_seo.config.value
     %}
+    {% capture leaf_brand_slogan %}{% render 'leaf-brand-identity', output: 'slogan' %}{% endcapture %}
+    {% capture leaf_brand_description %}{% render 'leaf-brand-identity', output: 'description' %}{% endcapture %}
+    {% assign leaf_brand_slogan = leaf_brand_slogan | strip %}
+    {% assign leaf_brand_description = leaf_brand_description | strip %}
 
     {% if request.page_type == 'index' %}
       <script type="application/ld+json">
@@ -134,13 +138,14 @@
           "@type": "Organization",
           "@id": {{ shop.secure_url | append: '#organization' | json }},
           "name": {{ shop.name | json }},
-          "url": {{ shop.secure_url | json }}{% if organization_logo != blank %},
+          "url": {{ shop.secure_url | json }},
+          "slogan": {{ leaf_brand_slogan | json }},
+          "description": {{ leaf_brand_description | json }}{% if organization_logo != blank %},
           "logo": {
             "@type": "ImageObject",
             "url": {{ organization_logo | image_url: width: 1200 | prepend: 'https:' | json }}
           }{% elsif leaf_booster_config.google_snippets_enabled and leaf_booster_config.company_logo_url != blank %},
-          "logo": {"@type": "ImageObject", "url": {{ leaf_booster_config.company_logo_url | json }}}{% endif %}{% if leaf_booster_config.google_snippets_enabled %},
-          "description": {{ shop.description | json }}{% if leaf_booster_config.same_as != blank %},
+          "logo": {"@type": "ImageObject", "url": {{ leaf_booster_config.company_logo_url | json }}}{% endif %}{% if leaf_booster_config.google_snippets_enabled %}{% if leaf_booster_config.same_as != blank %},
           "sameAs": {{ leaf_booster_config.same_as | json }}{% endif %}{% if shop.phone != blank %},
           "telephone": {{ shop.phone | json }}{% endif %}{% if shop.address.street != blank %},
           "address": {
