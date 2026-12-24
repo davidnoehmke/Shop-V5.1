@@ -286,10 +286,11 @@ async function contextFor(message: string, current = message, path = "") {
   const definitions = new Map(registry.filter(row => !["sync", "seo", "commerce", "cross_sell"].includes(row.dynamic_role) && !/reference/.test(row.data_type)).map(row => [`${row.namespace}.${row.key}`, row]));
   const keys = [...new Set([...definitions.values()].map(row => row.key))];
   const fieldRows: any[] = [];
-  if (keys.length && needles.length) {
+  const fieldEligible = needles.length ? eligible : eligible.filter(row => pathHandle === `/products/${row.handle}`);
+  if (keys.length && fieldEligible.length) {
     // Limit concurrent requests while allowing matches in any published profile.
-    for (let start = 0; start < eligible.length; start += 128) {
-      const group = eligible.slice(start, start + 128);
+    for (let start = 0; start < fieldEligible.length; start += 128) {
+      const group = fieldEligible.slice(start, start + 128);
       const batches = Array.from({length: Math.ceil(group.length / 32)}, (_, index) => group.slice(index * 32, (index + 1) * 32));
       const results = await Promise.all(batches.map(batch => allRows(() => supabaseAdmin.from("shopify_metafield_state").select("product_gid,namespace,key,parsed_value,raw_value").in("product_gid", batch.map(row => row.product_gid)).in("key", keys).eq("validation_status", "valid").eq("dirty_for_shopify", false).not("synced_at", "is", null).order("product_gid").order("namespace").order("key"), "public product fields")));
       fieldRows.push(...results.flat());

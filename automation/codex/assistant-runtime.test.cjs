@@ -623,3 +623,11 @@ test('second lookup yields new approved destinations even when first lookup used
   assert.equal(instance.navigationLinks().filter(x=>x.href==='/products/p1').length,1);
   assert.equal(instance.safeLinks(instance.navigationLinks()).length,4);
 });
+
+ test('tokenless product-page follow-up retains current published facts', async () => {
+  const app=runtime('', '', knowledgeFixture());
+  const result=await (await app.send({action:'knowledge_lookup',message:'Wie viel?',path:'/products/venso-indoor'})).json();
+  assert.equal(result.context.products[0].handle,'venso-indoor');
+  assert.match(JSON.stringify(result.context.products[0]),/30–40 cm/);
+  assert.doesNotMatch(JSON.stringify(result),/PRIVATE-MARGIN|DRAFT-CONTENT/);
+});
