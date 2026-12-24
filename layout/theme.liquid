@@ -236,6 +236,7 @@
     {{ 'leaf-compact-content.css' | asset_url | stylesheet_tag }}
     {{ 'leaf-v7-custom-theme.css' | asset_url | stylesheet_tag }}
     {{ 'leaf-vercel-feel.css' | asset_url | stylesheet_tag }}
+    {{ 'leaf-cro-quick-wins.css' | asset_url | stylesheet_tag }}
   </head>
   <body class="template-{{ request.page_type | handle }}">
     <a class="skip-link" href="#MainContent">{{ 'accessibility.skip_to_content' | t }}</a>
@@ -263,6 +264,7 @@
     {% render 'leaf-shop-assistant' %}
     {% sections 'footer-group' %}
     <script src="{{ 'cart-forms.js' | asset_url }}" defer></script>
+    <script src="{{ 'leaf-cro-quick-wins.js' | asset_url }}" defer></script>
     <script src="{{ 'leaf-conversion-events.js' | asset_url }}" defer></script>
     {% if request.page_type == 'index' %}
       <script src="{{ 'leaf-home-motion.js' | asset_url }}" defer></script>

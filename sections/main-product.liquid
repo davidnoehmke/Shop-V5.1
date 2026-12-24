@@ -128,17 +128,19 @@
       <button type="submit" name="add" data-product-submit{% unless selected_variant.available %} disabled{% endunless %}>
         {% if selected_variant.available %}{{ 'product.add_to_cart' | t }}{% else %}{{ 'product.sold_out' | t }}{% endif %}
       </button>
+      <div class="leaf-dynamic-checkout">{{ form | payment_button }}</div>
       <div class="main-product__shipping-details">{% render 'leaf-shipping-notice', product: product %}</div>
       <p class="main-product__purchase-note">{{ purchase_note }}</p>
     {% endform %}
 
     {% render 'product-pass-download', product_pass_pdf: product.metafields.leafer.product_pass_pdf, variant_pass_pdf: selected_variant.metafields.leafer.product_pass_pdf %}
 
-    <div class="main-product__reassurance" aria-label="{{ 'product.purchase_benefits' | t }}">
-      <span>✓ {{ 'services.shipping_title' | t }}</span>
-      <span>✓ {{ 'services.payment_title' | t }}</span>
-      <span>✓ {{ 'services.support_title' | t }}</span>
+    <div class="main-product__reassurance" aria-label="{{ 'product.trust.label' | t }}">
+      <span>✓ {{ 'product.trust.shipping' | t }}</span>
+      <span>✓ {{ 'product.trust.payment' | t }}</span>
+      <span>✓ {{ 'product.trust.support' | t }}</span>
     </div>
+    {% render 'leaf-payment-icons' %}
 
     {% if section.settings.show_description and product.description != blank %}<div class="main-product__description rte">{{ product.description }}</div>{% endif %}
     {% render 'leaf-nature-tour-link', resource_handle: product.handle %}
