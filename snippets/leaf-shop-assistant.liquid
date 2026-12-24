@@ -1400,7 +1400,14 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
 
       navigationLinks() {
         const prior = this.history.filter(item => item.role === 'assistant' && Array.isArray(item.links) && item.links.length).at(-1)?.links || [];
-        return this.safeLinks([...(this.realtimeApprovedLinks || []), ...prior]).filter((link, index, list) => list.findIndex(item => item.href === link.href) === index);
+        return this.mergeNavigationLinks(this.realtimeApprovedLinks || [], prior);
+      }
+
+      mergeNavigationLinks(newLinks, oldLinks) {
+        // Retain a bounded set of recent verified destinations, not only the first four.
+        // Deduplicate before capping so repeated lookups cannot crowd out new candidates.
+        const merged = [...this.safeLinks(newLinks, 16), ...this.safeLinks(oldLinks, 16)];
+        return merged.filter((link, index) => merged.findIndex(item => item.href === link.href) === index).slice(0, 16);
       }
 
       resolveNamedNavigation(target, links = this.navigationLinks()) {
@@ -1533,7 +1540,7 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
               const response = await fetch(this.endpoint, { method: 'POST', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(25000), body: JSON.stringify({ action, history:this.history.slice(-12).map(({role,content}) => ({role,content})), message: String(args.query || args.handle || '').slice(0, 1600), handle: args.handle, offset: args.offset, locale: this.dataset.locale, path: this.dataset.path }) });
               if (response.ok) {
                 output = await response.json();
-                if (action === 'knowledge_lookup' && turn === this.realtimeTurn && epoch === this.voiceEpoch) this.realtimeApprovedLinks = this.safeLinks([...(this.realtimeApprovedLinks || []), ...(Array.isArray(output.links) ? output.links : [])]);
+                if (action === 'knowledge_lookup' && turn === this.realtimeTurn && epoch === this.voiceEpoch) this.realtimeApprovedLinks = this.mergeNavigationLinks(output.links, this.realtimeApprovedLinks || []);
               }
             }
           } catch {}
@@ -1686,9 +1693,9 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
         this.trigger?.focus();
       }
 
-      safeLinks(links) {
+      safeLinks(links, limit = 4) {
         if (!Array.isArray(links)) return [];
-        return links.slice(0, 4).flatMap(link => {
+        return links.slice(0, Math.min(16, limit)).flatMap(link => {
           if (!link || typeof link.href !== 'string') return [];
           let target;
           try { target = new URL(link.href, location.origin); } catch { return []; }

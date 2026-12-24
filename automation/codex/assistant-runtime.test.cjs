@@ -600,3 +600,26 @@ test('same-tab history retains up to twelve turns and only valid links across do
   assert.equal(restored[0].content,'turn 3');
   assert.equal(restored[11].links.length,1);
 });
+
+
+test('product lookup discovers a specification present only in public synchronized metafields', async () => {
+  const datasets = knowledgeFixture();
+  datasets.storefront_product_content[0] = {product_gid:'p1',handle:'lamp-model',canonical_title:'Lampe Modell',verified_at:null};
+  datasets.shopify_metafield_state.push({product_gid:'draft',namespace:'lighting',key:'safety_notes',parsed_value:'VEGA-DRAFT-SECRET',validation_status:'valid',synced_at:'2026-10-07',dirty_for_shopify:false});
+  const app=runtime('', '', datasets);
+  const result=await (await app.send({action:'knowledge_lookup',message:'VEGA'})).json();
+  assert.equal(result.context.products[0].handle,'lamp-model');
+  assert.match(JSON.stringify(result.context.products[0]),/nicht mit VEGA/);
+  assert.doesNotMatch(JSON.stringify(result),/VEGA-DRAFT-SECRET|PRIVATE-MARGIN|UNSYNCED/);
+});
+
+test('second lookup yields new approved destinations even when first lookup used four slots', () => {
+  const {instance} = assistant({URL,location:{origin:'https://leaferservice.com',pathname:'/'}});
+  instance.history=[];
+  const old=Array.from({length:4},(_,i)=>({label:'Produkt '+i,href:'/products/p'+i}));
+  instance.realtimeApprovedLinks=instance.mergeNavigationLinks([{label:'SUNLiTE XL',href:'/products/sunlite-xl'},{label:'Produkt 1',href:'/products/p1'},{label:'Unsicher',href:'https://outside.test/products/x'}],old);
+  assert.equal(instance.resolveNamedNavigation('SUNLiTE XL'),'/products/sunlite-xl');
+  assert.equal(instance.navigationLinks().length,5);
+  assert.equal(instance.navigationLinks().filter(x=>x.href==='/products/p1').length,1);
+  assert.equal(instance.safeLinks(instance.navigationLinks()).length,4);
+});

@@ -278,17 +278,23 @@ async function contextFor(message: string, current = message, path = "") {
     allRows(() => supabaseAdmin.from("collection_content").select("handle,title,short_intro,buying_guide,care_guidance,faq").in("content_status", ["researched", "validated", "sync_ready", "published"]).not("validated_at", "is", null).order("handle"), "validated collection guides"),
     allRows(() => supabaseAdmin.from("information_blocks").select("scope_type,scope_key,statement,description,valid_from,valid_until").in("status", ["validated", "published"]).order("id"), "approved explanations")
   ]);
-  // Rank the small publicly permitted catalog before reading detailed fields.
-  // Never query state for products excluded by publication RLS.
+  // Search every publicly permitted profile's synchronized public facts before ranking.
+  // Bounded parallel batches avoid a large IN URL and never read excluded product IDs.
   const pathHandle = path.replace(/^\/[a-z]{2}(?:-[a-z]{2})?\//i, "/").replace(/\/$/, "");
   const rank = (identity: unknown[], details: unknown[]) => scoreText(identity, currentNeedles) * 12 + scoreText(identity, needles) * 4 + scoreText(details, currentNeedles) * 2 + scoreText(details, needles);
-  const candidates = productRows.filter(row => row.storefront_schema?.publication_status !== "draft" && !hasCriticalProductBlocker(row.storefront_schema?.blockers)).map(row => {
-    const anchored = pathHandle === `/products/${row.handle}` ? 18 : 0;
-    const exact = currentNeedles.length && scoreText([row.canonical_title, row.handle], currentNeedles) >= Math.min(3, currentNeedles.length) ? 20 : 0;
-    return { row, score: anchored + exact + rank([row.canonical_title, row.handle], [row.subtitle, row.intro, row.primary_function, row.use_cases, row.faq]) };
-  }).filter(item => item.score > 0).sort((a, b) => b.score - a.score).slice(0, 32);
-  const fieldRows = candidates.length ? await allRows(() => supabaseAdmin.from("shopify_metafield_state").select("product_gid,namespace,key,parsed_value,raw_value").in("product_gid", candidates.map(item => item.row.product_gid)).eq("validation_status", "valid").eq("dirty_for_shopify", false).not("synced_at", "is", null).order("product_gid").order("namespace").order("key"), "public product fields") : [];
+  const eligible = productRows.filter(row => row.storefront_schema?.publication_status !== "draft" && !hasCriticalProductBlocker(row.storefront_schema?.blockers));
   const definitions = new Map(registry.filter(row => !["sync", "seo", "commerce", "cross_sell"].includes(row.dynamic_role) && !/reference/.test(row.data_type)).map(row => [`${row.namespace}.${row.key}`, row]));
+  const keys = [...new Set([...definitions.values()].map(row => row.key))];
+  const fieldRows: any[] = [];
+  if (keys.length && needles.length) {
+    // Limit concurrent requests while allowing matches in any published profile.
+    for (let start = 0; start < eligible.length; start += 128) {
+      const group = eligible.slice(start, start + 128);
+      const batches = Array.from({length: Math.ceil(group.length / 32)}, (_, index) => group.slice(index * 32, (index + 1) * 32));
+      const results = await Promise.all(batches.map(batch => allRows(() => supabaseAdmin.from("shopify_metafield_state").select("product_gid,namespace,key,parsed_value,raw_value").in("product_gid", batch.map(row => row.product_gid)).in("key", keys).eq("validation_status", "valid").eq("dirty_for_shopify", false).not("synced_at", "is", null).order("product_gid").order("namespace").order("key"), "public product fields")));
+      fieldRows.push(...results.flat());
+    }
+  }
   const fields = new Map<string, any[]>();
   for (const row of fieldRows) {
     const definition = definitions.get(`${row.namespace}.${row.key}`);
@@ -300,8 +306,11 @@ async function contextFor(message: string, current = message, path = "") {
     fields.set(row.product_gid, list);
   }
   const ranked = (rows: any[], limit: number) => rows.filter(row => row._score > 0).sort((a, b) => b._score - a._score).slice(0, limit).map(({ _score, ...row }) => row);
-  const products = ranked(candidates.map(({ row, score }) => {
+  const products = ranked(eligible.map(row => {
     const facts = fields.get(row.product_gid) ?? [];
+    const anchored = pathHandle === `/products/${row.handle}` ? 18 : 0;
+    const exact = currentNeedles.length && scoreText([row.canonical_title, row.handle], currentNeedles) >= Math.min(3, currentNeedles.length) ? 20 : 0;
+    const score = anchored + exact + rank([row.canonical_title, row.handle], [row.subtitle, row.intro, row.primary_function, row.use_cases, row.faq, facts]);
     const verified = Boolean(row.verified_at);
     if (!verified && !facts.length) return { _score: 0 };
     const fromField = (key: string) => facts.find(item => item.key === key)?.value;
