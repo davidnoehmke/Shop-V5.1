@@ -885,12 +885,12 @@
         panel.replaceChildren(element('p', {class: 'nature-learning__lead', role: 'status'}, ui.loadingScenario));
         try {
           const loaded = await hydrateScenario(state.scenario);
-          if (revision !== scenarioRevision) return;
+          if (revision !== scenarioRevision || state.tab !== 'scenarios') return;
           maps.scenarios.set(loaded.id, loaded);
           const index = pack.scenarios.findIndex(item => item.id === loaded.id);
           if (index >= 0) pack.scenarios[index] = loaded;
         } catch {
-          if (revision !== scenarioRevision) return;
+          if (revision !== scenarioRevision || state.tab !== 'scenarios') return;
           panel.replaceChildren(element('p', {class: 'nature-learning__lead', role: 'status'}, ui.failedScenario));
           return;
         }
@@ -1059,6 +1059,7 @@
       narrationText = ui.sourceNote;
     }
     function renderTab(tab) {
+      if (tab !== 'scenarios') scenarioRevision++;
       if (tab === 'learn') renderLearn();
       else if (tab === 'plants') renderPlants();
       else if (tab === 'scenarios') void renderScenarios();
@@ -1156,7 +1157,7 @@
       try {
         let pack;
         try { pack = await loadSupabasePack(root, controller.signal); }
-        catch { pack = await loadStaticPack(root, controller.signal); }
+        catch { pack = await loadStaticPack(root, AbortSignal.timeout(15000)); }
         if (!active) return;
         packRef = pack;
         const built = buildLearningApp(root, pack, hydrateScenario);
