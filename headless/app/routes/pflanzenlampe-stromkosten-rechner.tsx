@@ -5,6 +5,8 @@ import energyStyles from '~/styles/light-energy.css?url';
 
 export const links: Route.LinksFunction = () => [
   {rel: 'stylesheet', href: energyStyles},
+  {rel: 'alternate', hrefLang: 'de', href: 'https://leaferservice.com/pflanzenlampe-stromkosten-rechner'},
+  {rel: 'alternate', hrefLang: 'en', href: 'https://leaferservice.com/en/grow-light-electricity-cost-calculator'},
   {rel: 'canonical', href: 'https://leaferservice.com/pflanzenlampe-stromkosten-rechner'},
 ];
 export const meta: Route.MetaFunction = () => [

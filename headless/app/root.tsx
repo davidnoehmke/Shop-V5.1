@@ -24,6 +24,7 @@ import enterpriseMobileStyles from '~/styles/enterprise-mobile.css?url';
 import {PageLayout} from './components/PageLayout';
 import {LeafAssistant} from './components/LeafAssistant';
 import {conversationPath} from './lib/assistant-conversation';
+import {storefrontRouteLocale} from './lib/product-locale';
 
 export type RootLoader = typeof loader;
 
@@ -38,8 +39,7 @@ export const shouldRevalidate: ShouldRevalidateFunction = ({
   // revalidate when a mutation is performed e.g add to cart, login...
   if (formMethod && formMethod !== 'GET') return true;
 
-  const isEnglishPath = (url: URL) => /^\/en(?:\/|$)/.test(url.pathname);
-  if (isEnglishPath(currentUrl) !== isEnglishPath(nextUrl)) return true;
+  if (storefrontRouteLocale(currentUrl.pathname) !== storefrontRouteLocale(nextUrl.pathname)) return true;
 
   if (currentUrl.pathname !== nextUrl.pathname && isShopLearningPath(nextUrl.pathname.replace(/^\/en(?=\/)/, ''))) return true;
 
@@ -161,8 +161,8 @@ function loadDeferredData({context}: Route.LoaderArgs) {
 
 export function Layout({children}: {children?: React.ReactNode}) {
   const nonce = useNonce();
-  const data = useRouteLoaderData<RootLoader>('root');
-  const language = data?.consent.language?.toLowerCase() === 'en' ? 'en' : 'de';
+  const {pathname} = useLocation();
+  const language = storefrontRouteLocale(pathname);
 
   return (
     <html lang={language}>
@@ -194,7 +194,9 @@ export default function App() {
     ? <main className="nature-shell"><Outlet /></main>
     : data ? (
       <Analytics.Provider cart={data.cart} shop={data.shop} consent={data.consent}>
-        <PageLayout {...data}>
+        {storefrontRouteLocale(pathname) === 'fr' ? (
+          <main className="page-shell" lang="fr"><Outlet /></main>
+        ) : <PageLayout {...data}>
           <Outlet />
           {data.naturePath === pathname && isShopLearningPath(pathname.replace(/^\/en(?=\/)/, '')) && (
             <Suspense fallback={null}>
@@ -206,7 +208,7 @@ export default function App() {
               </Await>
             </Suspense>
           )}
-        </PageLayout>
+        </PageLayout>}
       </Analytics.Provider>
     ) : <Outlet />;
 

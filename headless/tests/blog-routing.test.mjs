@@ -30,8 +30,8 @@ const article = {
 
 test('article metadata uses absolute canonical URLs, image and structured data', () => {
   const tags = blogArticleMeta(article, 'leafers-nice2know-blog', 'de');
-  assert.ok(tags.some((tag) => tag.rel === 'canonical' && tag.href ===
-    'https://www.leaferservice.com/blogs/leafers-nice2know-blog/monstera-thai-constellation-pflegen'));
+  assert.ok(tags.some((tag) => tag.tagName === 'link' && tag.rel === 'canonical' && tag.href ===
+    'https://leaferservice.com/blogs/leafers-nice2know-blog/monstera-thai-constellation-pflegen'));
   assert.ok(tags.some((tag) => tag.property === 'og:image' && tag.content === article.image.url));
   assert.ok(tags.some((tag) => tag['script:ld+json']?.['@type'] === 'BlogPosting'));
 });
@@ -39,6 +39,6 @@ test('article metadata uses absolute canonical URLs, image and structured data',
 test('untranslated English articles do not create duplicate search results', () => {
   const tags = blogArticleMeta(article, 'leafers-nice2know-blog', 'en', true);
   assert.ok(tags.some((tag) => tag.name === 'robots' && tag.content === 'noindex,follow'));
-  assert.ok(tags.some((tag) => tag.rel === 'canonical' && tag.href.startsWith('https://www.leaferservice.com/blogs/')));
+  assert.ok(tags.some((tag) => tag.tagName === 'link' && tag.rel === 'canonical' && tag.href.startsWith('https://leaferservice.com/blogs/')));
   assert.ok(!tags.some((tag) => tag['script:ld+json']));
 });
