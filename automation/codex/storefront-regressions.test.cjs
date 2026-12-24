@@ -328,11 +328,12 @@ test('assistant product links encode verified handles and preserve the storefron
   }]);
 });
 
-test('assistant frontend accepts only same-origin encoded product links', () => {
+test('assistant frontend accepts same-origin encoded product and sourced article links', () => {
   const liquid = fs.readFileSync('snippets/leaf-shop-assistant.liquid', 'utf8');
   assert.match(liquid, /new URL\(link\.href, location\.origin\)/);
   assert.match(liquid, /target\.origin !== location\.origin/);
-  assert.match(liquid, /\^\\\/\(\?:en\\\/\)\?products\\\/\[\^\/\?\#\]\+\$/);
+  assert.match(liquid, /products.*blogs/);
+  assert.match(liquid, /%\(\?:2f\|5c\|00\)/);
   assert.doesNotMatch(liquid, /\^\\\/products\\\/\[a-z0-9-\]\+\$/i);
 });
 
