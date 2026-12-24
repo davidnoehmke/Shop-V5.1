@@ -92,9 +92,10 @@ test('unpublished, incomplete and unsafe data cannot become a theme projection',
 });
 
 
-test('historical release retains the original scenarios and contains all ten four-phase historical scenarios', () => {
+test('historical release retains the original scenarios and contains all eleven four-phase historical scenarios', () => {
   const historical = pack.scenarios.filter(item => item.id.startsWith('historical-'));
-  assert.equal(historical.length, 10);
+  assert.equal(historical.length, 11);
+  assert.ok(pack.scenarios.some(item => item.id === 'historical-surtsey-1963'));
   for (const item of historical) {
     assert.equal(item.model_kind, 'qualitative-teaching-scenario');
     assert.deepEqual(item.variants.map(step => step.visual_state), ['context', 'event', 'impact', 'recovery']);

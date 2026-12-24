@@ -1,80 +1,80 @@
 {
   "schema_version": 1,
-  "release_id": "nature-learning-2026-12-10-earth-system-v1",
-  "published_at": "2026-12-10T15:09:31.34316+00:00",
+  "release_id": "nature-learning-2026-12-24-surtsey-1963-v1",
+  "published_at": "2026-12-24T02:13:22.018978+00:00",
   "source": "public.nature_learning_public_releases",
-  "source_content_sha256": "5cbd8d8df307ccf88f1eee175ce492ee04fcbd4b0fc8dfea7c8d9b1d47d41e32",
+  "source_content_sha256": "9f4c89895a0e026c994e09f52ccb449809a042f9b4e50f3dcace2c694fcb509e",
   "files": {
     "assets/leaf-nature-learning-data.json": {
-      "sha256": "a3bdcd9af0dfe1be8989d057f2fae7c73b55175ee4b28a3599c3a5d42f865cc3",
-      "bytes": 621582
+      "sha256": "8f0f9a8152322adaefbba6dfb652601f70feec94aea9562a4164fc3dbc71f6a6",
+      "bytes": 643973
     },
     "snippets/leaf-nature-learning-plants-de-1.liquid": {
-      "sha256": "5b30d4a0a989197b3b3dd9de5bde341eaa5c0ea5c6c3caafdfc0424bdb3a7b18",
+      "sha256": "60b91cae46ea41080ee8ba281393943d3bbeb84f6aad95a8daada6ae6e17ba25",
       "bytes": 125000
     },
     "snippets/leaf-nature-learning-plants-de-2.liquid": {
-      "sha256": "8d0919956e4fbaad9cc1cc5992d72e779ad06ac2905605be19390c4c9c1a681a",
+      "sha256": "3553ed4a7eeda53f2d250e6938864267d204206f3f2ef2ef1b914ace02c58c21",
       "bytes": 121811
     },
     "snippets/leaf-nature-learning-scenarios-de-1.liquid": {
-      "sha256": "de4aa83e49b0984c8289ff6c2e1e87281cc74c9c9125e694a31caf0011366008",
+      "sha256": "e0d8b07b8c26c26559ea4f27ac20ac311317f652b7663639b833f01b6ee56bfd",
       "bytes": 57350
     },
     "snippets/leaf-nature-learning-scenarios-de-2.liquid": {
-      "sha256": "723d0e7031f49ad4fd7b0572dc5f97cddffd1aea21b04340f6649fc2f9b399ee",
+      "sha256": "a64702e4f1563099068661e438489bbfde4407e37fa16b150fef51d1939d1e48",
       "bytes": 44082
     },
     "snippets/leaf-nature-learning-scenarios-de-3.liquid": {
-      "sha256": "8cc8a591986b172556aee43dd8d740dcefa39fcb345ad21c6d1c22f64e2d18c0",
+      "sha256": "56e1aba56959815231e1351a91a10e950450cadc671da05b1f0e4cb0f29e2b62",
       "bytes": 46245
     },
     "snippets/leaf-nature-learning-scenarios-de-4.liquid": {
-      "sha256": "fcdcb2e8c51a08efbb41dd70fefff2fa1fd9eb6d39c1c55261564caf807d3515",
-      "bytes": 18853
+      "sha256": "e9841170f742fb66b4917eebebc9d567722493b9fe98cf178d39280428874fbf",
+      "bytes": 34414
     },
     "snippets/leaf-nature-learning-overview-de.liquid": {
-      "sha256": "4318216c016733b0c5263521c41cce2625634508c95367cd86d6b12609bfee84",
-      "bytes": 184016
+      "sha256": "3aacc972961308637ccec99fd88a199dbf925058e6f94fbd3d28753ecb544c0c",
+      "bytes": 187945
     },
     "snippets/leaf-nature-learning-schema-de.liquid": {
-      "sha256": "7d800eb55d7c5e1448459c0b2cc1210a16df17c3b0e7b709fc994251428ec81d",
-      "bytes": 71531
+      "sha256": "775125d3b4efe4c6065da753dd897006ce1c3cb2d5a31461efd9acb003c662e4",
+      "bytes": 73324
     },
     "snippets/leaf-nature-learning-plants-en-1.liquid": {
-      "sha256": "db80f3d4a69b14d43cbce178af6545de26901fbf1b1f7fb70d4fde34f4790ea1",
+      "sha256": "6f46e2a7d23d059f1219c9f8a5cd02189237cb1ab5711296bd0677f2a952262c",
       "bytes": 118645
     },
     "snippets/leaf-nature-learning-plants-en-2.liquid": {
-      "sha256": "8625e5ae259d89ae1071914680fb50d810e4e31cafa0c2c690736020e74c8dcd",
+      "sha256": "ae5b817e7f06bdb7c5593f0b028c26b6df1cbd9d34c54e1e7b84f8250862422c",
       "bytes": 115909
     },
     "snippets/leaf-nature-learning-scenarios-en-1.liquid": {
-      "sha256": "62c0e9fb449bfa85287932f6bff094ba6a167250acee8dfc42888f5fdb59201c",
+      "sha256": "391484bac6e16ea201b1c40229ad39f7fa88e4724c2aa82546adfd6299a98b71",
       "bytes": 54022
     },
     "snippets/leaf-nature-learning-scenarios-en-2.liquid": {
-      "sha256": "aed9eb5dec8bd9720c732869587fa60d4b33ec67c6f6075b8aecc7650bb87b9b",
+      "sha256": "fca3c6b2d07d76e2abe7f624e47808b0dca205c2919b04727c12ce860a2eb2d8",
       "bytes": 41196
     },
     "snippets/leaf-nature-learning-scenarios-en-3.liquid": {
-      "sha256": "87e4c8c74b99695f9ed7021a8cd91cd035b2975ce38ad9e97731a91814bb42c6",
+      "sha256": "53c0ed6b56f63241a0de261b84d4d2495dbead2237c32e7a5c20e4dbf0732489",
       "bytes": 43507
     },
     "snippets/leaf-nature-learning-scenarios-en-4.liquid": {
-      "sha256": "ea42d99dd67032ae1f96d2a2156cde967503c7e7ef79ab5c5a22e1e05626d31d",
-      "bytes": 18042
+      "sha256": "b9933bb905c0a0b41063eee52a3cc662657da48bc312b43902430fbc9f426e76",
+      "bytes": 33095
     },
     "snippets/leaf-nature-learning-overview-en.liquid": {
-      "sha256": "8d49be20a6d0fcd62b898c56a0d32ac4ee5ddac0e5d45bdd214188ca4086575c",
-      "bytes": 177270
+      "sha256": "9be17f7ded3506f86c42c78623c4ff1ab87b0c03884c8ea9b4404b1aeb8d92b7",
+      "bytes": 181166
     },
     "snippets/leaf-nature-learning-schema-en.liquid": {
-      "sha256": "31fa33dd0a0d9b0e9dbe9203d7083dbcad5e1ce22b7e81d79e010b5d060f349f",
-      "bytes": 70939
+      "sha256": "4b83627e9c7c43e4756721969308e70c53fcbd5bd58151af6c0b745d40a5caac",
+      "bytes": 72712
     },
     "snippets/leaf-nature-learning-overview.liquid": {
-      "sha256": "d3422d01168785a680a018e5be7556e1466b7ad53c5b2682209417f80dd43872",
+      "sha256": "757421dac834dbfe400341ef29570d19f70713f4d9dd90e4189deae80369154c",
       "bytes": 453
     }
   }
