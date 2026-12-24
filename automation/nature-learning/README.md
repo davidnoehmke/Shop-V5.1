@@ -40,7 +40,7 @@ node automation/nature-learning/project.mjs --check
 node --test automation/nature-learning/*.test.mjs
 ```
 
-The generator emits the JSON asset, German and English server-rendered reading editions, their structured learning data, and `publication.json`. Plant readings are split into bounded snippets to respect Shopify's 256 KB Liquid file limit. Do not edit these generated files to change scientific content.
+The generator emits the JSON asset, German and English server-rendered reading editions, their structured learning data, and `publication.json`. The reading editions stay lean: scenario, lesson and featured-plant summaries plus `LearningResource` JSON-LD, with stable fragment IDs. Full scenario bodies load on demand from Supabase. Do not edit these generated files to change scientific content.
 
 Review the change in a PR, test the actual native Shopify preview at desktop/mobile sizes, and merge only after the required checks pass. The live theme is connected to this repository's `main` branch. Publishing an unrelated theme snapshot is not the deployment path. Verify the public German and English pages and asset after the native sync.
 
@@ -48,7 +48,7 @@ Review the change in a PR, test the actual native Shopify preview at desktop/mob
 
 ## Accessibility, narration and learner state
 
-The interactive view enhances a complete open reading edition. Failed data loads leave that edition available and provide a retry control. Stable plant/lesson/scenario fragments open the corresponding interactive view after a successful load. Text is built with safe DOM APIs; generated HTML and JSON-LD escape executable delimiters.
+The interactive view enhances a lean open reading edition. The storefront first reads a lightweight published index from Supabase (`nature_learning_index`) and then fetches one scenario bundle (`nature_learning_scenario_detail`) when a scenario is opened. Fetched scenarios stay in an in-memory `Map`. If Supabase is unavailable, the existing static JSON asset remains the fallback. Failed data loads leave the reading edition available and provide a retry control. Stable plant/lesson/scenario fragments open the corresponding interactive view after a successful load. Text is built with safe DOM APIs; generated HTML and JSON-LD escape executable delimiters.
 
 Playback is user initiated, can be paused or stepped, and respects reduced-motion preferences. Narration uses browser Web Speech voices, with voice/rate selection and pause/resume/stop. Voices and whether they use an online service depend on the device. Text remains available if voices are absent. Starting narration pauses scenario progression; changing view, choosing a new explanation or leaving the page stops the reader. A shared event prevents overlapping globe and learning-area narration.
 

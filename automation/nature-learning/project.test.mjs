@@ -38,6 +38,8 @@ test('both server-rendered reading editions have all content and resolving stabl
     assert.equal(ids.length, pack.plants.length + pack.lessons.length + pack.scenarios.length);
     for (const match of reading.matchAll(/href="#(nature-[^"]+)"/g)) assert.ok(ids.includes(match[1]), `${language}: ${match[1]}`);
     assert.match(reading, /class="nature-learning__fallback" open/);
+    assert.ok(Buffer.byteLength(reading) < 160000, `${language} lean reading edition`);
+    assert.equal([...reading.matchAll(/<details\b/g)].length, 1, language);
     for (const plant of pack.plants) assert.ok(reading.includes(plant.scientific_name));
     for (const source of pack.sources) assert.ok(reading.includes(source.url.replaceAll('&', '&amp;')));
     // Source citations may use "/products/" on another host (e.g. NOAA NCEI).
@@ -70,7 +72,7 @@ test('plain-text content cannot create HTML, Liquid or script execution in gener
   const payload = '</script><img src=x onerror=alert(1)> {{ shop.email }} {% render "evil" %} & text';
   modified.plants[0].summary.de = payload;
   const files = projectFiles(modified, manifest.source_content_sha256);
-  const reading = files.get('snippets/leaf-nature-learning-plants-de-1.liquid');
+  const reading = files.get('snippets/leaf-nature-learning-overview-de.liquid');
   assert.ok(!reading.includes('<img src=x'));
   assert.ok(!reading.includes('{{ shop.email }}'));
   assert.ok(!reading.includes('{% render "evil" %}'));
