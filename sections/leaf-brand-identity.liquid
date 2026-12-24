@@ -1,0 +1,23 @@
+{% comment %}
+  Sitewide brand identity block. Copy comes from snippets/leaf-brand-identity.liquid
+  so Shopify Admin slogan/short description can override the official DE/EN fallbacks.
+{% endcomment %}
+<section class="leaf-brand-identity-section" aria-label="{{ shop.name | escape }}">
+  <div class="page-width">
+    {% render 'leaf-brand-identity', output: 'visible' %}
+  </div>
+</section>
+
+{% stylesheet %}
+  .leaf-brand-identity-section { border-top: 1px solid var(--border); background: var(--surface); }
+  .leaf-brand-identity { padding-block: clamp(1.5rem, 3vw, 2.25rem); max-width: 72ch; }
+  .leaf-brand-identity__slogan { margin: 0 0 .55rem; color: var(--text); font-size: 1.02rem; font-weight: 700; letter-spacing: -.01em; line-height: 1.4; }
+  .leaf-brand-identity__description { margin: 0; color: var(--muted); font-size: .88rem; line-height: 1.6; }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Brand identity",
+  "settings": []
+}
+{% endschema %}
