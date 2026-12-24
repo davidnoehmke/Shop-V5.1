@@ -1,5 +1,6 @@
 import type {
   AsyncModuleDefinition,
+  LocalizedText,
   NatureLearningIndexPayload,
   NatureLearningScenarioSummary,
   SlotContext
@@ -12,6 +13,17 @@ function extractScenarios(payload: NatureLearningIndexPayload | null): NatureLea
   const nested = payload.data as { scenarios?: NatureLearningScenarioSummary[] } | undefined
   if (nested && Array.isArray(nested.scenarios)) return nested.scenarios
   return []
+}
+
+function resolveLocalized(value: LocalizedText | undefined, locale: 'de' | 'en'): string {
+  if (!value) return ''
+  if (typeof value === 'string') return value
+  if (typeof value === 'object') {
+    const primary = locale === 'en' ? value.en : value.de
+    const secondary = locale === 'en' ? value.de : value.en
+    return (typeof primary === 'string' && primary) || (typeof secondary === 'string' && secondary) || ''
+  }
+  return ''
 }
 
 export const natureExplorerSummaryModule: AsyncModuleDefinition = {
@@ -40,12 +52,12 @@ export const natureExplorerSummaryModule: AsyncModuleDefinition = {
     for (const scenario of filtered) {
       const card = el(doc, 'article', 'leaf-ssot-card')
       const title =
+        resolveLocalized(scenario.title, ctx.locale) ||
         (ctx.locale === 'en' ? scenario.title_en || scenario.title_de : scenario.title_de || scenario.title_en) ||
-        scenario.title ||
         scenario.id
       const summary =
+        resolveLocalized(scenario.summary, ctx.locale) ||
         (ctx.locale === 'en' ? scenario.summary_en || scenario.summary_de : scenario.summary_de || scenario.summary_en) ||
-        scenario.summary ||
         ''
 
       card.appendChild(el(doc, 'h3', 'leaf-ssot-card__title', title))

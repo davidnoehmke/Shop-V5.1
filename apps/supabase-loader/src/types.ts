@@ -85,15 +85,17 @@ export interface ProductContentRecord {
   verified_at: string | null
 }
 
+export type LocalizedText = string | { de?: string; en?: string }
+
 export interface NatureLearningScenarioSummary {
   id: string
   slug?: string
   title_de?: string
   title_en?: string
-  title?: string
+  title?: LocalizedText
   summary_de?: string
   summary_en?: string
-  summary?: string
+  summary?: LocalizedText
   era?: string
   region?: string
   soil_type?: string
