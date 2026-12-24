@@ -1,0 +1,55 @@
+{%- comment -%}
+  Hybrid Liquid-Shell + Async TypeScript Supabase Data Loader ("Mittelweg").
+  Renders a lightweight, crawlable HTML shell immediately for fast FCP/LCP,
+  then hydrates heavy Supabase SSOT data asynchronously via assets/leaf-supabase-loader.js.
+
+  Parameters:
+    - module (required): 'product-specs' | 'nature-explorer-summary' | 'ecosystem-knowledge' | 'grow-calendar-preview'
+    - hydrate (optional): 'visible' (default) | 'idle' | 'immediate'
+    - handle (optional): product handle for 'product-specs'
+    - scenario (optional): scenario id/slug for 'nature-explorer-summary'
+    - region (optional): region slug for 'ecosystem-knowledge'
+    - limit (optional): max records to display
+    - min_height (optional): CSS min-height to prevent CLS (default: '160px')
+    - title (optional): visible shell heading rendered immediately in Liquid
+    - fallback (optional): crawlable static fallback copy kept intact if offline
+    - id (optional): custom HTML id attribute
+{%- endcomment -%}
+{%- liquid
+  assign leaf_module = module | default: '' | strip
+  assign leaf_hydrate = hydrate | default: 'visible' | strip
+  assign leaf_min_height = min_height | default: '160px' | strip
+  assign leaf_locale = request.locale.iso_code | default: 'de'
+-%}
+{%- if leaf_module != blank -%}
+  <section
+    {% if id != blank %}id="{{ id | escape }}"{% endif %}
+    class="leaf-supabase-shell"
+    data-leaf-async-module="{{ leaf_module | escape }}"
+    data-leaf-supabase-slot="{{ leaf_module | escape }}"
+    data-leaf-hydrate="{{ leaf_hydrate | escape }}"
+    data-leaf-locale="{{ leaf_locale | escape }}"
+    {% if handle != blank %}data-leaf-handle="{{ handle | escape }}"{% endif %}
+    {% if scenario != blank %}data-leaf-scenario="{{ scenario | escape }}"{% endif %}
+    {% if region != blank %}data-leaf-region="{{ region | escape }}"{% endif %}
+    {% if limit != blank %}data-leaf-limit="{{ limit | escape }}"{% endif %}
+    style="min-height: {{ leaf_min_height | escape }};"
+  >
+    {%- if title != blank -%}
+      <h2 class="leaf-supabase-shell__heading">{{ title | escape }}</h2>
+    {%- endif -%}
+
+    <div class="leaf-supabase-shell__skeleton" data-leaf-skeleton aria-hidden="true">
+      <span class="leaf-supabase-shell__bar leaf-supabase-shell__bar--wide"></span>
+      <span class="leaf-supabase-shell__bar leaf-supabase-shell__bar--mid"></span>
+    </div>
+
+    <div class="leaf-supabase-shell__fallback" data-leaf-fallback>
+      {%- if fallback != blank -%}
+        <p>{{ fallback | escape }}</p>
+      {%- endif -%}
+    </div>
+
+    <div class="leaf-supabase-shell__mount" data-leaf-mount hidden></div>
+  </section>
+{%- endif -%}
