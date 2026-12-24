@@ -80,7 +80,7 @@ export function createSupabaseReadClient(config: SupabaseClientConfig = {}): Sup
   function readStorage<T>(key: string): CacheEntry<T> | null {
     if (!storage) return null
     try {
-      const raw = storage.getItem(cachePrefix + key)
+      const raw = storage.getItem(`${cachePrefix}${baseUrl}:${key}`)
       if (!raw) return null
       const parsed = JSON.parse(raw) as CacheEntry<T>
       if (typeof parsed?.cachedAt !== 'number') return null
@@ -95,7 +95,7 @@ export function createSupabaseReadClient(config: SupabaseClientConfig = {}): Sup
     memoryCache.set(key, entry)
     if (storage) {
       try {
-        storage.setItem(cachePrefix + key, JSON.stringify(entry))
+        storage.setItem(`${cachePrefix}${baseUrl}:${key}`, JSON.stringify(entry))
       } catch {
         // Ignore quota errors; in-memory cache still holds the entry.
       }

@@ -391,3 +391,57 @@ test('Ecosystem knowledge and Nature Explorer summary modules render Supabase re
   assert.match(ecoSlot.collectText(), /Andosol-Pionierzone/)
   assert.match(natSlot.collectText(), /Primärsukzession auf Vulkanasche/)
 })
+
+test('Nature Explorer summary resolves localized { de, en } title/summary objects without [object Object]', async () => {
+  const doc = new FakeDocument()
+  const { slot } = createShellSlot(doc, 'nature-explorer-summary', { leafLocale: 'en', leafLimit: '1' })
+
+  const client = createSupabaseReadClient({
+    storage: null,
+    fetchFn: async () =>
+      new Response(
+        JSON.stringify({
+          scenarios: [
+            {
+              id: 'amoc-and-gulf-stream',
+              title: { de: 'Atlantikzirkulation', en: 'When Atlantic circulation changes' },
+              summary: { de: 'DE Zusammenfassung', en: 'Explore present-day relationships.' }
+            }
+          ]
+        }),
+        { status: 200 }
+      )
+  })
+
+  const runtime = createHydrationRuntime({ client })
+  for (const mod of BUILTIN_MODULES) runtime.register(mod)
+
+  const state = await runtime.hydrateSlot(slot as unknown as HTMLElement)
+  assert.equal(state, 'ready')
+  const rendered = slot.collectText()
+  assert.match(rendered, /When Atlantic circulation changes/)
+  assert.match(rendered, /Explore present-day relationships./)
+  assert.doesNotMatch(rendered, /\[object Object\]/)
+})
+
+test('SupabaseReadClient isolates sessionStorage cache keys per Supabase baseUrl', async () => {
+  const storage = new FakeStorage()
+  const clientA = createSupabaseReadClient({
+    url: 'https://project-a.supabase.co',
+    publishableKey: 'sb_publishable_a',
+    storage,
+    fetchFn: async () => new Response(JSON.stringify([{ source: 'A' }]), { status: 200 })
+  })
+  const clientB = createSupabaseReadClient({
+    url: 'https://project-b.supabase.co',
+    publishableKey: 'sb_publishable_b',
+    storage,
+    fetchFn: async () => new Response(JSON.stringify([{ source: 'B' }]), { status: 200 })
+  })
+
+  const resA = await clientA.select<Array<{ source: string }>>('ecosystem_public_regions', { limit: 1 })
+  const resB = await clientB.select<Array<{ source: string }>>('ecosystem_public_regions', { limit: 1 })
+  assert.equal(resA.data?.[0]?.source, 'A')
+  assert.equal(resB.data?.[0]?.source, 'B')
+  assert.equal(resB.source, 'network')
+})
