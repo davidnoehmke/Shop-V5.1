@@ -29,12 +29,18 @@ function runtime(key = '', vaultKey = '', datasets = {}, {limit = () => ({data: 
       if (value !== plantImage) throw new Error('invalid_image');
       return sanitizedImage;
     },
-    createClient: () => ({ from, rpc: async (name, args) => {
+    createClient: (_url, key) => ({ from: name => {
+      if (key === 'test-publishable' && name === 'storefront_product_content') {
+        const eligible = new Set(datasets.publication_ids || (datasets.shopify_resource_snapshots || []).filter(r => r.status === 'ACTIVE' && r.published).map(r => r.shopify_id));
+        const query = from(name); return query.in('product_gid', [...eligible]);
+      }
+      return from(name);
+    }, rpc: async (name, args) => {
       if (name === 'leaf_read_server_secret') return {data: vaultKey};
       limits.push(args);
       return limit(args);
     } }),
-    Deno: { env: { get: name => ({ SUPABASE_URL: 'https://example.supabase.co', SUPABASE_SERVICE_ROLE_KEY: 'test-service', OPENAI_API_KEY: key })[name] }, serve: value => { handler = value; } },
+    Deno: { env: { get: name => ({ SUPABASE_URL: 'https://example.supabase.co', SUPABASE_SERVICE_ROLE_KEY: 'test-service', SUPABASE_ANON_KEY: 'test-publishable', OPENAI_API_KEY: key })[name] }, serve: value => { handler = value; } },
     fetch: async (url, options) => {
       if (url.endsWith('/realtime/calls')) {
         requests.push({ url, config: JSON.parse(options.body.get('session')), sdp: options.body.get('sdp') });
@@ -542,4 +548,55 @@ test('reviewed but unpublished blog articles stay outside public voice and text 
   const text = await app.send({message: 'Alocasia'});
   assert.equal(text.status, 200);
   assert.doesNotMatch(app.requests[0].instructions, /FIXTURE-PRIVATE-CONTENT/);
+});
+
+test('publication RLS excludes an active-looking snapshot when it is absent from the current allowlist', async () => {
+  const datasets = knowledgeFixture();
+  datasets.publication_ids = [];
+  const app = runtime('', '', datasets);
+  const response = await app.send({action:'knowledge_lookup', message:'Venso Indoor Plants'});
+  const data = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(data.context.products.length, 0);
+});
+
+test('specific XL and watt identifiers outrank a similar product and the previous page', async () => {
+  const rows = [
+    {product_gid:'small',handle:'venso-sunlite-7w',canonical_title:'Venso SUNLiTE 7W LED Pflanzenlampe',verified_at:'2026-12-01',intro:'Kompakte Lampe.'},
+    {product_gid:'xl',handle:'venso-sunlite-xl-25w',canonical_title:'Venso SUNLiTE XL 25W LED Pflanzenlampe',verified_at:'2026-12-01',intro:'Große Pflanzen.'}
+  ];
+  const app=runtime('', '', {storefront_product_content:rows,publication_ids:['small','xl']});
+  const result=await (await app.send({action:'knowledge_lookup',message:'VENSO SUNLiTE XL 25 Watt Abstand',path:'/products/venso-sunlite-7w'})).json();
+  assert.equal(result.context.products[0].handle,'venso-sunlite-xl-25w');
+  assert.equal(result.links[0].href,'/products/venso-sunlite-xl-25w');
+});
+
+test('voice knowledge follow-up uses prior user question and returns grounded links', async () => {
+  const app=runtime('', '', knowledgeFixture());
+  const result=await (await app.send({action:'knowledge_lookup',message:'Und welcher Abstand?',history:[{role:'user',content:'Venso Indoor Plants'}],path:'/pages/contact'})).json();
+  assert.equal(result.context.products[0].handle,'venso-indoor');
+  assert.match(JSON.stringify(result.context.products[0]),/30–40 cm/);
+  assert.equal(result.links[0].href,'/products/venso-indoor');
+});
+
+test('safe links preserve local encoded articles but deny external, checkout and encoded slash destinations', () => {
+  const {instance} = assistant({URL,location:{origin:'https://leaferservice.com',pathname:'/'}});
+  const links=instance.safeLinks([
+    {href:'/en/blogs/leafers-nice2know-blog/led-tipps',label:'Tipps'},
+    {href:'/products/soltech-grove%E2%84%A2',label:'Lampe'},
+    {href:'https://outside.test/products/test'},
+    {href:'/checkout'},
+    {href:'/products/a%2Fb'}
+  ]);
+  assert.deepEqual(JSON.parse(JSON.stringify(links.map(x=>x.href))),['/en/blogs/leafers-nice2know-blog/led-tipps','/products/soltech-grove%E2%84%A2']);
+});
+
+test('same-tab history retains up to twelve turns and only valid links across documents', () => {
+  const items=Array.from({length:15},(_,i)=>({role:i%2?'user':'assistant',content:'turn '+i,links:[{href:'/products/bims',label:'Bims'},{href:'https://other.example/products/a'}]}));
+  const {instance}=assistant({URL,location:{origin:'https://leaferservice.com',pathname:'/products/bims'},sessionStorage:{getItem:()=>JSON.stringify(items)}});
+  instance.storageKey='test';
+  const restored=instance.restoreHistory();
+  assert.equal(restored.length,12);
+  assert.equal(restored[0].content,'turn 3');
+  assert.equal(restored[11].links.length,1);
 });
