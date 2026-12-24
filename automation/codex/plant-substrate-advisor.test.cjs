@@ -46,4 +46,10 @@ test("plant substrate advisor validation, ranking and fallback stay catalog-boun
   });
   assert.equal(fallback.mode, "grounded-fallback");
   assert.deepEqual(fallback.recommendations.map((row) => row.handle), ["leafer-tropical-mix"]);
+  const sanitized = engine.sanitizeModelResult({
+    answer: "No published product is a safe match yet.",
+    follow_up_questions: ["How do the roots look?", "Is the mix staying wet?"],
+    recommendations: []
+  }, { ranked, lessons: [], input: parsed });
+  assert.deepEqual(sanitized.recommendations, []);
 });

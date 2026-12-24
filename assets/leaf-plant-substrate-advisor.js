@@ -12,7 +12,8 @@
   const cards = root.querySelector("[data-psa-cards]");
   const soil = root.querySelector("[data-psa-soil]");
   const locale = root.dataset.locale === "en" ? "en" : "de";
-  const shopRoot = root.dataset.root || "/";
+  const shopRoot = window.Shopify?.routes?.root || root.dataset.root || "/";
+  const shopPrefix = shopRoot.endsWith("/") ? shopRoot : `${shopRoot}/`;
   const history = [];
   let profile = {};
 
@@ -21,9 +22,9 @@
     currency: "EUR"
   }).format((Number(cents) || 0) / 100);
 
-  const productUrl = (handle) => `${shopRoot.endsWith("/") ? shopRoot : `${shopRoot}/`}products/${encodeURIComponent(handle)}`;
+  const productUrl = (handle) => `${shopPrefix}products/${encodeURIComponent(handle)}`;
   const productJs = (handle) => `${productUrl(handle)}.js`;
-  const cartAdd = () => new URL(`${shopRoot}cart/add.js`, window.location.origin);
+  const cartAdd = () => new URL(`${shopPrefix}cart/add.js`, window.location.origin);
 
   function setStatus(text) {
     status.textContent = text || "";

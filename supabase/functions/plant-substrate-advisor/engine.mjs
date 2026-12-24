@@ -367,7 +367,7 @@ export function sanitizeModelResult(raw, { ranked, lessons, input }) {
   return {
     answer,
     follow_up_questions: questions.length >= 2 ? questions : fallback.follow_up_questions,
-    recommendations: recommendations.length ? recommendations : fallback.recommendations,
+    recommendations: Array.isArray(raw?.recommendations) ? recommendations : fallback.recommendations,
     soil_insight: soil,
     mode: "llm"
   };

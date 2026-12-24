@@ -127,6 +127,18 @@ test("LLM sanitizer drops unknown handles and keeps verified recommendations", (
   assert.equal(sanitized.soil_insight.nature_explorer_slug, "ecosystem-to-pot");
 });
 
+test("LLM sanitizer keeps an explicit empty recommendation list", () => {
+  const input = validateAdvisorRequest({ profile: { plant: "Monstera" } });
+  const ranked = rankCatalog(catalog, input, constraints, []);
+  const sanitized = sanitizeModelResult({
+    answer: "No published product is a safe match until the roots are checked.",
+    follow_up_questions: ["How do the roots look?", "Is the mix staying wet?"],
+    recommendations: []
+  }, { ranked, lessons, input });
+  assert.deepEqual(sanitized.recommendations, []);
+  assert.equal(sanitized.mode, "llm");
+});
+
 function request(body, origin = "https://leaferservice.com") {
   return new Request("https://example.test/plant-substrate-advisor", {
     method: "POST",
