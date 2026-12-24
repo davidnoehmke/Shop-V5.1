@@ -883,10 +883,20 @@
       });
       const variantContent = element('div', {class: 'nature-learning__variant'});
       const stateAnnouncement = element('p', {class: 'nature-learning__sr-only', role: 'status', 'aria-live': 'polite'});
-      const play = button(ui.playSequence, () => {
+      const play = button(ui.playSequence, async () => {
         if (playing) { pause(); return; }
         stopSpeech(false); playing = true;
         if (state.variant === scenario.variants.length - 1) state.variant = 0;
+        const variant = scenario.variants[state.variant];
+        const globe = document.querySelector('leaf-soil-globe');
+        const zone = variant.zone;
+        if (globe && record(zone) && Number.isFinite(zone.lat) && Number.isFinite(zone.lon) && Math.abs(zone.lat) <= 90 && Math.abs(zone.lon) <= 180 && bilingual(zone.label)) {
+          if (document.fullscreenElement === root) await document.exitFullscreen().catch(() => {});
+          if (!playing) return;
+          showOnGlobe(scenario, variant, true);
+          globe.scrollIntoView({block: 'center', behavior: 'auto'});
+          globe.shadowRoot?.querySelector('#globe')?.focus({preventScroll: true});
+        } else if (!globe) { announce(ui.globeUnavailable); }
         renderVariant(); schedule();
       }, 'nature-learning__button', {'aria-pressed': 'false'});
       const previous = button('← ' + ui.previousState, () => selectVariant(Math.max(0, state.variant - 1)), 'nature-learning__button nature-learning__button--quiet');

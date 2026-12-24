@@ -26,5 +26,7 @@ jobs:
     steps:
       - name: Check out theme source
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
       - name: Validate typographic rules and preservation of mobile content
         run: node --test tests/compact-mobile-theme.test.mjs

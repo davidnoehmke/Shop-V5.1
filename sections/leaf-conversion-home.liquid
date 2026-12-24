@@ -37,6 +37,14 @@
         </figure>
       {% endif %}
     </div>
+    <div class="leaf-conversion__section" aria-labelledby="LeafHomeGuide-{{ section.id }}">
+      <h2 id="LeafHomeGuide-{{ section.id }}">{% if is_en %}Grow light and potting mix guides{% else %}Pflanzenlicht- und Substrat-Ratgeber{% endif %}</h2>
+      <ul>
+        <li><a href="{% render 'leaf-localized-url', url: '/blogs/leafers-nice2know-blog/pflanzenlampe-dunkler-raum-zimmerpflanzen' %}">{% if is_en %}Grow lights for dark rooms{% else %}Pflanzenlampe für dunkle Räume{% endif %}</a></li>
+        <li><a href="{% render 'leaf-localized-url', url: '/blogs/leafers-nice2know-blog/pflanzenlicht-im-winter-led-abstand-dauer' %}">{% if is_en %}Winter grow light duration and distance{% else %}Pflanzenlicht im Winter: Dauer und Abstand{% endif %}</a></li>
+        <li><a href="{% render 'leaf-localized-url', url: '/pages/anthurium-substrat' %}">{% if is_en %}Best soil for Anthurium{% else %}Anthurium-Substrat auswählen{% endif %}</a></li>
+      </ul>
+    </div>
     <div class="leaf-conversion__section">
       <h2>{% if is_en %}{{ section.settings.categories_title_en | escape }}{% else %}{{ section.settings.categories_title_de | escape }}{% endif %}</h2>
       <div class="leaf-conversion__categories">

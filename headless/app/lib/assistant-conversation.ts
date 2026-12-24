@@ -57,7 +57,7 @@ export function createVoiceRun() {
 }
 
 const destinations = {
-  lights: {de: '/collections/pflanzenbeleuchtung', en: '/en/collections/pflanzenbeleuchtung'},
+  lights: {de: '/welten/licht', en: '/en/worlds/light'},
   explorer: {de: '/pages/nature-explorer', en: '/en/pages/nature-explorer'},
   room: {de: '/raumplaner-3d', en: '/en/room-planner-3d'},
 };

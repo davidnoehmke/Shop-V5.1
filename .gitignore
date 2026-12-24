@@ -22,3 +22,7 @@ tmp/
 # Scratch exports and logs
 *.zip
 *.log
+*.pgdump
+*.pgdump.gpg
+*.sql.gz
+backups/

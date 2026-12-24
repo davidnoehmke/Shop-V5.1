@@ -33,7 +33,7 @@ jobs:
         run: node automation/codex/live-links.cjs --focused
       - name: Preserve DE/EN link report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: public-de-en-links
           path: /tmp/leaf-live-links.json
@@ -55,7 +55,7 @@ jobs:
         run: node automation/codex/live-links.cjs
       - name: Preserve full audit report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: nightly-public-de-en-links
           path: /tmp/leaf-live-links.json
@@ -251,6 +251,13 @@ jobs:
           test -d snippets
           test -d assets
           test -d config
+      - name: Run DE/EN Liquid SEO regression tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/leaf-seo-venv"
+          "$RUNNER_TEMP/leaf-seo-venv/bin/python" -m pip install --disable-pip-version-check python-liquid==3.0.0 lxml==6.1.1
+          "$RUNNER_TEMP/leaf-seo-venv/bin/python" tests/seo_liquid_regression.py --root .
       - name: Validate Shopify JSON syntax
         shell: bash
         run: |

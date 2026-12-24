@@ -52,8 +52,8 @@ test('one connection at a time; delayed callbacks from stopped attempts stay inv
 });
 
 test('only explicit DE/EN commands go to fixed public destinations', () => {
-  assert.equal(typedNavigationDestination('Bring mich zur Pflanzenlicht-Übersicht', 'de'), '/collections/pflanzenbeleuchtung');
-  assert.equal(typedNavigationDestination('Take me to the grow-light overview.', 'en'), '/en/collections/pflanzenbeleuchtung');
+  assert.equal(typedNavigationDestination('Bring mich zur Pflanzenlicht-Übersicht', 'de'), '/welten/licht');
+  assert.equal(typedNavigationDestination('Take me to the grow-light overview.', 'en'), '/en/worlds/light');
   assert.equal(typedNavigationDestination('Öffne bitte den Nature Explorer!', 'de'), '/pages/nature-explorer');
   assert.equal(typedNavigationDestination('Open the 3D room planner', 'en'), '/en/room-planner-3d');
   for (const q of ['Welche Pflanzenlampe passt zu meiner Strelitzie?', 'Wie funktioniert der 3D-Raumplaner?',
