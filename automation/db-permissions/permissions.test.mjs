@@ -64,7 +64,9 @@ const functions = {
   'public.guard_nature_learning_release()': [],
   'public.guard_nature_learning_content()': [],
   'public.build_nature_learning_snapshot(text,timestamp with time zone)': ['service_role'],
-  'public.publish_nature_learning_release(text)': ['service_role']
+  'public.publish_nature_learning_release(text)': ['service_role'],
+  'public.nature_learning_index()': ['anon', 'authenticated', 'service_role'],
+  'public.nature_learning_scenario_detail(text)': ['anon', 'authenticated', 'service_role']
 };
 
 // These are NOT a recovered production baseline. They allow permission DDL and

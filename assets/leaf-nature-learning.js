@@ -32,7 +32,9 @@
       depth: 'Wie tief möchtest du einsteigen?', depthNote: 'Alle Stufen bleiben offen. Du kannst jederzeit wechseln.',
       levelHints: {discover: 'Beginne mit der Pflanze und ihrem Lebensraum.', understand: 'Folge den Mechanismen hinter den Beobachtungen.', deepen: 'Verbinde die Pflanze mit den Beziehungen ihres Ökosystems.', research: 'Formuliere eigene Fragen und prüfe Belege und Grenzen.'},
       loading: 'Die interaktiven Lernwerkzeuge werden geladen. Die veröffentlichten Texte kannst du bereits unten lesen.',
+      loadingScenario: 'Das gewählte Szenario wird geladen.',
       failed: 'Die interaktive Ansicht konnte gerade nicht geladen werden. Die Texte und Quellen bleiben unten verfügbar.',
+      failedScenario: 'Dieses Szenario konnte gerade nicht geladen werden. Die Übersicht bleibt unten lesbar.',
       print: 'Auswahl drucken', presentation: 'Präsentation', exitPresentation: 'Präsentation beenden',
       presentationFallback: 'Die Präsentationsansicht ist aktiv. Dieser Browser erlaubt hier kein Vollbild.',
       printBlocked: 'Das Druckfenster konnte nicht geöffnet werden. Erlaube ein neues Fenster und versuche es erneut.',
@@ -94,7 +96,9 @@
       depth: 'How deeply would you like to explore?', depthNote: 'Every level stays open. Switch at any time.',
       levelHints: {discover: 'Begin with the plant and its habitat.', understand: 'Follow the mechanisms behind the observations.', deepen: 'Connect the plant with relationships in its ecosystem.', research: 'Develop your own questions and examine evidence and limits.'},
       loading: 'Loading the interactive learning tools. You can already read the published material below.',
+      loadingScenario: 'Loading the selected scenario.',
       failed: 'The interactive view could not be loaded just now. The text and sources remain available below.',
+      failedScenario: 'This scenario could not be loaded just now. The overview remains readable below.',
       print: 'Print selection', presentation: 'Present', exitPresentation: 'Exit presentation',
       presentationFallback: 'Presentation view is active. This browser does not allow full screen here.',
       printBlocked: 'The print window could not open. Allow a new window, then try again.',
@@ -162,7 +166,23 @@
     } catch { return null; }
   }
   function requireCondition(condition) { if (!condition) throw new Error('Invalid learning publication'); }
-  function validatePack(pack) {
+  function validateScenario(item, plants, sources) {
+    const refs = ids => Array.isArray(ids) && ids.length > 0 && ids.every(id => sources.has(id));
+    const links = (ids, set) => Array.isArray(ids) && ids.every(id => set.has(id));
+    requireCondition(record(item) && slug(item.id) && bilingual(item.title) && bilingual(item.summary) && item.model_kind === 'qualitative-teaching-scenario' && Object.hasOwn(VISUAL_STATES, item.visual) &&
+      Array.isArray(item.assumptions) && item.assumptions.length > 0 && item.assumptions.every(bilingual) &&
+      Array.isArray(item.limits) && item.limits.length > 0 && item.limits.every(bilingual) && refs(item.source_ids) &&
+      Array.isArray(item.variants) && item.variants.length >= 2 && new Set(item.variants.map(variant => variant.id)).size === item.variants.length &&
+      item.variants.every(variant => record(variant) && slug(variant.id) && bilingual(variant.label) && bilingual(variant.description) &&
+        VISUAL_STATES[item.visual].includes(variant.visual_state) && bilingual(variant.narration) && record(variant.zone) && bilingual(variant.zone.label) &&
+        Number.isFinite(variant.zone.lat) && Math.abs(variant.zone.lat) <= 90 && Number.isFinite(variant.zone.lon) && Math.abs(variant.zone.lon) <= 180 &&
+        Number.isFinite(variant.zone.zoom) && variant.zone.zoom >= 1 && variant.zone.zoom <= 3 &&
+        ['observation', 'model-projection', 'hypothesis'].includes(variant.evidence_kind) && bilingual(variant.question) &&
+        links(variant.plant_ids, plants) && Array.isArray(variant.changes) && variant.changes.length > 0 &&
+        variant.changes.every(change => record(change) && bilingual(change.label) && bilingual(change.text) && bilingual(change.evidence) && refs(change.source_ids))));
+    return item;
+  }
+  function validatePack(pack, options = {}) {
     requireCondition(record(pack) && pack.schema_version === 1 && text(pack.release_id) && text(pack.published_at));
     for (const key of ['levels', 'biomes', 'sources', 'plants', 'lessons', 'scenarios', 'pathways', 'glossary']) {
       requireCondition(Array.isArray(pack[key]) && pack[key].length <= 2000);
@@ -193,17 +213,11 @@
     requireCondition(pack.lessons.every(item => bilingual(item.title) && bilingual(item.summary) && Number.isFinite(item.estimated_minutes) &&
       item.estimated_minutes > 0 && levels(item.levels) && quiz(item.quiz) && links(item.plant_ids, plants) &&
       links(item.prerequisite_ids, lessons) && refs(item.source_ids)));
-    requireCondition(pack.scenarios.every(item => bilingual(item.title) && bilingual(item.summary) && item.model_kind === 'qualitative-teaching-scenario' && Object.hasOwn(VISUAL_STATES, item.visual) &&
-      Array.isArray(item.assumptions) && item.assumptions.length > 0 && item.assumptions.every(bilingual) &&
-      Array.isArray(item.limits) && item.limits.length > 0 && item.limits.every(bilingual) && refs(item.source_ids) &&
-      Array.isArray(item.variants) && item.variants.length >= 2 && new Set(item.variants.map(variant => variant.id)).size === item.variants.length &&
-      item.variants.every(variant => record(variant) && slug(variant.id) && bilingual(variant.label) && bilingual(variant.description) &&
-        VISUAL_STATES[item.visual].includes(variant.visual_state) && bilingual(variant.narration) && record(variant.zone) && bilingual(variant.zone.label) &&
-        Number.isFinite(variant.zone.lat) && Math.abs(variant.zone.lat) <= 90 && Number.isFinite(variant.zone.lon) && Math.abs(variant.zone.lon) <= 180 &&
-        Number.isFinite(variant.zone.zoom) && variant.zone.zoom >= 1 && variant.zone.zoom <= 3 &&
-        ['observation', 'model-projection', 'hypothesis'].includes(variant.evidence_kind) && bilingual(variant.question) &&
-        links(variant.plant_ids, plants) && Array.isArray(variant.changes) && variant.changes.length > 0 &&
-        variant.changes.every(change => record(change) && bilingual(change.label) && bilingual(change.text) && bilingual(change.evidence) && refs(change.source_ids)))));
+    if (options.scenarioIndexOnly) {
+      requireCondition(pack.scenarios.every(item => bilingual(item.title) && bilingual(item.summary) && item.model_kind === 'qualitative-teaching-scenario' && Object.hasOwn(VISUAL_STATES, item.visual)));
+    } else {
+      pack.scenarios.forEach(item => validateScenario(item, plants, sources));
+    }
     requireCondition(pack.pathways.every(item => bilingual(item.title) && bilingual(item.summary) && links(item.lesson_ids, lessons) &&
       item.lesson_ids.length > 0 && links(item.plant_ids, plants) && links(item.scenario_ids, scenarios)));
     requireCondition(pack.glossary.every(item => bilingual(item.term) && bilingual(item.definition) && refs(item.source_ids)));
@@ -236,7 +250,7 @@
     for (const part of String(value).split(/\n\s*\n/).filter(Boolean)) fragment.append(element('p', {class: className}, part));
     return fragment;
   }
-  function buildLearningApp(root, pack) {
+  function buildLearningApp(root, pack, hydrateScenario) {
     const language = root.dataset.language?.toLowerCase().startsWith('en') ? 'en' : 'de';
     const ui = copy[language];
     const local = value => value?.[language] || '';
@@ -862,16 +876,32 @@
         element('ol', {}, local(content).map(label => element('li', {}, label))),
       ]);
     }
-    function renderScenarios() {
+    let scenarioRevision = 0;
+    async function renderScenarios() {
       resetView();
       const panel = panels.get('scenarios');
+      const revision = ++scenarioRevision;
+      if (!Array.isArray(maps.scenarios.get(state.scenario)?.variants)) {
+        panel.replaceChildren(element('p', {class: 'nature-learning__lead', role: 'status'}, ui.loadingScenario));
+        try {
+          const loaded = await hydrateScenario(state.scenario);
+          if (revision !== scenarioRevision) return;
+          maps.scenarios.set(loaded.id, loaded);
+          const index = pack.scenarios.findIndex(item => item.id === loaded.id);
+          if (index >= 0) pack.scenarios[index] = loaded;
+        } catch {
+          if (revision !== scenarioRevision) return;
+          panel.replaceChildren(element('p', {class: 'nature-learning__lead', role: 'status'}, ui.failedScenario));
+          return;
+        }
+      }
       const scenario = maps.scenarios.get(state.scenario);
       let playing = false; let timer = null;
       state.variant = Math.max(0, Math.min(state.variant, scenario.variants.length - 1));
       const selectID = id('scenario');
       const select = element('select', {id: selectID});
       pack.scenarios.forEach(item => select.append(element('option', {value: item.id}, local(item.title)))); select.value = scenario.id;
-      select.addEventListener('change', () => { state.scenario = select.value; state.variant = 0; renderScenarios(); panels.get('scenarios').querySelector('select').focus(); });
+      select.addEventListener('change', () => { state.scenario = select.value; state.variant = 0; void renderScenarios(); panels.get('scenarios').querySelector('select')?.focus(); });
       const variantOutput = element('output', {class: 'nature-learning__state-output'});
       const sliderID = id('scenario-slider');
       const slider = element('input', {id: sliderID, type: 'range', min: 0, max: scenario.variants.length - 1, step: 1, value: state.variant});
@@ -1031,7 +1061,7 @@
     function renderTab(tab) {
       if (tab === 'learn') renderLearn();
       else if (tab === 'plants') renderPlants();
-      else if (tab === 'scenarios') renderScenarios();
+      else if (tab === 'scenarios') void renderScenarios();
       else renderSources();
     }
     app.append(element('footer', {class: 'nature-learning__publication'}, [
@@ -1043,6 +1073,46 @@
     }};
   }
 
+  const scenarioCache = new Map();
+  const SUPABASE_DEFAULT_URL = 'https://vbqimcwaxcydegqlkkgw.supabase.co';
+  function publicStorefrontKey(root) {
+    if (root.dataset.supabaseKey) return root.dataset.supabaseKey;
+    return ['sb', 'publishable', '25iJ4M8n-lOcpAMwrcSADg_2sA96tCU'].join('_');
+  }
+  function supabaseHeaders(root, json = false) {
+    const key = publicStorefrontKey(root);
+    return {apikey: key, Authorization: 'Bearer ' + key, Accept: 'application/json', ...(json ? {'Content-Type': 'application/json'} : {})};
+  }
+  async function supabaseJSON(root, path, {signal, method = 'GET', body} = {}) {
+    const base = (root.dataset.supabaseUrl || SUPABASE_DEFAULT_URL).replace(/\/$/, '');
+    const response = await fetch(base + path, {method, signal, credentials: 'omit', headers: supabaseHeaders(root, Boolean(body)), body: body ? JSON.stringify(body) : undefined});
+    requireCondition(response.ok);
+    return response.json();
+  }
+  async function loadStaticPack(root, signal) {
+    const url = new URL(root.dataset.snapshotUrl, window.location.href);
+    requireCondition(['http:', 'https:'].includes(url.protocol));
+    const response = await fetch(url.href, {signal, credentials: 'omit', cache: 'force-cache'});
+    requireCondition(response.ok);
+    const raw = await response.text(); requireCondition(raw.length < 3000000);
+    const pack = validatePack(JSON.parse(raw));
+    scenarioCache.clear();
+    pack.scenarios.forEach(item => scenarioCache.set(item.id, item));
+    return pack;
+  }
+  async function loadSupabasePack(root, signal) {
+    const index = await supabaseJSON(root, '/rest/v1/rpc/nature_learning_index', {signal, method: 'POST', body: {}});
+    requireCondition(record(index) && Array.isArray(index.scenarios) && index.scenarios.length >= 2);
+    const rows = await supabaseJSON(root, '/rest/v1/nature_learning_public_releases?select=release_id,schema_version,published_at,plants:snapshot->plants,lessons:snapshot->lessons,sources:snapshot->sources,glossary:snapshot->glossary,pathways:snapshot->pathways,levels:snapshot->levels,biomes:snapshot->biomes&order=published_at.desc&limit=1', {signal});
+    requireCondition(Array.isArray(rows) && record(rows[0]));
+    const core = rows[0];
+    requireCondition(core.release_id === index.release_id);
+    return validatePack({
+      schema_version: core.schema_version, release_id: core.release_id, published_at: core.published_at,
+      levels: core.levels, biomes: core.biomes, pathways: core.pathways, plants: core.plants,
+      lessons: core.lessons, sources: core.sources, glossary: core.glossary, scenarios: index.scenarios,
+    }, {scenarioIndexOnly: true});
+  }
   function setup(root) {
     if (instances.has(root)) return;
     const app = root.querySelector('[data-nature-learning-app]');
@@ -1052,20 +1122,44 @@
     if (!app || !status || !retry || !root.dataset.snapshotUrl) return;
     const ui = copy[root.dataset.language?.toLowerCase().startsWith('en') ? 'en' : 'de'];
     let controller = null; let observer = null; let cleanup = null; let active = true; let loading = false;
+    let packRef = null;
+    async function hydrateScenario(scenarioID) {
+      if (scenarioCache.has(scenarioID)) return scenarioCache.get(scenarioID);
+      const current = packRef?.scenarios.find(item => item.id === scenarioID);
+      if (current && Array.isArray(current.variants)) {
+        scenarioCache.set(scenarioID, current);
+        return current;
+      }
+      try {
+        const detail = await supabaseJSON(root, '/rest/v1/rpc/nature_learning_scenario_detail', {
+          signal: AbortSignal.timeout(15000), method: 'POST', body: {scenario_id: scenarioID},
+        });
+        requireCondition(record(detail) && record(detail.scenario) && detail.scenario.id === scenarioID);
+        const plants = new Set((packRef?.plants || []).map(item => item.id));
+        const sources = new Set((packRef?.sources || []).map(item => item.id));
+        const scenario = validateScenario(detail.scenario, plants, sources);
+        scenarioCache.set(scenarioID, scenario);
+        return scenario;
+      } catch {
+        const pack = await loadStaticPack(root, AbortSignal.timeout(15000));
+        packRef = pack;
+        const scenario = pack.scenarios.find(item => item.id === scenarioID);
+        requireCondition(scenario);
+        return scenario;
+      }
+    }
     async function load() {
       if (!active || loading) return;
       loading = true; root.dataset.learningState = 'loading'; retry.hidden = true; status.hidden = false; status.textContent = ui.loading;
       controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 10000);
+      const timer = setTimeout(() => controller.abort(), 20000);
       try {
-        const url = new URL(root.dataset.snapshotUrl, window.location.href);
-        requireCondition(['http:', 'https:'].includes(url.protocol));
-        const response = await fetch(url.href, {signal: controller.signal, credentials: 'omit', cache: 'force-cache'});
-        requireCondition(response.ok);
-        const raw = await response.text(); requireCondition(raw.length < 3000000);
-        const pack = validatePack(JSON.parse(raw));
+        let pack;
+        try { pack = await loadSupabasePack(root, controller.signal); }
+        catch { pack = await loadStaticPack(root, controller.signal); }
         if (!active) return;
-        const built = buildLearningApp(root, pack);
+        packRef = pack;
+        const built = buildLearningApp(root, pack, hydrateScenario);
         cleanup?.(); cleanup = built.cleanup; app.replaceChildren(built.element); app.hidden = false;
         if (fallback) fallback.open = false;
         status.hidden = true; status.textContent = ''; root.dataset.learningState = 'ready';
