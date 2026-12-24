@@ -60,6 +60,7 @@ const functions = {
   'public.trg_project_collection_content()': [],
   'public.build_ingredient_info(jsonb)': ['service_role'],
   'public.consume_storefront_assistant_rate_limit(text,integer,integer)': ['service_role'],
+  'public.plant_substrate_advisor_catalog()': ['service_role'],
   'public.guard_nature_learning_release()': [],
   'public.guard_nature_learning_content()': [],
   'public.build_nature_learning_snapshot(text,timestamp with time zone)': ['service_role'],

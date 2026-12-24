@@ -1,0 +1,171 @@
+{% liquid
+  assign is_en = false
+  if request.locale.iso_code contains 'en'
+    assign is_en = true
+  endif
+  assign advisor_locale = 'de'
+  if is_en
+    assign advisor_locale = 'en'
+  endif
+  assign nature_href = '/pages/nature-explorer'
+  if is_en
+    assign nature_href = '/en/pages/nature-explorer'
+  endif
+%}
+
+<article
+  class="leaf-psa"
+  data-leaf-plant-substrate-advisor
+  data-endpoint="https://vbqimcwaxcydegqlkkgw.supabase.co/functions/v1/plant-substrate-advisor"
+  data-locale="{{ advisor_locale }}"
+  data-root="{{ routes.root_url }}"
+  data-nature-href="{{ nature_href }}"
+  data-label-error="{% if is_en %}The consultation could not be completed. Please try again.{% else %}Die Beratung konnte nicht abgeschlossen werden. Bitte versuche es erneut.{% endif %}"
+  data-label-loading="{% if is_en %}Reading the published catalog and preparing advice…{% else %}Der veröffentlichte Katalog wird gelesen und die Beratung vorbereitet…{% endif %}"
+  data-label-added="{% if is_en %}Added to cart{% else %}In den Warenkorb gelegt{% endif %}"
+  data-label-unavailable="{% if is_en %}Currently unavailable{% else %}Derzeit nicht verfügbar{% endif %}"
+  data-label-available="{% if is_en %}Available{% else %}Verfügbar{% endif %}"
+  data-label-add="{% if is_en %}Add to cart{% else %}In den Warenkorb{% endif %}"
+  data-label-view="{% if is_en %}View product{% else %}Produkt ansehen{% endif %}"
+  data-label-missing="{% if is_en %}This product is not available in the live shop right now.{% else %}Dieses Produkt ist im Live-Shop gerade nicht verfügbar.{% endif %}"
+>
+  <header class="leaf-psa__hero">
+    <p class="leaf-psa__eyebrow">{% if is_en %}LEAFerservice consultation{% else %}LEAFerservice Beratung{% endif %}</p>
+    <h1>{% if is_en %}Plant and substrate advisor{% else %}Pflanzen- und Substratberater{% endif %}</h1>
+    <p class="leaf-psa__lead">
+      {% if is_en %}
+        Describe the plant, light, pot and watering. The advisor grounds every recommendation in the published LEAFerservice catalog and links soil questions back to the Nature Explorer.
+      {% else %}
+        Beschreibe Pflanze, Licht, Topf und Gießverhalten. Der Berater stützt jede Empfehlung auf den veröffentlichten LEAFerservice-Katalog und verbindet Bodenfragen mit dem Nature Explorer.
+      {% endif %}
+    </p>
+  </header>
+
+  <section class="leaf-psa__seo" aria-labelledby="LeafPsaHowTitle">
+    <h2 id="LeafPsaHowTitle">{% if is_en %}How the consultation works{% else %}So funktioniert die Beratung{% endif %}</h2>
+    <ol>
+      <li>{% if is_en %}Name the plant or genus and the current growing conditions.{% else %}Nenne Pflanze oder Gattung und die aktuellen Standortbedingungen.{% endif %}</li>
+      <li>{% if is_en %}Add the problem or goal, for example root rot, fungus gnats or faster growth.{% else %}Ergänze Problem oder Ziel, zum Beispiel Wurzelfäule, Trauermücken oder schnelleres Wachstum.{% endif %}</li>
+      <li>{% if is_en %}Review the advice, live product cards and the optional soil insight from Nature Explorer.{% else %}Prüfe Rat, Live-Produktkarten und den optionalen Bodenhinweis aus dem Nature Explorer.{% endif %}</li>
+    </ol>
+  </section>
+
+  <form class="leaf-psa__form" data-psa-form>
+    <fieldset>
+      <legend>{% if is_en %}Plant or genus{% else %}Pflanze / Gattung{% endif %}</legend>
+      <label class="leaf-psa__field">
+        <span>{% if is_en %}Plant name{% else %}Pflanzenname{% endif %}</span>
+        <input name="plant" type="text" maxlength="120" autocomplete="off" placeholder="{% if is_en %}e.g. Monstera deliciosa{% else %}z. B. Monstera deliciosa{% endif %}">
+      </label>
+      <div class="leaf-psa__chips" role="group" aria-label="{% if is_en %}Popular plants{% else %}Häufige Pflanzen{% endif %}">
+        {% assign chips = 'Monstera,Philodendron,Anthurium,Alocasia,Orchidee,Sukkulente' | split: ',' %}
+        {% assign chips_en = 'Monstera,Philodendron,Anthurium,Alocasia,Orchid,Succulent' | split: ',' %}
+        {% for chip in chips %}
+          <button type="button" class="leaf-psa__chip" data-psa-chip="plant" data-value="{% if is_en %}{{ chips_en[forloop.index0] }}{% else %}{{ chip }}{% endif %}">{% if is_en %}{{ chips_en[forloop.index0] }}{% else %}{{ chip }}{% endif %}</button>
+        {% endfor %}
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>{% if is_en %}Site and light{% else %}Standort & Licht{% endif %}</legend>
+      <div class="leaf-psa__choices">
+        {% assign lights_de = 'wenig,mittel,hell indirekt,sonnig,Pflanzenlampe' | split: ',' %}
+        {% assign lights_en = 'low,medium,bright indirect,sunny,grow light' | split: ',' %}
+        {% for light in lights_de %}
+          <label class="leaf-psa__choice">
+            <input type="radio" name="light" value="{% if is_en %}{{ lights_en[forloop.index0] }}{% else %}{{ light }}{% endif %}">
+            <span>{% if is_en %}{{ lights_en[forloop.index0] }}{% else %}{{ light }}{% endif %}</span>
+          </label>
+        {% endfor %}
+      </div>
+    </fieldset>
+
+    <div class="leaf-psa__grid">
+      <fieldset>
+        <legend>{% if is_en %}Pot size{% else %}Topfgröße{% endif %}</legend>
+        <div class="leaf-psa__choices">
+          {% assign pots_de = 'klein,mittel,groß' | split: ',' %}
+          {% assign pots_en = 'small,medium,large' | split: ',' %}
+          {% for pot in pots_de %}
+            <label class="leaf-psa__choice">
+              <input type="radio" name="potSize" value="{% if is_en %}{{ pots_en[forloop.index0] }}{% else %}{{ pot }}{% endif %}">
+              <span>{% if is_en %}{{ pots_en[forloop.index0] }}{% else %}{{ pot }}{% endif %}</span>
+            </label>
+          {% endfor %}
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>{% if is_en %}Watering{% else %}Gießverhalten{% endif %}</legend>
+        <div class="leaf-psa__choices">
+          {% assign water_de = 'eher trocken,ausgewogen,oft feucht' | split: ',' %}
+          {% assign water_en = 'rather dry,balanced,often moist' | split: ',' %}
+          {% for water in water_de %}
+            <label class="leaf-psa__choice">
+              <input type="radio" name="watering" value="{% if is_en %}{{ water_en[forloop.index0] }}{% else %}{{ water }}{% endif %}">
+              <span>{% if is_en %}{{ water_en[forloop.index0] }}{% else %}{{ water }}{% endif %}</span>
+            </label>
+          {% endfor %}
+        </div>
+      </fieldset>
+    </div>
+
+    <label class="leaf-psa__field">
+      <span>{% if is_en %}Problem or goal{% else %}Problem oder Ziel{% endif %}</span>
+      <textarea name="issueOrGoal" rows="3" maxlength="800" placeholder="{% if is_en %}e.g. root rot, repotting, fungus gnats, faster growth{% else %}z. B. Wurzelfäule, Umtopfen, Trauermücken, schnelleres Wachstum{% endif %}"></textarea>
+    </label>
+
+    <button class="leaf-psa__submit" type="submit">{% if is_en %}Get advice{% else %}Beratung starten{% endif %}</button>
+  </form>
+
+  <p class="leaf-psa__status" data-psa-status role="status" aria-live="polite"></p>
+
+  <section class="leaf-psa__result" data-psa-result hidden>
+    <h2>{% if is_en %}Advice{% else %}Einschätzung{% endif %}</h2>
+    <div class="leaf-psa__answer" data-psa-answer></div>
+    <div class="leaf-psa__followups" data-psa-followups></div>
+
+    <form class="leaf-psa__chat" data-psa-chat>
+      <label class="leaf-psa__field">
+        <span>{% if is_en %}Ask a follow-up{% else %}Nachfrage stellen{% endif %}</span>
+        <textarea name="followUp" rows="2" maxlength="1600" required></textarea>
+      </label>
+      <button class="leaf-psa__submit" type="submit">{% if is_en %}Send follow-up{% else %}Nachfrage senden{% endif %}</button>
+    </form>
+
+    <section class="leaf-psa__recs" data-psa-recs hidden>
+      <h2>{% if is_en %}Matching products{% else %}Passende Produkte{% endif %}</h2>
+      <div class="leaf-psa__cards" data-psa-cards></div>
+    </section>
+
+    <aside class="leaf-psa__soil" data-psa-soil hidden>
+      <p class="leaf-psa__eyebrow">{% if is_en %}Nature Explorer{% else %}Nature Explorer{% endif %}</p>
+      <h2 data-psa-soil-title></h2>
+      <p data-psa-soil-summary></p>
+      <a data-psa-soil-link href="{{ nature_href }}">{% if is_en %}Open the soil lesson in Nature Explorer{% else %}Bodenlektion im Nature Explorer öffnen{% endif %}</a>
+    </aside>
+  </section>
+
+  <section class="leaf-psa__faq" aria-labelledby="LeafPsaFaqTitle">
+    <h2 id="LeafPsaFaqTitle">{% if is_en %}Frequently asked questions{% else %}Häufige Fragen{% endif %}</h2>
+    <details>
+      <summary>{% if is_en %}Does the advisor invent products?{% else %}Erfindet der Berater Produkte?{% endif %}</summary>
+      <p>{% if is_en %}No. Recommendations use only published LEAFerservice handles. Price, image and availability come live from the shop.{% else %}Nein. Empfehlungen verwenden nur veröffentlichte LEAFerservice-Handles. Preis, Bild und Verfügbarkeit kommen live aus dem Shop.{% endif %}</p>
+    </details>
+    <details>
+      <summary>{% if is_en %}What if I only know the genus?{% else %}Was, wenn ich nur die Gattung kenne?{% endif %}</summary>
+      <p>{% if is_en %}A genus such as Monstera, Alocasia or Phalaenopsis is enough to start. You can refine the advice afterwards.{% else %}Eine Gattung wie Monstera, Alocasia oder Phalaenopsis reicht für den Start. Danach kannst du die Beratung verfeinern.{% endif %}</p>
+    </details>
+    <details>
+      <summary>{% if is_en %}Where does the soil explanation come from?{% else %}Woher kommt die Bodenerklärung?{% endif %}</summary>
+      <p>{% if is_en %}When a published Nature Explorer lesson fits, the advisor cites that soil context and links to the lesson.{% else %}Wenn eine veröffentlichte Nature-Explorer-Lektion passt, zitiert der Berater diesen Bodenkontext und verlinkt die Lektion.{% endif %}</p>
+    </details>
+  </section>
+</article>
+
+{% schema %}
+{
+  "name": "Plant substrate advisor",
+  "settings": [],
+  "presets": [{ "name": "Plant substrate advisor" }]
+}
+{% endschema %}
