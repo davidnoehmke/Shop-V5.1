@@ -37,14 +37,6 @@
         </figure>
       {% endif %}
     </div>
-    <div class="leaf-conversion__section" aria-labelledby="LeafHomeGuide-{{ section.id }}">
-      <h2 id="LeafHomeGuide-{{ section.id }}">{% if is_en %}Grow light and potting mix guides{% else %}Pflanzenlicht- und Substrat-Ratgeber{% endif %}</h2>
-      <ul>
-        <li><a href="{% render 'leaf-localized-url', url: '/blogs/leafers-nice2know-blog/pflanzenlampe-dunkler-raum-zimmerpflanzen' %}">{% if is_en %}Grow lights for dark rooms{% else %}Pflanzenlampe für dunkle Räume{% endif %}</a></li>
-        <li><a href="{% render 'leaf-localized-url', url: '/blogs/leafers-nice2know-blog/pflanzenlicht-im-winter-led-abstand-dauer' %}">{% if is_en %}Winter grow light duration and distance{% else %}Pflanzenlicht im Winter: Dauer und Abstand{% endif %}</a></li>
-        <li><a href="{% render 'leaf-localized-url', url: '/pages/anthurium-substrat' %}">{% if is_en %}Best soil for Anthurium{% else %}Anthurium-Substrat auswählen{% endif %}</a></li>
-      </ul>
-    </div>
     <div class="leaf-conversion__section">
       <h2>{% if is_en %}{{ section.settings.categories_title_en | escape }}{% else %}{{ section.settings.categories_title_de | escape }}{% endif %}</h2>
       <div class="leaf-conversion__categories">
@@ -157,6 +149,12 @@
         {% endfor %}
       </div>
     </div>
+    <nav class="leaf-conversion__service" aria-label="{{ 'home_purchase.help' | t }}">
+      <div class="leaf-conversion__trust-copy"><strong>{% if is_en %}{{ section.settings.trust_heading_en | escape }}{% else %}{{ section.settings.trust_heading_de | escape }}{% endif %}</strong><span>{% if is_en %}{{ section.settings.trust_text_en | escape }}{% else %}{{ section.settings.trust_text_de | escape }}{% endif %}</span></div>
+      {% if shop.shipping_policy != blank %}<a href="{% render 'leaf-localized-url', url: shop.shipping_policy.url %}">{{ 'home_purchase.shipping_label' | t }}</a>{% endif %}
+      {% if shop.refund_policy != blank %}<a href="{% render 'leaf-localized-url', url: shop.refund_policy.url %}">{{ 'home_purchase.returns_label' | t }}</a>{% endif %}
+      <a href="{% render 'leaf-localized-url', url: '/pages/contact' %}">{{ 'home_purchase.contact_label' | t }}</a>
+    </nav>
     {% render 'leaf-shared-advisor', section_id: section.id, home_mode: true, world_blocks: section.blocks, products_anchor: 'HomeProducts-' %}
     <details class="leaf-conversion__advisor">
       <summary>{{ 'home_purchase.advisor' | t }}</summary>
@@ -166,11 +164,16 @@
         <a class="leaf-conversion__textlink" href="{% render 'leaf-localized-url', url: '/pages/pflanzenlicht-konfigurator' %}">{{ 'home_purchase.light_planner' | t }}</a>
       </div>
     </details>
-    <nav class="leaf-conversion__service" aria-label="{{ 'home_purchase.help' | t }}">
-      {% if shop.shipping_policy != blank %}<a href="{% render 'leaf-localized-url', url: shop.shipping_policy.url %}">{{ 'home_purchase.shipping_label' | t }}</a>{% endif %}
-      {% if shop.refund_policy != blank %}<a href="{% render 'leaf-localized-url', url: shop.refund_policy.url %}">{{ 'home_purchase.returns_label' | t }}</a>{% endif %}
-      <a href="{% render 'leaf-localized-url', url: '/pages/contact' %}">{{ 'home_purchase.contact_label' | t }}</a>
-    </nav>
+    <div class="leaf-conversion__section" aria-labelledby="LeafHomeGuide-{{ section.id }}">
+      <h2 id="LeafHomeGuide-{{ section.id }}">{% if is_en %}Grow light and potting mix guides{% else %}Pflanzenlicht- und Substrat-Ratgeber{% endif %}</h2>
+      <ul>
+        <li><a href="{% render 'leaf-localized-url', url: '/blogs/leafers-nice2know-blog/pflanzenlampe-dunkler-raum-zimmerpflanzen' %}">{% if is_en %}Grow lights for dark rooms{% else %}Pflanzenlampe für dunkle Räume{% endif %}</a></li>
+        <li><a href="{% render 'leaf-localized-url', url: '/blogs/leafers-nice2know-blog/pflanzenlicht-im-winter-led-abstand-dauer' %}">{% if is_en %}Winter grow light duration and distance{% else %}Pflanzenlicht im Winter: Dauer und Abstand{% endif %}</a></li>
+        <li><a href="{% render 'leaf-localized-url', url: '/pages/anthurium-substrat' %}">{% if is_en %}Best soil for Anthurium{% else %}Anthurium-Substrat auswählen{% endif %}</a></li>
+        <li><a href="{% render 'leaf-localized-url', url: '/pages/venso-pflanzenlampen-kaufberatung' %}">{% if is_en %}Compare VENSO grow lights{% else %}VENSO-Pflanzenlampen vergleichen{% endif %}</a></li>
+        <li><a href="{% render 'leaf-localized-url', url: '/pages/nature-explorer' %}">Nature Explorer</a></li>
+      </ul>
+    </div>
   </div>
 </section>
 {% stylesheet %}
@@ -272,6 +275,50 @@
   }
   @media(max-width:359px){.leaf-conversion__product{grid-template-columns:76px minmax(0,1fr);padding:.6rem;gap:.6rem}.leaf-conversion__purchase-actions{grid-template-columns:1fr;gap:.35rem}}
   @media(max-width:420px){.leaf-conversion__categories,.leaf-conversion__products{gap:.65rem}.leaf-conversion__category-title,.leaf-conversion__product h3{font-size:.9rem}}
+
+  /* Shop-first entry: keep the original navigation and purchase forms. */
+  .leaf-conversion{padding:clamp(1rem,2.4vw,2rem) 0}
+  .leaf-conversion__inner{gap:clamp(1.25rem,2.5vw,2.2rem)}
+  .leaf-conversion__hero--image{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(1rem,3vw,2.5rem);padding:clamp(1rem,3vw,2.5rem);background:var(--surface,#edeee5);border:1px solid var(--border,#dce1d6);border-radius:18px}
+  #MainContent .leaf-conversion__hero h1{font-size:clamp(2rem,3.8vw,3.5rem)!important;letter-spacing:-.04em;line-height:1.04!important}
+  #MainContent .leaf-conversion__hero .leaf-conversion__intro{max-width:50ch;margin:1rem 0 1.15rem;font-size:1rem;line-height:1.5}
+  .leaf-conversion__hero .leaf-conversion__eyebrow{margin-bottom:.55rem}
+  .leaf-conversion__hero .leaf-conversion__actions{flex-direction:row;align-items:center;gap:.45rem 1rem}
+  .leaf-conversion__hero .leaf-conversion__button{border-radius:100px;min-height:48px}
+  .leaf-conversion__hero-photo{display:grid;align-content:center;justify-items:center;min-width:0}
+  .leaf-conversion__hero-photo img{width:100%;height:clamp(180px,26vw,320px);aspect-ratio:auto;object-fit:contain;border-radius:12px!important;background:#fff}
+  .leaf-conversion__hero-photo figcaption{text-align:center}
+  .leaf-conversion__categories{grid-template-columns:repeat(6,minmax(0,1fr));gap:.75rem}
+  .leaf-conversion__category{padding-bottom:.65rem}
+  .leaf-conversion__category-media{aspect-ratio:3/2}
+  .leaf-conversion__category-title{padding:.65rem .6rem .3rem;font-size:.925rem}
+  .leaf-conversion__category-desc{padding:0 .6rem;font-size:.78rem}
+  .leaf-conversion__service{align-items:center;padding:1rem;border:1px solid var(--border,#dce1d6);border-radius:12px;gap:.4rem 1rem;background:#fff}
+  .leaf-conversion__trust-copy{display:grid;gap:.25rem;flex:1 1 270px;line-height:1.35}
+  .leaf-conversion__trust-copy span{font-size:.85rem;color:var(--muted,var(--text))}
+  @media(max-width:900px){.leaf-conversion__categories{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  @media(max-width:640px){
+    .leaf-conversion__hero--image{width:100%;gap:.85rem;padding:1rem;align-items:stretch}
+    .leaf-conversion__hero-photo{order:0}
+    .leaf-conversion__categories{grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}
+    .leaf-conversion__category-media{aspect-ratio:3/2}
+    .leaf-conversion__category-title{font-size:.875rem;overflow-wrap:normal;hyphens:auto}
+    .leaf-conversion__hero-photo img{height:clamp(135px,39vw,200px)}
+    #MainContent .leaf-conversion__hero h1{font-size:clamp(1.8rem,8vw,2.35rem)!important}
+    #MainContent .leaf-conversion__hero .leaf-conversion__intro{font-size:.9rem;line-height:1.45;margin:.8rem 0}
+    .leaf-conversion__hero .leaf-conversion__actions{gap:.15rem .65rem}
+    .leaf-conversion__hero .leaf-conversion__button{font-size:.86rem;padding:.7rem 1rem}
+    .leaf-conversion__hero .leaf-conversion__textlink{font-size:.83rem}
+    .leaf-conversion__hero-photo figcaption{font-size:.7rem;margin:.25rem}
+  }
+  @media(min-width:360px) and (max-width:600px){
+    .leaf-conversion__products{grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}
+    .leaf-conversion__product{display:flex;padding:0;gap:0;align-items:stretch}
+    .leaf-conversion__product-media{aspect-ratio:1;border-radius:0}
+    .leaf-conversion__product-bottom{padding:.65rem;gap:.35rem;margin-top:auto}
+    .leaf-conversion__purchase-actions{grid-template-columns:1fr}
+    .leaf-conversion__form select{font-size:.8rem}
+  }
 {% endstylesheet %}
 {% javascript %}
   document.addEventListener('change', (event) => {
@@ -309,16 +356,57 @@
   },
   "max_blocks": 12,
   "settings": [
-    {"type":"checkbox","id":"show_hero_actions","label":"Zusätzliche Buttons über Kategorien","default":false},
-    {"type":"image_picker","id":"hero_image","label":"Bild für den Startseiten-Einstieg"},
-    {"type":"text","id":"hero_image_alt_de","label":"Bildbeschreibung DE"},
-    {"type":"text","id":"hero_image_alt_en","label":"Image description EN"},
-    {"type":"text","id":"hero_caption_de","label":"Bildunterschrift DE"},
-    {"type":"text","id":"hero_caption_en","label":"Image caption EN"},
-    {"type":"text","id":"heading_emphasis_de","label":"Zweite Überschriftenzeile DE"},
-    {"type":"text","id":"heading_emphasis_en","label":"Second heading line EN"},
-    {"type":"url","id":"primary_link","label":"Ziel des Hauptbuttons"},
-    {"type":"url","id":"secondary_link","label":"Ziel des zweiten Links"},
+    {
+      "type": "checkbox",
+      "id": "show_hero_actions",
+      "label": "Zusätzliche Buttons über Kategorien",
+      "default": false
+    },
+    {
+      "type": "image_picker",
+      "id": "hero_image",
+      "label": "Bild für den Startseiten-Einstieg"
+    },
+    {
+      "type": "text",
+      "id": "hero_image_alt_de",
+      "label": "Bildbeschreibung DE"
+    },
+    {
+      "type": "text",
+      "id": "hero_image_alt_en",
+      "label": "Image description EN"
+    },
+    {
+      "type": "text",
+      "id": "hero_caption_de",
+      "label": "Bildunterschrift DE"
+    },
+    {
+      "type": "text",
+      "id": "hero_caption_en",
+      "label": "Image caption EN"
+    },
+    {
+      "type": "text",
+      "id": "heading_emphasis_de",
+      "label": "Zweite Überschriftenzeile DE"
+    },
+    {
+      "type": "text",
+      "id": "heading_emphasis_en",
+      "label": "Second heading line EN"
+    },
+    {
+      "type": "url",
+      "id": "primary_link",
+      "label": "Ziel des Hauptbuttons"
+    },
+    {
+      "type": "url",
+      "id": "secondary_link",
+      "label": "Ziel des zweiten Links"
+    },
     {
       "type": "text",
       "id": "eyebrow_de",
@@ -402,6 +490,30 @@
       "id": "products_title_en",
       "label": "products title en",
       "default": "Selected products"
+    },
+    {
+      "type": "text",
+      "id": "trust_heading_de",
+      "label": "Vertrauenshinweis DE",
+      "default": "Mit gutem Gefühl einkaufen"
+    },
+    {
+      "type": "text",
+      "id": "trust_heading_en",
+      "label": "Trust heading EN",
+      "default": "Shop with confidence"
+    },
+    {
+      "type": "text",
+      "id": "trust_text_de",
+      "label": "Vertrauenstext DE",
+      "default": "Transparente Produktdaten, klare Preise und persönliche Beratung."
+    },
+    {
+      "type": "text",
+      "id": "trust_text_en",
+      "label": "Trust text EN",
+      "default": "Transparent product details, clear prices and personal advice."
     }
   ],
   "blocks": [

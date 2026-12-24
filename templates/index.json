@@ -99,9 +99,8 @@
         },
         "cat_seed": {
           "type": "category",
-          "disabled": true,
           "settings": {
-            "collection": "interieur-solutions",
+            "collection": "anzucht-aussaat",
             "title_de": "Anzucht",
             "title_en": "Propagation",
             "intro_de": "Zubehör für Aussaat und Stecklinge.",
@@ -117,7 +116,7 @@
         "prod_alocasia": {
           "type": "product",
           "settings": {
-            "product": "anzucht-pro-set"
+            "product": "leafer-alocasia-mix"
           }
         },
         "prod_elho": {
@@ -125,42 +124,85 @@
           "settings": {
             "product": "elho-b-for-soft-round"
           }
+        },
+        "cat_watering": {
+          "type": "category",
+          "settings": {
+            "collection": "blumat-bewasserung-zubehor",
+            "title_de": "Bewässerung",
+            "title_en": "Watering",
+            "intro_de": "Tropfbewässerung und Zubehör.",
+            "intro_en": "Drip irrigation and accessories."
+          }
+        },
+        "cat_plants": {
+          "type": "category",
+          "settings": {
+            "collection": "zimmerpflanzen-1",
+            "title_de": "Zimmerpflanzen",
+            "title_en": "Houseplants",
+            "intro_de": "Pflanzen für dein Zuhause oder dein Projekt.",
+            "intro_en": "Plants for your home or growing project."
+          }
+        },
+        "prod_flexia": {
+          "type": "product",
+          "settings": {
+            "product": "venso-grow-light-flexia-12w-pflanzenlampe-mit-klemme"
+          }
+        },
+        "prod_blumat": {
+          "type": "product",
+          "settings": {
+            "product": "tropf-blumat-set12"
+          }
+        },
+        "prod_seed": {
+          "type": "product",
+          "settings": {
+            "product": "anzucht-pro-set"
+          }
         }
       },
       "block_order": [
         "cat_lighting",
         "cat_substrates",
         "cat_planters",
+        "cat_watering",
+        "cat_plants",
         "cat_seed",
         "prod_venso",
+        "prod_flexia",
         "prod_alocasia",
-        "prod_elho"
+        "prod_elho",
+        "prod_blumat",
+        "prod_seed"
       ],
       "settings": {
         "show_hero_actions": true,
-        "hero_image": "shopify://shop_images/leaferservice-gemeinsam-pflanzen-hero-20261126.jpg",
-        "hero_image_alt_de": "Eine erwachsene Person und Kinder betrachten gemeinsam eine Pflanze an einem Holztisch in einem hellen, pflanzenreichen Raum.",
-        "hero_image_alt_en": "An adult and children explore a potted plant together at a wooden table in a bright room filled with plants.",
-        "hero_caption_de": "Pflanzen entdecken. Wissen teilen. Freude am Wachsen.",
-        "hero_caption_en": "Discover plants. Share knowledge. Enjoy watching them grow.",
+        "hero_image": "shopify://shop_images/venso-sunlite-xl-25w-weiss-original-20261026_fed6df5b-4b2f-4fe6-abcb-681780983494.jpg",
+        "hero_image_alt_de": "Weiße VENSO SUNLiTE XL 25W Pflanzenlampe über einer großen grünen Zimmerpflanze im Topf.",
+        "hero_image_alt_en": "White VENSO SUNLiTE XL 25W grow light above a large green potted houseplant.",
+        "hero_caption_de": "VENSO SUNLiTE XL 25W · Originalprodukt",
+        "hero_caption_en": "VENSO SUNLiTE XL 25W · Actual product",
         "heading_emphasis_de": "Zimmerpflanzen",
         "heading_emphasis_en": "houseplants",
-        "primary_link": "/pages/venso-pflanzenlampen-kaufberatung",
-        "secondary_link": "/pages/pflanzenlicht-konfigurator",
-        "eyebrow_de": "Für dein Leben mit Pflanzen",
-        "eyebrow_en": "For your life with plants",
+        "primary_link": "/collections/pflanzenbeleuchtung",
+        "secondary_link": "/collections/all",
+        "eyebrow_de": "Fachhandel für Zimmerpflanzen",
+        "eyebrow_en": "Specialist shop for houseplants",
         "heading_de": "LED-Pflanzenlampen für",
         "heading_en": "LED grow lights for",
         "intro_de": "LED-Pflanzenlampen für dunkle Räume, Pflanzenregale und große Zimmerpflanzen wie Monstera oder Ficus. Vergleiche Leuchten nach Standort und Lichtbedarf und ergänze dein Setup mit passenden Substraten und Pflanzgefäßen.",
         "intro_en": "LED grow lights for dark rooms, plant shelves and large houseplants such as Monstera or Ficus. Compare lights by location and plant needs, then find suitable potting mixes and planters.",
-        "primary_cta_de": "VENSO-Pflanzenlampen vergleichen",
-        "primary_cta_en": "Compare VENSO grow lights",
-        "secondary_cta_de": "Pflanzenlicht konfigurieren",
-        "secondary_cta_en": "Find the right grow light",
-        "categories_title_de": "Pflanzenlampen, Substrate und Pflanzgefäße",
-        "categories_title_en": "Grow lights, potting mixes and planters",
-        "products_title_de": "Ausgewählte Produkte",
-        "products_title_en": "Selected products"
+        "primary_cta_de": "Pflanzenlampen entdecken",
+        "primary_cta_en": "Shop grow lights",
+        "secondary_cta_de": "Zum gesamten Sortiment",
+        "secondary_cta_en": "Shop all products",
+        "categories_title_de": "Nach Produktwelt einkaufen",
+        "categories_title_en": "Shop by category",
+        "products_title_de": "Ausgewählte Produkte für dein Setup",
+        "products_title_en": "Selected products for your setup"
       }
     },
     "leaf_worlds": {
@@ -403,8 +445,8 @@
     }
   },
   "order": [
-    "leaf_lighting_recommendations",
     "leaf_conversion",
+    "leaf_lighting_recommendations",
     "leaf_worlds",
     "1796347726f7fb4517",
     "leaf_led_finder",
