@@ -53,7 +53,7 @@ def make_env():
     return env
 
 def render(kind, locale, slug="", suffix="", *, optimized=True, fallback=True, schemas=True,
-           verification=TOKEN, tapita=False, prefix=True, logo=True):
+           verification=TOKEN, tapita=False, prefix=True, logo=True, page_title=None):
     path = {"index": "/", "article": "/blogs/leafers-nice2know-blog/" + slug,
             "page": "/pages/" + slug, "product": "/products/" + slug}[kind]
     native = ("Geprüfter Titel & Licht" if locale == "de" else "Reviewed title & light",
@@ -87,12 +87,14 @@ def render(kind, locale, slug="", suffix="", *, optimized=True, fallback=True, s
         shop["metafields"]["tapita-seo-schema"] = {"tapita-ai-meta-object-1": {
             "value": [{"language": locale, "handle": path, "title": "Stale Tapita title",
                        "description": "Stale Tapita description"}]}}
-    resource = {"handle": slug, "title": "Fixture item", "description": "Fixture body",
+    variant = {"id": 4242, "sku": "SKU-FIXTURE", "price": 1999, "available": True, "url": path + "?variant=4242"}
+    resource = {"handle": slug, "title": "Fixture item", "description": "<p>Fixture body</p>",
                 "content": "Fixture body", "excerpt": "Fixture excerpt", "author": "Fixture author",
                 "published_at": "2026-12-20", "created_at": "2026-12-20", "updated_at": "2026-12-20",
-                "url": path, "metafields": {"custom": {"seo_title": {"value": "Stale custom title"},
+                "url": path, "vendor": "LEAFerservice", "featured_image": "fixture",
+                "metafields": {"custom": {"seo_title": {"value": "Stale custom title"},
                 "seo_description": {"value": "Stale custom description"}}, "booster_apps_seo": {"config": {"value": {}}}},
-                "variants": [], "collections": []}
+                "variants": [variant], "selected_or_first_available_variant": variant, "collections": []}
     if kind == "article" and prefix:
         resource["handle"] = "leafers-nice2know-blog/" + slug
     # Shopify content_for_header is unavailable locally; synthetic hreflang only
@@ -100,9 +102,10 @@ def render(kind, locale, slug="", suffix="", *, optimized=True, fallback=True, s
     header = ''.join(f'<link rel="alternate" hreflang="{l}" href="{DOMAIN}{"/en" if l=="en" else ""}{path}">' for l in LOCALES)
     ctx = dict(shop=shop, template={"name": kind, "suffix": suffix},
                request={"page_type": kind, "locale": {"iso_code": locale, "root_url": "/en" if locale=="en" else "/"}, "path": ("/en" if locale=="en" else "") + path},
-               page_title=native[0], page_description=native[1], current_page=1,
+               page_title=page_title or native[0], page_description=native[1], current_page=1,
                canonical_url=DOMAIN + ("/en" if locale=="en" else "") + path,
                settings={}, content_for_header=header,
+               cart={"currency": {"iso_code": "EUR"}},
                blog={"handle": "leafers-nice2know-blog"})
     ctx[kind] = resource
     source = (ROOT / "layout/theme.liquid").read_text().split("</head>", 1)[0] + "</head></html>"
@@ -166,18 +169,72 @@ class SeoTests(unittest.TestCase):
                     self.assertEqual(doc.xpath('//meta[@property="og:title"]/@content'), [native[0]])
                     self.assertEqual(doc.xpath('//meta[@property="og:description"]/@content'), [native[1]])
                     if kind == "product":
-                        self.assertTrue(self.schema(doc, "Product"))
+                        products = self.schema(doc, "Product")
+                        self.assertEqual(len(products), 1)
+                        product = products[0]
+                        self.assertEqual(product["name"], "Fixture item")
+                        self.assertEqual(product["sku"], "SKU-FIXTURE")
+                        self.assertEqual(product["brand"]["name"], "LEAFerservice")
+                        self.assertEqual(product["offers"]["priceCurrency"], "EUR")
+                        self.assertEqual(product["offers"]["availability"], "InStock")
+                        self.assertEqual(product["offers"]["itemCondition"], "https://schema.org/NewCondition")
                     self.assertNotIn("Stale Tapita", raw)
     def test_unreviewed_routes_and_type_collision(self):
         for locale in LOCALES:
             for kind, slug in (("article", ARTICLE_SLUGS[0]+"-other"), ("page", ARTICLE_SLUGS[0]),
                                ("article", PAGE_SLUGS[0]), ("product", "other-product")):
                 with self.subTest(locale=locale, kind=kind, slug=slug):
-                    doc, _, _, _ = render(kind, locale, slug, fallback=False)
-                    self.assert_metadata(doc, ("Booster title Fixture item", "Booster description Fixture item"))
+                    doc, _, native, _ = render(kind, locale, slug, fallback=False)
+                    if kind == "article":
+                        self.assert_metadata(doc, (native[0], "Booster description Fixture item"))
+                    else:
+                        self.assert_metadata(doc, ("Booster title Fixture item", "Booster description Fixture item"))
                     doc, _, native, _ = render(kind, locale, slug, fallback=True)
-                    self.assert_metadata(doc, native if locale=="en" else
-                                         ("Booster title Fixture item", "Booster description Fixture item"))
+                    if kind == "article":
+                        self.assert_metadata(doc, (native[0], native[1] if locale=="en" else
+                                                   "Booster description Fixture item"))
+                    else:
+                        self.assert_metadata(doc, native if locale=="en" else
+                                             ("Booster title Fixture item", "Booster description Fixture item"))
+                    if kind == "product":
+                        self.assertEqual(len(self.schema(doc, "Product")), 1)
+    def test_article_title_falls_back_without_custom_seo_title(self):
+        for locale in LOCALES:
+            with self.subTest(locale=locale):
+                doc, _, native, _ = render("article", locale, "hoya-pflegen-giessen-substrat-wachsblume")
+                self.assertEqual(doc.xpath("//head/title/text()"), [native[0]])
+                doc, _, _, _ = render("article", locale, "hoya-pflegen-giessen-substrat-wachsblume",
+                                     page_title="Fixture item")
+                self.assertEqual(doc.xpath("//head/title/text()"), ["Fixture item | LEAFerservice"])
+    def test_product_schema_without_booster_snippets(self):
+        for locale in LOCALES:
+            with self.subTest(locale=locale):
+                doc, _, _, canonical = render("product", locale, "leafer-tropical-mix", schemas=False)
+                products = self.schema(doc, "Product")
+                self.assertEqual(len(products), 1)
+                product = products[0]
+                self.assertEqual(product["@type"], "Product")
+                self.assertEqual(product["description"], "Fixture body")
+                self.assertEqual(product["url"], canonical)
+                self.assertTrue(product.get("image"))
+                self.assertEqual(product["offers"]["@type"], "Offer")
+                self.assertEqual(product["offers"]["price"], 19.99)
+                self.assertEqual(product["offers"]["url"], canonical + "?variant=4242")
+    def test_robots_allows_ai_crawlers_and_llms_files(self):
+        robots = (ROOT / "templates/robots.txt.liquid").read_text(encoding="utf-8")
+        for bot in ("GPTBot", "PerplexityBot", "Google-Extended", "Anthropic-AI", "ClaudeBot",
+                    "DeepSeekBot", "CCBot", "OAI-SearchBot"):
+            self.assertNotIn("User-agent: " + bot, robots)
+        self.assertNotRegex(robots, r"(?im)^Disallow:\s*/llms")
+        self.assertNotRegex(robots, r"(?im)^Disallow:\s*/agents\.md")
+        self.assertIn("Allow: /llms.txt", robots)
+        self.assertIn("Allow: /llms-full.txt", robots)
+        self.assertIn("Allow: /agents.md", robots)
+        self.assertIn("https://leaferservice.com/llms.txt", robots)
+        self.assertNotIn("/apps/seo-optimizer/seo/llms.txt", robots)
+        for rule in ("Disallow: /checkout", "Disallow: /cart/", "Disallow: /orders",
+                     "Disallow: /account", "Disallow: /*?*preview_theme_id=*"):
+            self.assertIn(rule, robots)
     def test_unreviewed_tapita_still_runs(self):
         for locale in LOCALES:
             with self.subTest(locale=locale):

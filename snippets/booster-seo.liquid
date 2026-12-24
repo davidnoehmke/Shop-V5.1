@@ -365,6 +365,7 @@ Organization and Website Schema Markup
 
 {%- if template.name == 'product' or template == 'product' -%}
 {%- if booster_config.google_snippets_enabled -%}
+{%- unless leaf_emits_native_product_schema -%}
 <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -771,6 +772,7 @@ Organization and Website Schema Markup
 {%- endif -%}
 }
 </script>
+{%- endunless -%}
 {%- comment -%}
 Breadcrumb Schema Markup (Home > Collection > Product)
 {%- endcomment -%}

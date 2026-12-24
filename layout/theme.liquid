@@ -30,10 +30,13 @@
 {% assign leaf_emits_native_title = false %}
 {% assign leaf_emits_native_description = false %}
 {% assign leaf_emits_native_organization = false %}
+{% assign leaf_emits_native_product_schema = false %}
 {% if request.page_type == 'index' %}
   {% assign leaf_emits_native_title = true %}
   {% assign leaf_emits_native_description = true %}
   {% assign leaf_emits_native_organization = true %}
+{% elsif request.page_type == 'article' %}
+  {% assign leaf_emits_native_title = true %}
 {% elsif request.page_type == 'page' %}
   {% case template.suffix %}
     {% when 'grow-calendar', 'nature-explorer' %}
@@ -41,10 +44,13 @@
       {% assign leaf_emits_native_description = true %}
   {% endcase %}
 {% endif %}
+{% if request.page_type == 'product' %}
+  {% assign leaf_emits_native_product_schema = true %}
+{% endif %}
 {% comment %}Restore verification and schema on the homepage; Booster must not emit duplicate native metadata.
   Keep the existing Grow Calendar and Nature Explorer include exclusions.
 {% endcomment %}
-{% if request.page_type == 'index' or leaf_emits_native_title == false %}
+{% if request.page_type == 'index' or request.page_type == 'article' or leaf_emits_native_title == false %}
   {% include 'booster-seo' %}
 {% endif %}
     <meta charset="utf-8">
@@ -85,6 +91,14 @@
         if collection_seo_description != blank
           assign seo_page_description = collection_seo_description | strip_html | strip
         endif
+      elsif request.page_type == 'article'
+        assign article_title_plain = article.title | strip
+        assign stored_seo_title = page_title | strip
+        if stored_seo_title != blank and stored_seo_title != article_title_plain
+          assign seo_page_title = stored_seo_title
+        else
+          assign seo_page_title = article_title_plain | append: ' | ' | append: shop.name
+        endif
       endif
 
       if request.page_type == 'index'
@@ -108,7 +122,11 @@
     {% comment %}<title>{{ seo_page_title }}{% unless seo_page_title_downcase contains 'leaferservice' %} · {{ shop.name }}{% endunless %}</title>{% endcomment %}
     {% if seo_page_description != blank %}{% comment %}<meta name="description" content="{{ seo_page_description | escape }}">{% endcomment %}{% endif %}
     {% if leaf_emits_native_title %}
-      <title>{{ seo_page_title | escape }}{% unless seo_page_title_downcase contains 'leaferservice' %} · {{ shop.name | escape }}{% endunless %}</title>
+      {% if request.page_type == 'article' %}
+        <title>{{ seo_page_title | escape }}</title>
+      {% else %}
+        <title>{{ seo_page_title | escape }}{% unless seo_page_title_downcase contains 'leaferservice' %} · {{ shop.name | escape }}{% endunless %}</title>
+      {% endif %}
     {% endif %}
     {% if leaf_emits_native_description and seo_page_description != blank %}
       <meta name="description" content="{{ seo_page_description | escape }}">
@@ -117,6 +135,7 @@
     {% render 'structured-content-seo', seo_title: seo_page_title, seo_description: seo_page_description %}
 
     {% if request.page_type == 'product' %}
+      {% render 'product-jsonld', product: product %}
       {% render 'product-faq-structured-data', product: product %}
     {% endif %}
     {% liquid

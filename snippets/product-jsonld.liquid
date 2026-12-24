@@ -1,0 +1,63 @@
+{% doc %}
+  Emits one complete Product JSON-LD block for the current product page.
+  Used by the layout so every product template, including Standard-Produkt
+  and substrate-cross, exposes the same commerce schema.
+{% enddoc %}
+{% liquid
+  assign schema_variant = product.selected_or_first_available_variant
+  assign schema_brand = product.vendor | default: 'LEAFerservice' | strip
+  if schema_brand == blank
+    assign schema_brand = 'LEAFerservice'
+  endif
+  assign schema_description = product.description | strip_html | strip
+  if schema_description == blank
+    assign schema_description = product.metafields.custom.seo_description.value | default: product.title | strip_html | strip
+  endif
+  assign schema_url = canonical_url
+  if schema_url == blank
+    assign schema_url = shop.secure_url | append: product.url
+  endif
+  assign schema_image = product.featured_image | default: product.featured_media.preview_image
+  assign schema_image_url = blank
+  if schema_image != blank
+    assign schema_image_url = schema_image | image_url: width: 1200
+    unless schema_image_url contains '://'
+      assign schema_image_url = schema_image_url | prepend: 'https:'
+    endunless
+  endif
+  assign schema_availability = 'OutOfStock'
+  if schema_variant.available
+    assign schema_availability = 'InStock'
+  endif
+  assign schema_price = schema_variant.price | divided_by: 100.0
+  assign schema_offer_url = schema_url
+  if schema_variant.id != blank
+    assign schema_offer_url = schema_url | append: '?variant=' | append: schema_variant.id
+  endif
+%}
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    "@id": {{ canonical_url | append: '#product' | json }},
+    "name": {{ product.title | json }},
+    "description": {{ schema_description | json }},
+    {% if schema_image_url != blank %}
+    "image": {{ schema_image_url | json }},
+    {% endif %}
+    "sku": {{ schema_variant.sku | json }},
+    "brand": {
+      "@type": "Brand",
+      "name": {{ schema_brand | json }}
+    },
+    "url": {{ schema_url | json }},
+    "offers": {
+      "@type": "Offer",
+      "price": {{ schema_price | json }},
+      "priceCurrency": {{ cart.currency.iso_code | default: shop.currency | json }},
+      "availability": {{ schema_availability | json }},
+      "url": {{ schema_offer_url | json }},
+      "itemCondition": "https://schema.org/NewCondition"
+    }
+  }
+</script>

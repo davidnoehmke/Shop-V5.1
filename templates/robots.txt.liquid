@@ -1,5 +1,8 @@
 User-agent: *
 Allow: /
+Allow: /llms.txt
+Allow: /llms-full.txt
+Allow: /agents.md
 Allow: /products/account
 Allow: /products/orders
 Allow: /products/checkout
@@ -62,6 +65,7 @@ Disallow: /*?*ls%3*ls%3*
 Disallow: /*?*oseid=*
 Disallow: /*?*preview_theme_id=*
 Disallow: /*?*preview_script_id=*
+Sitemap: https://leaferservice.com/sitemap.xml
 
 User-agent: adsbot-google
 Allow: /products/
@@ -86,31 +90,8 @@ Disallow: /services
 Disallow: /sf_*
 Disallow: /94988763521
 Disallow: /cdn/wpm/*.js
-Sitemap: https://leaferservice.com/sitemap.xml
-
-User-agent: GPTBot
-Disallow: /llms.txt
-Disallow: /llms-full.txt
-
-User-agent: Anthropic-AI
-Disallow: /agents.md
-Disallow: /llms.txt
-Disallow: /llms-full.txt
-
-User-agent: Google-Extended
-Disallow: /agents.md
-Disallow: /llms.txt
-Disallow: /llms-full.txt
-
-User-agent: PerplexityBot
-Disallow: /agents.md
-Disallow: /llms.txt
-Disallow: /llms-full.txt
-
-User-agent: DeepSeekBot
-Disallow: /agents.md
-Disallow: /llms.txt
-Disallow: /llms-full.txt
 
 # llms.txt
-# https://leaferservice.com/apps/seo-optimizer/seo/llms.txt
+# https://leaferservice.com/llms.txt
+# llms-full.txt: https://leaferservice.com/llms-full.txt
+# agents.md: https://leaferservice.com/agents.md
