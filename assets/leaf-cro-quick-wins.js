@@ -12,7 +12,8 @@
       const value = walker.currentNode.nodeValue || '';
       if (!value.includes(PLACEHOLDER)) continue;
       const host = walker.currentNode.parentElement;
-      if (host) hosts.add(host);
+      if (!host || host.closest('script, style, noscript, template')) continue;
+      hosts.add(host);
     }
 
     hosts.forEach((host) => {
@@ -22,18 +23,17 @@
     });
   };
 
-  const restoreTranslatedPoints = (root = document.body) => {
-    if (!root?.querySelectorAll) return;
-    root.querySelectorAll('[data-leaf-untranslated-points]').forEach((node) => {
+  const restoreTranslatedPoints = () => {
+    document.querySelectorAll('[data-leaf-untranslated-points]').forEach((node) => {
       if ((node.textContent || '').includes(PLACEHOLDER)) return;
       node.removeAttribute('data-leaf-untranslated-points');
       node.removeAttribute('hidden');
     });
   };
 
-  const syncPointsGuard = (root = document.body) => {
-    restoreTranslatedPoints(root);
-    hideUntranslatedPoints(root);
+  const syncPointsGuard = () => {
+    restoreTranslatedPoints();
+    hideUntranslatedPoints(document.body);
   };
 
   const bindChristmasHint = () => {
@@ -63,19 +63,8 @@
     syncPointsGuard();
     bindChristmasHint();
 
-    const observer = new MutationObserver((records) => {
-      for (const record of records) {
-        record.addedNodes.forEach((node) => {
-          if (node.nodeType === Node.TEXT_NODE && (node.nodeValue || '').includes(PLACEHOLDER)) {
-            syncPointsGuard(node.parentElement || document.body);
-          } else if (node.nodeType === Node.ELEMENT_NODE) {
-            syncPointsGuard(node);
-          }
-        });
-        if (record.type === 'characterData' && (record.target.nodeValue || '').includes(PLACEHOLDER) === false) {
-          syncPointsGuard(record.target.parentElement || document.body);
-        }
-      }
+    const observer = new MutationObserver(() => {
+      syncPointsGuard();
     });
 
     observer.observe(document.body, { childList: true, subtree: true, characterData: true });

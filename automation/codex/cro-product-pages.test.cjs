@@ -52,6 +52,10 @@ test('loyalty placeholder guard and date-gated Christmas cart hint stay defensiv
   assert.match(layout, /leaf-cro-quick-wins\.js/);
   assert.match(guard, /\{points\}/);
   assert.match(guard, /data-leaf-untranslated-points/);
+  assert.match(guard, /document\.querySelectorAll\('\[data-leaf-untranslated-points\]'\)/);
+  assert.match(guard, /characterData: true/);
+  assert.match(guard, /syncPointsGuard\(\);/);
+  assert.match(guard, /script, style, noscript, template/);
   assert.match(hint, /2026-12-24/);
   assert.match(hint, /2026-12-26/);
   assert.match(hint, /cart\.christmas_hint/);
