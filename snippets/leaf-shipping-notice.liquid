@@ -9,7 +9,7 @@ Renders processing and transit information with product-specific exceptions.
   if description_text contains 'bestellartikel' or description_text contains 'project/order' or description_text contains 'special-order item'
     assign special_order = true
   endif
-  assign shipping_policy_url = shop.shipping_policy.url | default: '/policies/shipping-policy'
+  assign shipping_policy_url = '/pages/versandrichtlinie'
 %}
 <div class="leaf-shipping-notice">
   {% if cart_mode %}

@@ -36,7 +36,9 @@ test('product buy boxes and cart expose shipping costs, payment icons and expres
   assert.match(cart, /render 'leaf-christmas-cart-hint'/);
   assert.match(footer, /render 'leaf-payment-icons'/);
   assert.match(shipping, /shipping_notice\.cost/);
-  assert.match(shipping, /\/policies\/shipping-policy/);
+  assert.match(shipping, /assign shipping_policy_url = '\/pages\/versandrichtlinie'/);
+  assert.match(shipping, /render 'leaf-localized-url', url: shipping_policy_url/);
+  assert.doesNotMatch(shipping, /shop\.shipping_policy\.url|\/policies\/shipping-policy/);
   assert.match(icons, /shop\.enabled_payment_types/);
   assert.match(icons, /payment_type_svg_tag/);
 });
@@ -59,10 +61,8 @@ test('loyalty placeholder guard and date-gated Christmas cart hint stay defensiv
   assert.match(hint, /2026-12-24/);
   assert.match(hint, /2026-12-26/);
   assert.match(hint, /cart\.christmas_hint/);
-  assert.match(de.shipping_notice.cost, /2,99 €/);
-  assert.match(de.shipping_notice.cost, /4,99 €/);
-  assert.match(en.shipping_notice.cost, /€2\.99/);
-  assert.match(en.shipping_notice.cost, /€4\.99/);
+  assert.equal(de.shipping_notice.cost, 'Versandkosten richten sich nach Lieferland und Versandgewicht. Die Preise für deinen Warenkorb werden vor dem Kauf im Checkout angezeigt.');
+  assert.equal(en.shipping_notice.cost, 'Shipping costs depend on the destination and shipping weight. The shipping costs for your cart are shown at checkout before you purchase.');
   assert.match(de.cart.christmas_hint, /WEIHNACHTEN20/);
   assert.equal(de.product.trust.shipping.includes('Arnsberg'), true);
   assert.equal(en.product.trust.payment.toLowerCase().includes('shopify'), true);
