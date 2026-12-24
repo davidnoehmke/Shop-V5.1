@@ -13,10 +13,9 @@
   "sections": {
     "announcement": {
       "type": "announcement-bar",
-      "disabled": true,
       "settings": {
-        "text": "20% Eröffnungsrabatt Code: growersplace2be2026",
-        "link": "shopify://collections/all"
+        "text": "Frohe Weihnachten! Vom 24. bis 26. Dezember haben wir Betriebsschluss. Bestellungen können wie gewohnt aufgegeben werden – bearbeitet und verschickt werden sie ab Montag, 28. Dezember.",
+        "link": ""
       }
     },
     "header": {
