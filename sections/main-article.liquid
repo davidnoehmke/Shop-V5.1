@@ -480,3 +480,17 @@
   ]
 }
 {% endschema %}
+
+<script>
+  (() => {
+    if (!document.querySelector('section.leafer-advisor')) return;
+    const stylesheet = document.createElement('link');
+    stylesheet.rel = 'stylesheet';
+    stylesheet.href = {{ 'leaf-leafer-advisor.css' | asset_url | json }};
+    document.head.appendChild(stylesheet);
+    const script = document.createElement('script');
+    script.src = {{ 'leaf-leafer-advisor.js' | asset_url | json }};
+    script.defer = true;
+    document.head.appendChild(script);
+  })();
+</script>

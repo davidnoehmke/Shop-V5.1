@@ -32,11 +32,14 @@ test('homepage Organization JSON-LD emits brand slogan and short description fal
   const theme = read('layout/theme.liquid');
   const booster = read('snippets/booster-seo.liquid');
 
-  assert.match(theme, /render 'leaf-brand-identity', output: 'slogan'/);
-  assert.match(theme, /render 'leaf-brand-identity', output: 'description'/);
-  assert.match(theme, /"slogan": \{\{ leaf_brand_slogan \| json \}\}/);
-  assert.match(theme, /"description": \{\{ leaf_brand_description \| json \}\}/);
+  const organization = read('snippets/leaf-organization-schema.liquid');
+  assert.match(theme, /render 'leaf-organization-schema'/);
+  assert.match(organization, /render 'leaf-brand-identity', output: 'slogan'/);
+  assert.match(organization, /render 'leaf-brand-identity', output: 'description'/);
+  assert.match(organization, /"slogan": \{\{ leaf_brand_slogan \| json \}\}/);
+  assert.match(organization, /"description": \{\{ leaf_brand_description \| json \}\}/);
   assert.doesNotMatch(theme, /"description": \{\{ shop\.description \| json \}\}/);
+  assert.doesNotMatch(organization, /"description": \{\{ shop\.description \| json \}\}/);
 
   assert.match(booster, /render 'leaf-brand-identity', output: 'slogan'/);
   assert.match(booster, /render 'leaf-brand-identity', output: 'description'/);

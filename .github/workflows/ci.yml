@@ -513,7 +513,15 @@ jobs:
         run: |
           for file in automation/codex/*.cjs; do node --check "$file"; done
       - name: Run policy and delivery unit tests
-        run: node --test automation/codex/*.test.cjs automation/nature-learning/*.test.mjs
+        run: node --test automation/codex/*.test.cjs automation/nature-learning/*.test.mjs tests/*.test.mjs
+      - name: Typecheck and verify compiled LeaferAdvisor assets
+        working-directory: apps/leafer-advisor
+        run: |
+          set -euo pipefail
+          npm ci
+          npm run typecheck
+          npm test
+          npm run check
       - name: Validate workflow syntax and expressions
         run: go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12 -color
 
