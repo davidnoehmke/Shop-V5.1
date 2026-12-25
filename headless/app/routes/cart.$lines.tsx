@@ -1,5 +1,6 @@
 import {redirect} from 'react-router';
 import type {Route} from './+types/cart.$lines';
+import {resolveCommerceAdapter} from '~/lib/commerce/adapter';
 
 /**
  * Automatically creates a new cart based on the URL and redirects straight to checkout.
@@ -58,6 +59,9 @@ export async function loader({request, context, params}: Route.LoaderArgs) {
   const headers = cart.setCartId(cartResult.id);
 
   // redirect to checkout
+  if (resolveCommerceAdapter(context.env.COMMERCE_ADAPTER) === 'stripe') {
+    return redirect('/checkout', {headers});
+  }
   if (cartResult.checkoutUrl) {
     return redirect(cartResult.checkoutUrl, {headers});
   } else {

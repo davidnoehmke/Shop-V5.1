@@ -24,6 +24,7 @@ import enterpriseMobileStyles from '~/styles/enterprise-mobile.css?url';
 import {PageLayout} from './components/PageLayout';
 import {LeafAssistant} from './components/LeafAssistant';
 import {conversationPath} from './lib/assistant-conversation';
+import {resolveCommerceAdapter} from './lib/commerce/adapter';
 
 export type RootLoader = typeof loader;
 
@@ -96,6 +97,7 @@ export async function loader(args: Route.LoaderArgs) {
     naturePath: path,
     ...criticalData,
     publicStoreDomain: env.PUBLIC_STORE_DOMAIN,
+    commerceAdapter: resolveCommerceAdapter(env.COMMERCE_ADAPTER),
     shop: getShopAnalytics({
       storefront,
       publicStorefrontId: env.PUBLIC_STOREFRONT_ID,
