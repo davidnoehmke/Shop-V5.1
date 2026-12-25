@@ -14,6 +14,9 @@ import {ProductForm} from '~/components/ProductForm';
 import {Breadcrumbs} from '~/components/Breadcrumbs';
 import {variantGid} from '~/lib/pilot-guards';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
+import {PRODUCT_QUERY, PILOT_VARIANT_QUERY} from '~/lib/product-queries';
+import {hasDistinctProductTranslation, productSeoTags} from '~/lib/product-locale';
+import {readProductLanguage} from '~/lib/product-language.server';
 
 export const meta: Route.MetaFunction = ({data}) => {
   const product = data?.product;
@@ -29,10 +32,13 @@ export const meta: Route.MetaFunction = ({data}) => {
           },
         ]
       : []),
-    {
-      rel: 'canonical',
-      href: `/products/${product?.handle}`,
-    },
+    ...(product ? productSeoTags({
+      locale: 'de',
+      handle: product.handle,
+      primaryHandle: product.handle,
+      englishHandle: data?.englishHandle,
+      verifiedEnglish: Boolean(data?.englishHandle),
+    }) : []),
   ];
 };
 
@@ -70,7 +76,11 @@ async function loadCriticalData({context, params, request}: Route.LoaderArgs) {
 
   redirectIfHandleIsLocalized(request, {handle, data: product});
 
-  return {product};
+  const english = await readProductLanguage(context, product.id, 'EN');
+  const englishHandle = hasDistinctProductTranslation(english, product) ||
+    (english?.id === product.id && english?.handle === 'venso-sunlite-xl-25w-led-pflanzenlampe')
+    ? english?.handle : null;
+  return {product, englishHandle};
 }
 
 function loadDeferredData(_args: Route.LoaderArgs) {
@@ -193,114 +203,3 @@ export default function Product() {
     </div>
   );
 }
-
-const PRODUCT_VARIANT_FRAGMENT = `#graphql
-  fragment ProductVariant on ProductVariant {
-    availableForSale
-    compareAtPrice {
-      amount
-      currencyCode
-    }
-    id
-    image {
-      __typename
-      id
-      url
-      altText
-      width
-      height
-    }
-    price {
-      amount
-      currencyCode
-    }
-    product {
-      title
-      handle
-    }
-    selectedOptions {
-      name
-      value
-    }
-    sku
-    title
-    unitPrice {
-      amount
-      currencyCode
-    }
-  }
-` as const;
-
-const PRODUCT_FRAGMENT = `#graphql
-  fragment Product on Product {
-    id
-    title
-    vendor
-    productType
-    handle
-    descriptionHtml
-    description
-    featuredImage { id url altText width height }
-    collections(first: 1) {
-      nodes {
-        id
-        title
-        handle
-      }
-    }
-    encodedVariantExistence
-    encodedVariantAvailability
-    options {
-      name
-      optionValues {
-        name
-        firstSelectableVariant {
-          ...ProductVariant
-        }
-        swatch {
-          color
-          image {
-            previewImage {
-              url
-            }
-          }
-        }
-      }
-    }
-    selectedOrFirstAvailableVariant(selectedOptions: $selectedOptions, ignoreUnknownOptions: true, caseInsensitiveMatch: true) {
-      ...ProductVariant
-    }
-    adjacentVariants (selectedOptions: $selectedOptions) {
-      ...ProductVariant
-    }
-    seo {
-      description
-      title
-    }
-  }
-  ${PRODUCT_VARIANT_FRAGMENT}
-` as const;
-
-const PRODUCT_QUERY = `#graphql
-  query Product(
-    $country: CountryCode
-    $handle: String!
-    $language: LanguageCode
-    $selectedOptions: [SelectedOptionInput!]!
-  ) @inContext(country: $country, language: $language) {
-    product(handle: $handle) {
-      ...Product
-    }
-  }
-  ${PRODUCT_FRAGMENT}
-` as const;
-
-
-const PILOT_VARIANT_QUERY = `#graphql
-  query PilotVariant($id: ID!, $country: CountryCode, $language: LanguageCode)
-  @inContext(country: $country, language: $language) {
-    node(id: $id) {
-      ... on ProductVariant { id selectedOptions { name value } product { handle } }
-    }
-  }
-` as const;

@@ -1,5 +1,5 @@
 export type BlogLocale = 'de' | 'en';
-export const BLOG_ORIGIN = 'https://www.leaferservice.com';
+export const BLOG_ORIGIN = 'https://leaferservice.com';
 
 export function blogIndexPath(locale: BlogLocale): string {
   return (locale === 'en' ? '/en' : '') + '/blogs';
@@ -43,7 +43,7 @@ export function blogArticleMeta(
   const heading = (article.seo?.title || article.title).replace(/\s*[|·–—-]\s*LEAFerservice\s*$/i, '').trim();
   const tags: Array<Record<string, unknown>> = [
     {title: heading + ' | LEAFerservice'},
-    {rel: 'canonical', href: canonical},
+    {tagName: 'link', rel: 'canonical', href: canonical},
     {property: 'og:type', content: 'article'},
     {property: 'og:title', content: heading},
     {property: 'og:url', content: canonical},

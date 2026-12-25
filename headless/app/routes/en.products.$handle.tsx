@@ -13,6 +13,9 @@ import {ProductPrice} from '~/components/ProductPrice';
 import {ProductImage} from '~/components/ProductImage';
 import {ProductForm} from '~/components/ProductForm';
 import {variantGid} from '~/lib/pilot-guards';
+import {redirectIfHandleIsLocalized} from '~/lib/redirect';
+import {hasDistinctProductTranslation, productCanonical, productSeoTags} from '~/lib/product-locale';
+import {readProductLanguage} from '~/lib/product-language.server';
 
 const SUNLITE_XL_HANDLE = 'venso-sunlite-xl-25w-led-pflanzenlampe';
 const VENSO_SOURCE =
@@ -49,10 +52,13 @@ export const meta: Route.MetaFunction = ({data}) => {
     ...(description
       ? [{name: 'description', content: description.slice(0, 155)}]
       : []),
-    {
-      rel: 'canonical',
-      href: `/en/products/${product?.handle ?? ''}`,
-    },
+    ...(product ? productSeoTags({
+      locale: 'en',
+      handle: product.handle,
+      primaryHandle: data?.primaryHandle,
+      englishHandle: product.handle,
+      verifiedEnglish: data?.verifiedEnglish,
+    }) : []),
   ];
 };
 
@@ -85,13 +91,18 @@ export async function loader(args: Route.LoaderArgs) {
   ]);
 
   if (!product?.id) throw new Response(null, {status: 404});
+  redirectIfHandleIsLocalized(request, {handle, data: product});
+  const primary = await readProductLanguage(context, product.id, 'DE');
+  const verifiedEnglish = Boolean(primary && (
+    product.handle === SUNLITE_XL_HANDLE || hasDistinctProductTranslation(product, primary)
+  ));
 
   const relatedArticles = rankArticles(
     articleResult.articles.nodes,
     product.tags ?? [],
   ).slice(0, 3);
 
-  return {product, relatedArticles};
+  return {product, relatedArticles, primaryHandle: primary?.handle, verifiedEnglish};
 }
 
 function rankArticles(
@@ -179,7 +190,7 @@ export default function EnglishProduct() {
               availability: selectedVariant.availableForSale
                 ? 'https://schema.org/InStock'
                 : 'https://schema.org/OutOfStock',
-              url: `/en/products/${product.handle}`,
+              url: productCanonical('en', product.handle),
             }
           : undefined,
       }

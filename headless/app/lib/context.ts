@@ -1,5 +1,6 @@
 import {createHydrogenContext} from '@shopify/hydrogen';
 import {AppSession} from '~/lib/session';
+import {storefrontRouteLocale} from '~/lib/product-locale';
 import {CART_QUERY_FRAGMENT} from '~/lib/fragments';
 import type {CartApiQueryFragment} from 'storefrontapi.generated';
 
@@ -14,9 +15,9 @@ declare global {
 
 function storefrontLocale(request: Request) {
   const {pathname} = new URL(request.url);
-  const englishPath = pathname === '/en' || pathname.startsWith('/en/');
+  const locale = storefrontRouteLocale(pathname);
   return {
-    language: englishPath ? ('EN' as const) : ('DE' as const),
+    language: locale === 'fr' ? ('FR' as const) : locale === 'en' ? ('EN' as const) : ('DE' as const),
     country: 'DE' as const,
   };
 }
