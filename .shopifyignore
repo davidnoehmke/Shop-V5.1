@@ -1,8 +1,11 @@
 # Repository documentation and automation are not theme assets.
 README.md
 LICENSE
+AGENTS.md
+DESIGN.md
 docs/
 automation/
+tests/
 .gitignore
 .theme-check.yml
 .shopifyignore
@@ -12,3 +15,9 @@ headless/
 
 # Standalone Nuxt applications are not Shopify theme assets.
 apps/
+
+# Supabase SSOT sources are not theme assets.
+supabase/
+
+# GitHub workflows and repository metadata are not theme assets.
+.github/
