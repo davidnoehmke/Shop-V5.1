@@ -60,6 +60,19 @@ function imageUrl(image: SchemaImage): string | undefined {
   }
 }
 
+export function productCanonical(handle: string, locale: 'de' | 'en'): string {
+  return new URL(`${locale === 'en' ? '/en' : ''}/products/${handle}`, 'https://leaferservice.com').href;
+}
+
+export function productCanonicalLink(handle: string | null | undefined, locale: 'de' | 'en') {
+  return handle ? [{tagName: 'link' as const, rel: 'canonical', href: productCanonical(handle, locale)}] : [];
+}
+
+export function productSeoTitle(title: string): string {
+  const clean = title.trim().replace(/(?:\s*\|\s*LEAFerservice)+$/i, '').trim();
+  return `${clean || 'Produkt'} | LEAFerservice`;
+}
+
 export function buildProductSchema(
   product: SchemaProduct,
   variant: SchemaVariant | null | undefined,
@@ -68,7 +81,7 @@ export function buildProductSchema(
   review: ProductReviewSummary | null = null,
 ) {
   // Keep the established public canonical product route, never use a preview deployment origin.
-  const canonical = new URL(`${locale === 'en' ? '/en' : ''}/products/${product.handle}`, 'https://leaferservice.com').href;
+  const canonical = productCanonical(product.handle, locale);
   const image = imageUrl(variant?.image) ?? imageUrl(product.featuredImage);
   const vendor = product.vendor?.trim();
   const amount = numeric(variant?.price.amount);
