@@ -13,7 +13,7 @@ import {ProductPrice} from '~/components/ProductPrice';
 import {ProductImage} from '~/components/ProductImage';
 import {ProductForm} from '~/components/ProductForm';
 import {variantGid} from '~/lib/pilot-guards';
-import {buildProductSchema, serializeProductSchema} from '~/lib/product-schema';
+import {buildProductSchema, productCanonicalLink, productSeoTitle, serializeProductSchema} from '~/lib/product-schema';
 import {loadProductReviewSummary} from '~/lib/product-review.server';
 
 const SUNLITE_XL_HANDLE = 'venso-sunlite-xl-25w-led-pflanzenlampe';
@@ -40,7 +40,7 @@ export const meta: Route.MetaFunction = ({data}) => {
   const title =
     product?.handle === SUNLITE_XL_HANDLE
       ? '25W grow light for large houseplants | Venso SUNLiTE XL'
-      : `${product?.seo?.title || product?.title || 'Product'} | LEAFerservice`;
+      : productSeoTitle(product?.seo?.title || product?.title || 'Product');
   const description =
     product?.handle === SUNLITE_XL_HANDLE
       ? 'Venso SUNLiTE XL 25W grow light for large houseplants: telescopic pot-mounted design, full-spectrum technical data, winter-light guidance and related plant-lighting advice.'
@@ -51,7 +51,7 @@ export const meta: Route.MetaFunction = ({data}) => {
     ...(description
       ? [{name: 'description', content: description.slice(0, 155)}]
       : []),
-    ...(product?.handle ? [{rel: 'canonical', href: `/en/products/${product.handle}`}] : []),
+    ...productCanonicalLink(product?.handle, 'en'),
   ];
 };
 
