@@ -16,6 +16,10 @@ export const meta: Route.MetaFunction = () => [
   {property: 'og:title', content: 'LED Grow Lights for Houseplants | LEAFerservice'},
   {property: 'og:description', content: 'Find LED grow lights for dark rooms, large Monstera and plant shelves. Compare VENSO, SANSI and other brands, and choose suitable potting mixes.'},
   {property: 'og:type', content: 'website'},
+  {tagName: 'link', rel: 'canonical', href: 'https://leaferservice.com/en'},
+  {tagName: 'link', rel: 'alternate', hrefLang: 'de', href: 'https://leaferservice.com/'},
+  {tagName: 'link', rel: 'alternate', hrefLang: 'en', href: 'https://leaferservice.com/en'},
+  {tagName: 'link', rel: 'alternate', hrefLang: 'x-default', href: 'https://leaferservice.com/'},
 ];
 export default function EnglishHome() {
   const {lightingProducts} = useLoaderData<typeof loader>();

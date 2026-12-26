@@ -13,6 +13,10 @@ export const meta: Route.MetaFunction = () => [
   {property: 'og:title', content: 'LED-Pflanzenlampen für Zimmerpflanzen | LEAFerservice'},
   {property: 'og:description', content: 'LED-Pflanzenlampen für dunkle Räume, große Monstera und Pflanzenregale. VENSO, SANSI und weitere Marken vergleichen, passende Substrate entdecken.'},
   {property: 'og:type', content: 'website'},
+  {tagName: 'link', rel: 'canonical', href: 'https://leaferservice.com/'},
+  {tagName: 'link', rel: 'alternate', hrefLang: 'de', href: 'https://leaferservice.com/'},
+  {tagName: 'link', rel: 'alternate', hrefLang: 'en', href: 'https://leaferservice.com/en'},
+  {tagName: 'link', rel: 'alternate', hrefLang: 'x-default', href: 'https://leaferservice.com/'},
 ];
 export const links: Route.LinksFunction = () => [{rel: 'stylesheet', href: entryStyles}];
 
