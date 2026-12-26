@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {readFileSync} from 'node:fs';
-import {buildProductSchema, parseProductReview, serializeProductSchema} from '../app/lib/product-schema.ts';
+import {buildProductSchema, parseProductReview, productCanonicalLink, productSeoTitle, serializeProductSchema} from '../app/lib/product-schema.ts';
 
 const rating = (value='5.0', scale_min='1.0',scale_max='5.0') => ({value: JSON.stringify({value,scale_min,scale_max})});
 const count = value => ({value: String(value)});
@@ -61,6 +61,17 @@ test('generic products use their own vendor, actual market price and stock; unkn
   const missing=buildProductSchema({...sansi,vendor:' '},variant,'en');
   assert.equal('brand' in missing,false);
 });
+test('canonical renders as a real link descriptor and uses the same absolute URL as JSON-LD',()=>{
+  for (const locale of ['de','en']) {
+    assert.deepEqual(productCanonicalLink(product.handle,locale),[{tagName:'link',rel:'canonical',href:buildProductSchema(product,variant,locale).url}]);
+    assert.deepEqual(productCanonicalLink(undefined,locale),[]);
+  }
+});
+test('existing SEO titles do not repeat the store suffix',()=>{
+  assert.equal(productSeoTitle('GELI Einsatz für Palido | LEAFerservice'),'GELI Einsatz für Palido | LEAFerservice');
+  assert.equal(productSeoTitle('GELI Einsatz | LEAFerservice | LEAFerservice'),'GELI Einsatz | LEAFerservice');
+  assert.equal(productSeoTitle('SANSI BR30'),'SANSI BR30 | LEAFerservice');
+});
 test('invalid offer data does not generate false price or stock',()=>{
   assert.equal('offers' in buildProductSchema(product,{...variant,price:{amount:'NaN',currencyCode:'EUR'}},'de'),false);
   assert.equal('offers' in buildProductSchema(product,undefined,'en'),false);
@@ -79,6 +90,8 @@ test('both product routes render shared schema exactly once and display the same
     assert.match(route,/serializeProductSchema\(jsonLd\)/);
     assert.match(route,/loadProductReviewSummary\(context, handle\)/);
     assert.match(route,/review\.reviewCount/);
+    assert.match(route,/productCanonicalLink\(product\?\.handle, '(de|en)'\)/);
+    assert.match(route,/productSeoTitle\(/);
     assert.doesNotMatch(route,/href:\s*\`[^\`]*\$\{product\?\.handle/);
   }
   const route=readFileSync(new URL('../app/routes/en.products.$handle.tsx',import.meta.url),'utf8');
