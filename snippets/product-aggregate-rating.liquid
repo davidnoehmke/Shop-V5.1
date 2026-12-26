@@ -1,0 +1,32 @@
+{% comment %}One product-specific aggregate. Prefer Shopify's typed review rating; use Loox only if that source is absent or invalid. Never add counts together.{% endcomment %}
+{% liquid
+  assign aggregate = product.metafields.reviews.rating.value
+  assign rating_count = product.metafields.reviews.rating_count.value | default: 0 | plus: 0
+  assign rating_value = aggregate.rating | default: 0 | plus: 0
+  assign rating_min = aggregate.scale_min | default: 0 | plus: 0
+  assign rating_max = aggregate.scale_max | default: 0 | plus: 0
+  assign rating_valid = false
+  if rating_count > 0 and rating_min < rating_max and rating_value >= rating_min and rating_value <= rating_max
+    if aggregate.rating != blank and aggregate.scale_min != blank and aggregate.scale_max != blank
+      assign rating_valid = true
+    endif
+  endif
+  unless rating_valid
+    assign rating_count = product.metafields.loox.num_reviews.value | default: 0 | plus: 0
+    assign rating_value = product.metafields.loox.avg_rating.value | default: 0 | plus: 0
+    assign rating_min = 1
+    assign rating_max = 5
+    if rating_count > 0 and rating_value >= rating_min and rating_value <= rating_max
+      assign rating_valid = true
+    endif
+  endunless
+%}
+{%- if rating_valid -%}
+,"aggregateRating": {
+  "@type": "AggregateRating",
+  "ratingValue": {{ rating_value | json }},
+  "reviewCount": {{ rating_count | json }},
+  "bestRating": {{ rating_max | json }},
+  "worstRating": {{ rating_min | json }}
+}
+{%- endif -%}
