@@ -14,13 +14,15 @@ import {ProductForm} from '~/components/ProductForm';
 import {Breadcrumbs} from '~/components/Breadcrumbs';
 import {variantGid} from '~/lib/pilot-guards';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
+import {buildProductSchema, productCanonicalLink, productSeoTitle, serializeProductSchema} from '~/lib/product-schema';
+import {loadProductReviewSummary} from '~/lib/product-review.server';
 
 export const meta: Route.MetaFunction = ({data}) => {
   const product = data?.product;
   const description = product?.seo?.description || product?.description;
 
   return [
-    {title: `${product?.seo?.title || product?.title || 'Produkt'} | LEAFerservice`},
+    {title: productSeoTitle(product?.seo?.title || product?.title || 'Produkt')},
     ...(description
       ? [
           {
@@ -29,10 +31,7 @@ export const meta: Route.MetaFunction = ({data}) => {
           },
         ]
       : []),
-    {
-      rel: 'canonical',
-      href: `/products/${product?.handle}`,
-    },
+    ...productCanonicalLink(product?.handle, 'de'),
   ];
 };
 
@@ -60,9 +59,10 @@ async function loadCriticalData({context, params, request}: Route.LoaderArgs) {
     }
     selectedOptions = node.selectedOptions;
   }
-  const {product} = await storefront.query(PRODUCT_QUERY, {
-    variables: {handle, selectedOptions},
-  });
+  const [{product}, review] = await Promise.all([
+    storefront.query(PRODUCT_QUERY, {variables: {handle, selectedOptions}}),
+    loadProductReviewSummary(context, handle),
+  ]);
 
   if (!product?.id) {
     throw new Response(null, {status: 404});
@@ -70,7 +70,7 @@ async function loadCriticalData({context, params, request}: Route.LoaderArgs) {
 
   redirectIfHandleIsLocalized(request, {handle, data: product});
 
-  return {product};
+  return {product, review};
 }
 
 function loadDeferredData(_args: Route.LoaderArgs) {
@@ -78,7 +78,7 @@ function loadDeferredData(_args: Route.LoaderArgs) {
 }
 
 export default function Product() {
-  const {product} = useLoaderData<typeof loader>();
+  const {product, review} = useLoaderData<typeof loader>();
 
   const selectedVariant = useOptimisticVariant(
     product.selectedOrFirstAvailableVariant,
@@ -92,6 +92,7 @@ export default function Product() {
     selectedOrFirstAvailableVariant: selectedVariant,
   });
 
+  const jsonLd = buildProductSchema(product, selectedVariant, 'de', product.title, review);
   const collection = product.collections.nodes[0] ?? null;
   const eyebrow = [product.vendor, product.productType]
     .filter(Boolean)
@@ -99,6 +100,7 @@ export default function Product() {
 
   return (
     <div className="page-shell product-page">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{__html: serializeProductSchema(jsonLd)}} />
       <Breadcrumbs
         items={[
           {label: 'Start', to: '/'},
@@ -123,6 +125,7 @@ export default function Product() {
         <div className="product-main">
           {eyebrow ? <p className="page-eyebrow">{eyebrow}</p> : null}
           <h1>{product.title}</h1>
+          {review ? <p>{review.ratingValue.toLocaleString('de-DE')} / {review.bestRating.toLocaleString('de-DE')} · {review.reviewCount} {review.reviewCount === 1 ? 'Bewertung' : 'Bewertungen'}</p> : null}
           {product.description ? <p className="leaf-product-lead">{product.description.length>245 ? product.description.slice(0,242).trimEnd()+'…' : product.description}</p> : null}
 
           <div className="product-price-block">
