@@ -14,7 +14,7 @@ import {ProductForm} from '~/components/ProductForm';
 import {Breadcrumbs} from '~/components/Breadcrumbs';
 import {variantGid} from '~/lib/pilot-guards';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
-import {buildProductSchema, serializeProductSchema} from '~/lib/product-schema';
+import {buildProductSchema, productCanonicalLink, productSeoTitle, serializeProductSchema} from '~/lib/product-schema';
 import {loadProductReviewSummary} from '~/lib/product-review.server';
 
 export const meta: Route.MetaFunction = ({data}) => {
@@ -22,7 +22,7 @@ export const meta: Route.MetaFunction = ({data}) => {
   const description = product?.seo?.description || product?.description;
 
   return [
-    {title: `${product?.seo?.title || product?.title || 'Produkt'} | LEAFerservice`},
+    {title: productSeoTitle(product?.seo?.title || product?.title || 'Produkt')},
     ...(description
       ? [
           {
@@ -31,7 +31,7 @@ export const meta: Route.MetaFunction = ({data}) => {
           },
         ]
       : []),
-    ...(product?.handle ? [{rel: 'canonical', href: `/products/${product.handle}`}] : []),
+    ...productCanonicalLink(product?.handle, 'de'),
   ];
 };
 
