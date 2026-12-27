@@ -13,6 +13,7 @@
   "sections": {
     "announcement": {
       "type": "announcement-bar",
+      "disabled": true,
       "settings": {
         "text": "Frohe Weihnachten! Vom 24. bis 26. Dezember haben wir Betriebsschluss. Bestellungen können wie gewohnt aufgegeben werden – bearbeitet und verschickt werden sie ab Montag, 28. Dezember.",
         "link": ""
