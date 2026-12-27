@@ -25,6 +25,7 @@ import {PageLayout} from './components/PageLayout';
 import {LeafAssistant} from './components/LeafAssistant';
 import {conversationPath} from './lib/assistant-conversation';
 import {resolveCommerceAdapter} from './lib/commerce/adapter';
+import {SpeedInsights} from '@vercel/speed-insights/react';
 
 export type RootLoader = typeof loader;
 
@@ -180,6 +181,7 @@ export function Layout({children}: {children?: React.ReactNode}) {
       </head>
       <body>
         {children}
+        <SpeedInsights />
         <ScrollRestoration nonce={nonce} />
         <Scripts nonce={nonce} />
       </body>

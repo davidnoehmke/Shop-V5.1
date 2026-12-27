@@ -595,6 +595,19 @@ export type PlantPhotoProductsQuery = {
   };
 };
 
+export type ProductReviewSummaryQueryVariables = StorefrontAPI.Exact<{
+  handle: StorefrontAPI.Scalars['String']['input'];
+  country?: StorefrontAPI.InputMaybe<StorefrontAPI.CountryCode>;
+  language?: StorefrontAPI.InputMaybe<StorefrontAPI.LanguageCode>;
+}>;
+
+export type ProductReviewSummaryQuery = {
+  product?: StorefrontAPI.Maybe<{
+    reviewRating?: StorefrontAPI.Maybe<Pick<StorefrontAPI.Metafield, 'value'>>;
+    reviewCount?: StorefrontAPI.Maybe<Pick<StorefrontAPI.Metafield, 'value'>>;
+  }>;
+};
+
 export type ArticleQueryVariables = StorefrontAPI.Exact<{
   articleHandle: StorefrontAPI.Scalars['String']['input'];
   blogHandle: StorefrontAPI.Scalars['String']['input'];
@@ -2400,6 +2413,10 @@ interface GeneratedQueryTypes {
   '#graphql\n  query PlantPhotoProducts($query: String!, $language: LanguageCode!)\n  @inContext(country: DE, language: $language) {\n    products(first: 12, query: $query) {\n      nodes {\n        id handle title availableForSale\n        featuredImage { url altText }\n        priceRange { minVariantPrice { amount currencyCode } }\n      }\n    }\n  }\n': {
     return: PlantPhotoProductsQuery;
     variables: PlantPhotoProductsQueryVariables;
+  };
+  '#graphql\n  query ProductReviewSummary($handle: String!, $country: CountryCode, $language: LanguageCode)\n  @inContext(country: $country, language: $language) {\n    product(handle: $handle) {\n      reviewRating: metafield(namespace: "reviews", key: "rating") { value }\n      reviewCount: metafield(namespace: "reviews", key: "rating_count") { value }\n    }\n  }\n': {
+    return: ProductReviewSummaryQuery;
+    variables: ProductReviewSummaryQueryVariables;
   };
   '#graphql\n  query Article(\n    $articleHandle: String!\n    $blogHandle: String!\n    $country: CountryCode\n    $language: LanguageCode\n  ) @inContext(language: $language, country: $country) {\n    blog(handle: $blogHandle) {\n      handle\n      articleByHandle(handle: $articleHandle) {\n        handle\n        title\n        contentHtml\n        excerpt\n        publishedAt\n        author: authorV2 {\n          name\n        }\n        image {\n          id\n          altText\n          url\n          width\n          height\n        }\n        seo {\n          description\n          title\n        }\n      }\n    }\n  }\n': {
     return: ArticleQuery;
