@@ -382,6 +382,27 @@ button.reset:hover:not(:has(> *)) {
   align-items: center;
   display: flex;
 }
+
+.checkout-status {
+  max-width: 40rem;
+  padding: 2rem 0 3rem;
+}
+
+.checkout-status h1 {
+  margin-bottom: 0.75rem;
+}
+
+.checkout-status p {
+  margin: 0 0 1rem;
+}
+
+.checkout-status button {
+  background: var(--leaf-olive);
+  color: var(--leaf-cream);
+  border: 0;
+  padding: 0.75rem 1.25rem;
+  cursor: pointer;
+}
 /*
 * --------------------------------------------------
 * components/Search

@@ -24,3 +24,11 @@ verify_jwt = false
 # Public storefront plant vision widget; CORS allowlist + rate limiting inside the handler.
 [functions.plant-vision-analyzer]
 verify_jwt = false
+
+# Optional Stripe Checkout adapter. Prices are resolved server-side from core SSOT.
+[functions.stripe-create-checkout-session]
+verify_jwt = false
+
+# Stripe verifies the request via Stripe-Signature; JWT verification must stay off.
+[functions.stripe-webhook]
+verify_jwt = false
