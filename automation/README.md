@@ -24,7 +24,13 @@ Railway, Notion, Google Sheets oder LEAF-OS.
 
 - `content-agent/`: Verträge, Prompts und Hilfsdateien für kontrollierte Content-Vorbereitung. Keine automatische Veröffentlichung.
 - `codex/`: Policy-, Prüf- und Delivery-Helfer, die von CI-Tests verwendet werden. Kein eigenständiger Scheduler.
-- `supabase/migrations/`: versionierte Datenbank-/Policy-Änderungen; Supabase bleibt Laufzeit-SSOT.
+- `nature-learning/`: Validierung und Shopify-Projektion veröffentlichter Nature-Explorer-Inhalte. Generierte Theme-Dateien nicht von Hand ändern.
+- `catalog-sync/`: Verträge für Katalog-Editierflächen und Publikationsgates.
+- `db-permissions/`: Regressionstests für Datenbankrechte.
+- `encrypted-db-backup.sh`: Hilfsskript für verschlüsselte Backups, kein Runtime-Scheduler.
+
+Supabase-Migrationen und Edge Functions liegen unter `supabase/`, nicht unter
+`automation/`. Die Verzeichnisgrenzen stehen in `docs/REPOSITORY_MAP.md`.
 
 Die primäre CI-Action ist `.github/workflows/ci.yml`; zusätzlich prüft
 `.github/workflows/live-storefront-verify.yml` den Storefront nach erfolgreicher CI auf `main`.
