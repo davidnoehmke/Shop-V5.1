@@ -188,9 +188,11 @@ class SeoTests(unittest.TestCase):
                         self.assertEqual(product["name"], "Fixture item")
                         self.assertEqual(product["sku"], "SKU-FIXTURE")
                         self.assertEqual(product["brand"]["name"], "LEAFerservice")
-                        self.assertEqual(product["offers"]["priceCurrency"], "EUR")
-                        self.assertEqual(product["offers"]["availability"], "InStock")
-                        self.assertEqual(product["offers"]["itemCondition"], "https://schema.org/NewCondition")
+                        self.assertIsInstance(product["offers"], list)
+                        offer, = product["offers"]
+                        self.assertEqual(offer["priceCurrency"], "EUR")
+                        self.assertEqual(offer["availability"], "InStock")
+                        self.assertEqual(offer["itemCondition"], "https://schema.org/NewCondition")
                     self.assertNotIn("Stale Tapita", raw)
     def test_unreviewed_routes_and_type_collision(self):
         for locale in LOCALES:
@@ -257,9 +259,11 @@ class SeoTests(unittest.TestCase):
                 self.assertEqual(product["description"], "Fixture body")
                 self.assertEqual(product["url"], canonical)
                 self.assertTrue(product.get("image"))
-                self.assertEqual(product["offers"]["@type"], "Offer")
-                self.assertEqual(product["offers"]["price"], 19.99)
-                self.assertEqual(product["offers"]["url"], canonical + "?variant=4242")
+                self.assertIsInstance(product["offers"], list)
+                offer, = product["offers"]
+                self.assertEqual(offer["@type"], "Offer")
+                self.assertEqual(offer["price"], 19.99)
+                self.assertEqual(offer["url"], canonical + "?variant=4242")
     def test_robots_allows_ai_crawlers_and_llms_files(self):
         robots = (ROOT / "templates/robots.txt.liquid").read_text(encoding="utf-8")
         for bot in ("GPTBot", "PerplexityBot", "Google-Extended", "Anthropic-AI", "ClaudeBot",
