@@ -12,6 +12,7 @@ control-plane documents listed first.
 | [CHATGPT-CONTROL-PLANE.md](CHATGPT-CONTROL-PLANE.md) | Trust boundaries, write path, and agent permissions |
 | [CHATGPT_CODEX_PIPELINE.md](CHATGPT_CODEX_PIPELINE.md) | `[LEAF CODE]` issue pipeline, branch protection, and delivery gates |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Development architecture and decoupling rules |
+| [CONTEXT7_LLM.md](CONTEXT7_LLM.md) | Read-only LLM developer documentation with Context7 |
 | [REPOSITORY_MAP.md](REPOSITORY_MAP.md) | Directory ownership, generated files, and test locations |
 | [AUTOMATION_RUNTIME.md](AUTOMATION_RUNTIME.md) | Required Actions secrets, variables, and capability boundaries |
 | [STOREFRONT_PORTABILITY.md](STOREFRONT_PORTABILITY.md) | Configurator performance and Shopify-adapter boundary |
