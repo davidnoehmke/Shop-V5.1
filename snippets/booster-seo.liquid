@@ -386,11 +386,13 @@ Organization and Website Schema Markup
     "mpn": "{{ product.selected_or_first_available_variant.barcode }}",
     "description": {{ product.description | strip_html | json }},
     "url": "{{ shop.secure_url }}{{ product.url }}",
-    {%- if product.featured_image -%}
-    {%- assign image_size = product.featured_image.width | append: 'x' -%}
-    "image": "https:{{ product.featured_image.src | img_url: image_size }}",
-    {%- else -%}
-    "image": "https:{{ product.images[0].src | img_url }}",
+    {%- assign ba_schema_image = product.featured_image | default: product.featured_media.preview_image | default: product.selected_or_first_available_variant.featured_image | default: product.images.first -%}
+    {%- if ba_schema_image != blank -%}
+    {%- assign ba_schema_image_url = ba_schema_image | image_url: width: 1200 -%}
+    {%- unless ba_schema_image_url contains '://' -%}
+      {%- assign ba_schema_image_url = ba_schema_image_url | prepend: 'https:' -%}
+    {%- endunless -%}
+    "image": {{ ba_schema_image_url | json }},
     {%- endif -%}
     "itemCondition": "https://schema.org/NewCondition",
     "offers": [
@@ -656,128 +658,8 @@ Organization and Website Schema Markup
 {%- endif -%}
 {%- endif -%}
 {%- else -%}
-
-{%- if product.metafields.alireviews.seo_rating_review_key_script -%}
-,"aggregateRating": {
-"@type": "AggregateRating",
-"reviewCount": {{ product.metafields.alireviews.seo_rating_review_key_script | split: '"reviewCount": "' | last | split: '"' | first | plus: 0 }},
-"ratingValue": {{ product.metafields.alireviews.seo_rating_review_key_script | split: '"ratingValue": "' | last | split: '"' | first | plus: 0 }}
-}
-{%- endif -%}
-
-{%- if product.metafields.eggviews.reviews_count and product.metafields.eggviews.reviews_count != "0" -%}
-,"aggregateRating": {
-"@type": "AggregateRating",
-"reviewCount": {{ product.metafields.eggviews.reviews_count }},
-"ratingValue": {{ product.metafields.eggviews.reviews_average }}
-}
-{%- endif -%}
-
-{%- if product.metafields.areviews.product_reviews -%}
-,"aggregateRating": {
-"@type": "AggregateRating",
-"reviewCount": {{ product.metafields.areviews.product_reviews | split: "'reviewCount' content='" | last | split: "'" | first | plus: 0 }},
-"ratingValue": {{ product.metafields.areviews.product_reviews | split: "'ratingValue' content='" | last | split: "'" | first | plus: 0 }}
-}
-{%- endif -%}
-
-{%- if product.metafields.opinew_metafields.reviews_count and product.metafields.opinew_metafields.reviews_count != "0" -%}
-,"aggregateRating": {
-"@type": "AggregateRating",
-"reviewCount": {{ product.metafields.opinew_metafields.reviews_count }},
-"ratingValue": {{ product.metafields.opinew_metafields.reviews_average }}
-}
-{%- endif -%}
-
-{%- if product.metafields.loox.num_reviews and product.metafields.loox.num_reviews != "0" -%}
-,"aggregateRating": {
-"@type": "AggregateRating",
-"reviewCount": {{ product.metafields.loox.num_reviews }},
-"ratingValue": {{ product.metafields.loox.avg_rating }}
-}
-{%- endif -%}
-
-{%- if product.metafields.kudobuzz.reviews_count and product.metafields.kudobuzz.reviews_count != "0" -%}
-,"aggregateRating": {
-"@type": "AggregateRating",
-"reviewCount": {{ product.metafields.kudobuzz.reviews_count }},
-"ratingValue": {{ product.metafields.kudobuzz.review_rating }}
-}
-{%- endif -%}
-
-{%- if product.metafields.orankl.review_count and product.metafields.orankl.review_count != "0" -%}
-,"aggregateRating": {
-"@type": "AggregateRating",
-"reviewCount": {{ product.metafields.orankl.review_count }},
-"ratingValue": {{ product.metafields.orankl.rating }}
-}
-{%- endif -%}
-{%- if product.metafields.okendo.RatingAndReviewAverageValue and product.metafields.okendo.RatingAndReviewAverageValue != "0" -%}
-,"aggregateRating": {
-"@type": "AggregateRating",
-"reviewCount": {{ product.metafields.okendo.RatingAndReviewCount }},
-"ratingValue": {{ product.metafields.okendo.RatingAndReviewAverageValue }}
-}
-{%- endif -%}
-{%- if product.metafields.vnreviews.reviewCount and product.metafields.vnreviews.reviewCount != "0" -%}
-,"aggregateRating": {
-"@type": "AggregateRating",
-"reviewCount": {{ product.metafields.vnreviews.reviewCount }},
-"ratingValue": {{ product.metafields.vnreviews.ratingValue }}
-}
-{%- endif -%}
-
-{%- if product.metafields.reviewscouk.rating and product.metafields.reviewscouk.rating != "0" -%}
-,"aggregateRating": {
-"@type": "AggregateRating",
-"reviewCount": {{ product.metafields.reviewscouk.total }},
-"ratingValue": {{ product.metafields.reviewscouk.rating }}
-}
-{%- endif -%}
-{%- if product.metafields and product.metafields.rivio.avg_rate and product.metafields.rivio.avg_rate != "0" -%}
-,"aggregateRating": {
-"@type": "AggregateRating",
-"reviewCount": {{ product.metafields.rivio.reviews_count }},
-"ratingValue": {{ product.metafields.rivio.reviews_average }}
-}
-{%- endif -%}
-{%- if product.metafields.product_schema and product.metafields.product_schema.th_ratingCount and product.metafields.product_schema.th_ratingCount != "0" -%}
-,"aggregateRating": {
-"@type": "AggregateRating",
-"reviewCount": {{ product.metafields.product_schema.th_ratingCount }},
-"ratingValue": {{ product.metafields.product_schema.th_ratingValue }}
-}
-{%- endif -%}
-{%- if product.metafields.ssw.count_rate and product.metafields.ssw.count_rate != "0" -%}
-,"aggregateRating": {
-"@type": "AggregateRating",
-"reviewCount": {{ product.metafields.ssw.count_rate }},
-"ratingValue": {{ product.metafields.ssw.avg_rate }}
-}
-{%- endif -%}
-{%- if product.metafields.stamped.reviews_count and product.metafields.stamped.reviews_count != "0" -%}
-,"aggregateRating": {
-"@type": "AggregateRating",
-"reviewCount": {{ product.metafields.stamped.reviews_count }},
-"ratingValue": {{ product.metafields.stamped.reviews_average }}
-}
-{%- endif -%}
-
-{%- if product.metafields.yotpo.reviews_count and product.metafields.yotpo.reviews_count != "0" -%}
-,"aggregateRating": {
-"@type": "AggregateRating",
-"reviewCount": {{ product.metafields.yotpo.reviews_count }},
-"ratingValue": {{ product.metafields.yotpo.reviews_average }}
-}
-{%- endif -%}
-
-{%- if product.metafields.spr.reviews and product.metafields.spr.reviews contains "AggregateRating" -%}
-,"aggregateRating": {
-"@type": "AggregateRating",
-"reviewCount": {{ product.metafields.spr.reviews | split: '"reviewCount": "' | last | split: '"' |first | plus: 0 }},
-"ratingValue": {{ product.metafields.spr.reviews | split: '"ratingValue": "' | last | split: '"' |first | plus: 0 }}
-}
-{%- endif -%}
+{%- comment -%}Never auto-detect multiple review providers. A single validated product aggregate is the fallback.{%- endcomment -%}
+{%- render 'product-aggregate-rating', product: product -%}
 
 {%- endif -%}
 }
