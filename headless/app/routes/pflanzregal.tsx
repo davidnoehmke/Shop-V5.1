@@ -71,10 +71,9 @@ async function catalog(context: Route.LoaderArgs['context']) {
     const ssot = match?.length === 1 ? Number(match[0].price) : 0;
     const price = v?.price.currencyCode === 'EUR' ? Number(v.price.amount) : 0;
     return {
-      price: ssot || price,
+      price: price || ssot,
       synced: ssot > 0 && ssot === price,
-      available:
-        !!v?.availableForSale && price > 0 && (rows === null || price === ssot),
+      available: !!v?.availableForSale && price > 0 && price === ssot,
     };
   });
 }
@@ -482,7 +481,7 @@ export default function Rack() {
           <p>
             <small>
               {products.filter((p) => p.synced).length} von 32 Preisen mit
-              Supabase abgeglichen. Preise in EUR zzgl. Versand.
+              Supabase abgeglichen. DE-Preise in EUR zzgl. Versand.
             </small>
           </p>
         </section>
