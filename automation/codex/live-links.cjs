@@ -118,7 +118,9 @@ async function main() {
     batch.forEach(p => seen.add(p));
     await Promise.all(batch.map(async path => {
       try {
-        const r = await get(previewUrl(new URL(path, origin), preview));
+        // Production uses www. Start on its canonical origin so no cookie crosses hosts.
+        const base = focused ? 'https://www.leaferservice.com' : origin;
+        const r = await get(previewUrl(new URL(path, base), preview));
         results.push({path, status:r.status, final:new URL(r.url).pathname, issues:findings(path,r.status,r.url,r.html,preview?.themeId)});
         if (r.status === 429 || r.status >= 500) complete = false;
         if (!focused && r.status === 200) for (const target of links(r.html,r.url)) { todo.add(target); if (!sources.has(target)) sources.set(target,new Set()); sources.get(target).add(path); }
