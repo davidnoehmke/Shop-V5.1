@@ -382,6 +382,27 @@ button.reset:hover:not(:has(> *)) {
   align-items: center;
   display: flex;
 }
+
+.checkout-status {
+  max-width: 40rem;
+  padding: 2rem 0 3rem;
+}
+
+.checkout-status h1 {
+  margin-bottom: 0.75rem;
+}
+
+.checkout-status p {
+  margin: 0 0 1rem;
+}
+
+.checkout-status button {
+  background: var(--leaf-olive);
+  color: var(--leaf-cream);
+  border: 0;
+  padding: 0.75rem 1.25rem;
+  cursor: pointer;
+}
 /*
 * --------------------------------------------------
 * components/Search
@@ -2707,3 +2728,9 @@ input, select, textarea,
   .substrate-configurator__checkout-action{position:sticky;bottom:0;z-index:6;background:var(--leaf-cream);border:1px solid var(--leaf-surface-sage);border-radius:14px;padding:.75rem;margin-top:1rem;justify-items:stretch}
 }
 @media(prefers-reduced-motion:reduce){.substrate-component-option{transition:none}}
+
+/* Shared brand cards: keep existing palette and layout. */
+.blumat-brand .brand-product-description { line-height: 1.55; color: var(--leaf-ink); }
+.blumat-brand .brand-product-images { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: .75rem; }
+.blumat-brand .brand-product-images img { width: 64px; height: 64px; object-fit: contain; border-radius: .5rem; background: var(--leaf-cream); }
+.blumat-brand .brand-product-variants { font-size: .875rem; opacity: .78; }

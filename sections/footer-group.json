@@ -66,6 +66,10 @@
         "heading": ""
       }
     },
+    "leaf_brand_identity": {
+      "type": "leaf-brand-identity",
+      "settings": {}
+    },
     "footer": {
       "type": "footer",
       "settings": {
@@ -78,6 +82,7 @@
     "leaf_product_decision_dgnyTJ",
     "b2b_eu",
     "newsletter",
+    "leaf_brand_identity",
     "footer"
   ]
 }

@@ -1,0 +1,250 @@
+.rack {
+  max-width: 1220px;
+  margin: 2rem auto;
+  padding: 0 4%;
+  color: var(--leaf-ink);
+  font-family: Helvetica, Arial, sans-serif;
+}
+.rack h1 {
+  font-size: clamp(2rem, 4vw, 3.8rem);
+  letter-spacing: -0.04em;
+  margin-bottom: 1.6rem;
+}
+.rack h2 {
+  font-size: 1.25rem;
+}
+.rack section {
+  min-width: 0;
+}
+.rack details {
+  margin: 2rem 0;
+  font-size: 0.85rem;
+}
+.rack p {
+  margin: 1rem 0;
+  line-height: 1.45;
+}
+.rack summary {
+  cursor: pointer;
+}
+.rk-grid {
+  display: grid;
+  grid-template-columns: 1.18fr 1fr;
+  gap: 4%;
+}
+.rk-stage {
+  background: radial-gradient(var(--leaf-cream), var(--leaf-surface-sage));
+  border-radius: 1.5rem;
+  overflow: hidden;
+  height: 560px;
+}
+.rk-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.rk-drag {
+  display: grid;
+  place-items: center;
+  perspective: 1150px;
+  height: 100%;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+.rk-frame,
+.rk-row {
+  position: relative;
+  transform-style: preserve-3d;
+}
+.rk-frame {
+  height: 405px;
+  margin-top: 45px;
+}
+.rk-frame i {
+  position: absolute;
+  height: 100%;
+  width: 5px;
+  border-radius: 4px;
+  background: linear-gradient(
+    90deg,
+    var(--leaf-ink),
+    var(--leaf-eucalyptus),
+    var(--leaf-ink)
+  );
+}
+.rk-frame i:after {
+  content: '';
+  position: absolute;
+  bottom: -7px;
+  left: -4px;
+  width: 13px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--leaf-ink);
+  box-shadow: 0 6px 6px var(--leaf-shadow);
+}
+.rk-tent i {
+  width: 8px;
+  background: linear-gradient(
+    90deg,
+    var(--leaf-taupe),
+    var(--leaf-cream),
+    var(--leaf-eucalyptus)
+  );
+}
+.rk-tent:before,
+.rk-tent:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--leaf-sage) 19%, transparent);
+  transform: translateZ(-40px);
+  border: 1px solid var(--leaf-sage);
+}
+.rk-tent:after {
+  transform: translateX(50%) rotateY(90deg) scaleX(0.75);
+}
+.rk-row {
+  position: absolute;
+  display: flex;
+  width: 100%;
+  justify-content: space-evenly;
+  align-items: end;
+}
+.rk-tray {
+  position: absolute;
+  bottom: 0;
+  width: 104%;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      var(--leaf-ink) 0 1px,
+      var(--leaf-shadow) 1px 5px
+    ),
+    repeating-linear-gradient(var(--leaf-olive) 0 1px, transparent 1px 6px);
+  border: 4px solid var(--leaf-ink);
+}
+.rk-lit .rk-row:not(:nth-of-type(1)) .rk-tray {
+  box-shadow:
+    0 10px 24px var(--leaf-sand),
+    inset 0 8px 8px var(--leaf-cream);
+}
+.rk-row.chosen .rk-tray {
+  outline: 4px solid var(--leaf-sage);
+}
+.rk-pot {
+  width: 31%;
+  display: grid;
+  justify-items: center;
+}
+.rk-pot img {
+  width: 50px;
+  max-width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 2px solid var(--leaf-cream);
+}
+.rk-pot:after {
+  content: '';
+  width: 65%;
+  height: 20px;
+  clip-path: polygon(0 0, 100% 0, 87% 100%, 13% 100%);
+  background: linear-gradient(
+    90deg,
+    var(--leaf-taupe),
+    var(--leaf-sand),
+    var(--leaf-taupe)
+  );
+}
+.rk-bar,
+.rack .rk-card {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0.75rem 0;
+  flex-wrap: wrap;
+}
+.rack button,
+.rack input,
+.rack .rk-card {
+  padding: 0.75rem;
+  border-radius: 1rem;
+  border: 1px solid var(--leaf-control-border);
+  background: var(--leaf-cream);
+  color: var(--leaf-ink);
+  font: inherit;
+  cursor: pointer;
+}
+.rk-bar button {
+  flex: 1;
+  white-space: nowrap;
+  font-size: 0.9rem;
+}
+.rack input {
+  width: 100%;
+  cursor: text;
+}
+.rack button[aria-pressed='true'],
+.rack .rk-next {
+  background: var(--leaf-ink);
+  color: var(--leaf-cream);
+}
+.rack .rk-next {
+  width: 100%;
+  margin: 1rem 0;
+  font-weight: bold;
+}
+.rack button:disabled {
+  opacity: 0.68;
+  cursor: default;
+}
+.rack .rk-card {
+  width: 100%;
+  text-align: left;
+  flex-wrap: nowrap;
+  line-height: 1.45;
+  gap: 1rem;
+}
+.rk-card img {
+  width: 25%;
+  max-width: 130px;
+  aspect-ratio: 1;
+  object-fit: contain;
+  border-radius: 0.75rem;
+}
+.rk-card span {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.rk-scroll {
+  max-height: 350px;
+  overflow: auto;
+}
+.rk-scroll img {
+  max-width: 68px;
+}
+@media (max-width: 800px) {
+  .rk-grid {
+    display: block;
+  }
+  .rk-stage {
+    height: 365px;
+  }
+  .rk-frame {
+    scale: 0.65;
+    margin-top: 0;
+    top: -9px;
+  }
+  .rk-bar button {
+    padding: 0.65rem 0.45rem;
+    font-size: 0.84rem;
+  }
+}
+@media print {
+  .rack button,
+  .rack details {
+    display: none;
+  }
+}

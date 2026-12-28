@@ -4,8 +4,9 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const { stripTypeScriptTypes } = require('node:module');
 
-function runtime(key = '', vaultKey = '', datasets = {}) {
+function runtime(key = '', vaultKey = '', datasets = {}, {limit = () => ({data: true})} = {}) {
   const requests = [];
+  const limits = [];
   const from = name => {
     let rows = [...(datasets[name] || [])];
     return {
@@ -21,9 +22,25 @@ function runtime(key = '', vaultKey = '', datasets = {}) {
   };
   let handler;
   const scope = vm.createContext({
-    Request, Response, FormData, TextEncoder, crypto: globalThis.crypto, AbortSignal, console,
-    createClient: () => ({ from, rpc: async name => ({ data: name === 'leaf_read_server_secret' ? vaultKey : true }) }),
-    Deno: { env: { get: name => ({ SUPABASE_URL: 'https://example.supabase.co', SUPABASE_SERVICE_ROLE_KEY: 'test-service', OPENAI_API_KEY: key })[name] }, serve: value => { handler = value; } },
+    Request, Response, FormData, TextEncoder, TextDecoder, crypto: globalThis.crypto, AbortSignal, console,
+    jpeg: {},
+    // The production codec's actual decode/re-encode is exercised by the shared Photo v2 tests.
+    normalizePhoto: value => {
+      if (value !== plantImage) throw new Error('invalid_image');
+      return sanitizedImage;
+    },
+    createClient: (_url, key) => ({ from: name => {
+      if (key === 'test-publishable' && name === 'storefront_product_content') {
+        const eligible = new Set(datasets.publication_ids || (datasets.shopify_resource_snapshots || []).filter(r => r.status === 'ACTIVE' && r.published).map(r => r.shopify_id));
+        const query = from(name); return query.in('product_gid', [...eligible]);
+      }
+      return from(name);
+    }, rpc: async (name, args) => {
+      if (name === 'leaf_read_server_secret') return {data: vaultKey};
+      limits.push(args);
+      return limit(args);
+    } }),
+    Deno: { env: { get: name => ({ SUPABASE_URL: 'https://example.supabase.co', SUPABASE_SERVICE_ROLE_KEY: 'test-service', SUPABASE_ANON_KEY: 'test-publishable', OPENAI_API_KEY: key })[name] }, serve: value => { handler = value; } },
     fetch: async (url, options) => {
       if (url.endsWith('/realtime/calls')) {
         requests.push({ url, config: JSON.parse(options.body.get('session')), sdp: options.body.get('sdp') });
@@ -35,11 +52,16 @@ function runtime(key = '', vaultKey = '', datasets = {}) {
   });
   const source = fs.readFileSync('supabase/functions/storefront-assistant/index.ts', 'utf8').replace(/^import [^\r\n]*;\r?\n/gm, '');
   vm.runInContext(stripTypeScriptTypes(source), scope);
-  return { requests, publicContext: scope.publicVoiceContext, send: body => handler(new Request('https://example.test', { method: 'POST', headers: { origin: 'https://leaferservice.com', 'content-type': 'application/json' }, body: JSON.stringify(body) })) };
+  const send = (body, headers = {}) => handler(new Request('https://example.test', {
+    method: 'POST', headers: {origin: 'https://leaferservice.com', 'content-type': 'application/json', ...headers},
+    body: JSON.stringify(body),
+  }));
+  return { requests, limits, send, raw: handler, publicContext: scope.publicVoiceContext };
 }
 const offer = 'v=0\r\nm=audio 9 UDP/TLS/RTP/SAVPF 111\r\n';
 
 const plantImage = 'data:image/jpeg;base64,ZmFrZS1wbGFudC1pbWFnZS1wYXlsb2Fk';
+const sanitizedImage = 'data:image/jpeg;base64,c2FuaXRpemVkLXBpeGVscw==';
 
 test('plant images are forwarded to the Responses API as bounded vision input', async () => {
   const app = runtime('private-key');
@@ -52,7 +74,7 @@ test('plant images are forwarded to the Responses API as bounded vision input', 
   assert.equal(app.requests[0].store, false);
   assert.equal(app.requests[0].input[0].content[0].type, 'input_text');
   assert.equal(app.requests[0].input[0].content[1].type, 'input_image');
-  assert.equal(app.requests[0].input[0].content[1].image_url, plantImage);
+  assert.equal(app.requests[0].input[0].content[1].image_url, sanitizedImage);
   assert.equal(app.requests[0].input[0].content[1].detail, 'high');
   assert.match(app.requests[0].instructions, /separate visible observations from interpretation/i);
   assert.match(app.requests[0].instructions, /Never present a pest, pathogen, nutrient deficiency or watering diagnosis as certain/i);
@@ -105,6 +127,20 @@ test('server creates slow natural voice with automatic interruption and prior co
   assert.ok(config.tools.some(tool => tool.name === 'navigate_storefront'));
   assert.ok(config.tools.some(tool => tool.name === 'read_leaf_article'));
   assert.match(config.instructions, /read an article aloud/);
+});
+
+test('voice preserves legacy automatic replies and deployed opt-in client turn control', async () => {
+  for (const [options, clientTurnControl] of [
+    [{}, false], [{client_turn_control: false}, false], [{client_turn_control: true}, true],
+  ]) {
+    const app = runtime('key');
+    const response = await app.send({action: 'voice_connect', sdp: offer, ...options});
+    assert.equal(response.status, 200);
+    assert.equal((await response.json()).capabilities.client_turn_control, clientTurnControl);
+    const detection = app.requests[0].config.audio.input.turn_detection;
+    assert.equal(detection.create_response, !clientTurnControl);
+    assert.equal(detection.interrupt_response, true);
+  }
 });
 
 test('voice accepts only bounded audio offers and does not create video calls', async () => {
@@ -210,7 +246,7 @@ test('article summaries use a larger approved article context than ordinary ques
   assert.match(app.requests[0].instructions, /WICHTIGER-SPAETER-ABSCHNITT/);
 });
 
-test('article read returns approved sourced text in resumable chunks and rejects unsourced articles', async () => {
+test('article read returns published sourced text in resumable chunks and rejects unsourced articles', async () => {
   const sourced = '<p>' + 'A'.repeat(3500) + '</p><p>ENDE-DES-ARTIKELS</p>';
   const app = runtime('', '', { content_articles: [
     { id: 'a1', title: 'Lesetest', handle: 'lesetest', status: 'published', source_citations: ['https://example.test/source'], body_html: sourced },
@@ -451,4 +487,147 @@ test('tutor only commits a completed and played segment; barge-in preserves the 
   instance.tutorPending={token:'b',id:'b',cursor:0,done:true,stopped:true};
   instance.finishTutorSegment();
   assert.equal(instance.tutor.cursor,1);
+});
+
+test('edge handler rejects cross-origin, non-JSON, and oversized streams before any database or model call', async () => {
+  const app = runtime('key');
+  assert.equal((await app.send({message: 'Hallo'}, {origin: 'https://unrelated.example'})).status, 403);
+  assert.equal((await app.send({message: 'Hallo'}, {'content-type': 'application/json-invalid'})).status, 415);
+  assert.equal((await app.send(['not an object'])).status, 400);
+  let cancelled = false;
+  const input = new ReadableStream({
+    start(controller) { controller.enqueue(new Uint8Array(4_500_001)); },
+    cancel() { cancelled = true; },
+  });
+  const oversized = await app.raw(new Request('https://example.test', {
+    method: 'POST', headers: {origin: 'https://leaferservice.com', 'content-type': 'application/json'},
+    body: input, duplex: 'half',
+  }));
+  assert.equal(oversized.status, 413);
+  assert.equal(cancelled, true);
+  assert.equal(app.limits.length, 0);
+  assert.equal(app.requests.length, 0);
+});
+
+test('wrong JPEG content never reaches the model', async () => {
+  const app = runtime('key');
+  assert.equal((await app.send({images: ['data:image/jpeg;base64,VGhpcyBpc24ndCBhIEpQRUc=']})).status, 415);
+  assert.equal(app.requests.length, 0);
+});
+
+test('anonymous image, voice and text have independent shared budgets; limiter failures deny the model call', async () => {
+  const app = runtime('key', '', {}, {
+    limit: args => ({data: !args.p_fingerprint.endsWith(':global')}),
+  });
+  const image = await app.send({images: [plantImage]});
+  const voice = await app.send({action: 'voice_connect', sdp: offer});
+  const text = await app.send({message: 'Hallo'});
+  assert.equal(image.headers.get('retry-after'), '60');
+  assert.deepEqual([image.status, voice.status, text.status], [429, 429, 429]);
+  assert.equal(app.requests.length, 0);
+  assert.equal(app.limits.filter(args => args.p_fingerprint.endsWith(':global')).length, 3);
+
+  const failed = runtime('key', '', {}, {limit: () => ({error: true})});
+  assert.equal((await failed.send({message: 'Hallo'})).status, 503);
+  assert.equal(failed.requests.length, 0);
+
+  const allowed = runtime('key');
+  await allowed.send({action: 'voice_connect', sdp: offer});
+  assert.ok(allowed.limits.some(args => args.p_window_seconds === 3600));
+});
+
+test('reviewed but unpublished blog articles stay outside public voice and text context', async () => {
+  const app = runtime('key', '', {content_articles: [
+    {handle: 'entwurf', title: 'Alocasia', status: 'approved', source_citations: ['https://example.test/source'], body_html: '<p>FIXTURE-PRIVATE-CONTENT</p>'}
+  ]});
+  const response = await app.send({action: 'article_read', message: 'Alocasia', handle: 'entwurf'});
+  assert.equal(response.status, 404);
+  assert.doesNotMatch(await response.text(), /FIXTURE-PRIVATE-CONTENT/);
+  const lookup = await app.send({action: 'knowledge_lookup', message: 'Alocasia'});
+  assert.doesNotMatch(await lookup.text(), /FIXTURE-PRIVATE-CONTENT/);
+  const text = await app.send({message: 'Alocasia'});
+  assert.equal(text.status, 200);
+  assert.doesNotMatch(app.requests[0].instructions, /FIXTURE-PRIVATE-CONTENT/);
+});
+
+test('publication RLS excludes an active-looking snapshot when it is absent from the current allowlist', async () => {
+  const datasets = knowledgeFixture();
+  datasets.publication_ids = [];
+  const app = runtime('', '', datasets);
+  const response = await app.send({action:'knowledge_lookup', message:'Venso Indoor Plants'});
+  const data = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(data.context.products.length, 0);
+});
+
+test('specific XL and watt identifiers outrank a similar product and the previous page', async () => {
+  const rows = [
+    {product_gid:'small',handle:'venso-sunlite-7w',canonical_title:'Venso SUNLiTE 7W LED Pflanzenlampe',verified_at:'2026-12-01',intro:'Kompakte Lampe.'},
+    {product_gid:'xl',handle:'venso-sunlite-xl-25w',canonical_title:'Venso SUNLiTE XL 25W LED Pflanzenlampe',verified_at:'2026-12-01',intro:'Große Pflanzen.'}
+  ];
+  const app=runtime('', '', {storefront_product_content:rows,publication_ids:['small','xl']});
+  const result=await (await app.send({action:'knowledge_lookup',message:'VENSO SUNLiTE XL 25 Watt Abstand',path:'/products/venso-sunlite-7w'})).json();
+  assert.equal(result.context.products[0].handle,'venso-sunlite-xl-25w');
+  assert.equal(result.links[0].href,'/products/venso-sunlite-xl-25w');
+});
+
+test('voice knowledge follow-up uses prior user question and returns grounded links', async () => {
+  const app=runtime('', '', knowledgeFixture());
+  const result=await (await app.send({action:'knowledge_lookup',message:'Und welcher Abstand?',history:[{role:'user',content:'Venso Indoor Plants'}],path:'/pages/contact'})).json();
+  assert.equal(result.context.products[0].handle,'venso-indoor');
+  assert.match(JSON.stringify(result.context.products[0]),/30–40 cm/);
+  assert.equal(result.links[0].href,'/products/venso-indoor');
+});
+
+test('safe links preserve local encoded articles but deny external, checkout and encoded slash destinations', () => {
+  const {instance} = assistant({URL,location:{origin:'https://leaferservice.com',pathname:'/'}});
+  const links=instance.safeLinks([
+    {href:'/en/blogs/leafers-nice2know-blog/led-tipps',label:'Tipps'},
+    {href:'/products/soltech-grove%E2%84%A2',label:'Lampe'},
+    {href:'https://outside.test/products/test'},
+    {href:'/checkout'},
+    {href:'/products/a%2Fb'}
+  ]);
+  assert.deepEqual(JSON.parse(JSON.stringify(links.map(x=>x.href))),['/en/blogs/leafers-nice2know-blog/led-tipps','/products/soltech-grove%E2%84%A2']);
+});
+
+test('same-tab history retains up to twelve turns and only valid links across documents', () => {
+  const items=Array.from({length:15},(_,i)=>({role:i%2?'user':'assistant',content:'turn '+i,links:[{href:'/products/bims',label:'Bims'},{href:'https://other.example/products/a'}]}));
+  const {instance}=assistant({URL,location:{origin:'https://leaferservice.com',pathname:'/products/bims'},sessionStorage:{getItem:()=>JSON.stringify(items)}});
+  instance.storageKey='test';
+  const restored=instance.restoreHistory();
+  assert.equal(restored.length,12);
+  assert.equal(restored[0].content,'turn 3');
+  assert.equal(restored[11].links.length,1);
+});
+
+
+test('product lookup discovers a specification present only in public synchronized metafields', async () => {
+  const datasets = knowledgeFixture();
+  datasets.storefront_product_content[0] = {product_gid:'p1',handle:'lamp-model',canonical_title:'Lampe Modell',verified_at:null};
+  datasets.shopify_metafield_state.push({product_gid:'draft',namespace:'lighting',key:'safety_notes',parsed_value:'VEGA-DRAFT-SECRET',validation_status:'valid',synced_at:'2026-10-07',dirty_for_shopify:false});
+  const app=runtime('', '', datasets);
+  const result=await (await app.send({action:'knowledge_lookup',message:'VEGA'})).json();
+  assert.equal(result.context.products[0].handle,'lamp-model');
+  assert.match(JSON.stringify(result.context.products[0]),/nicht mit VEGA/);
+  assert.doesNotMatch(JSON.stringify(result),/VEGA-DRAFT-SECRET|PRIVATE-MARGIN|UNSYNCED/);
+});
+
+test('second lookup yields new approved destinations even when first lookup used four slots', () => {
+  const {instance} = assistant({URL,location:{origin:'https://leaferservice.com',pathname:'/'}});
+  instance.history=[];
+  const old=Array.from({length:4},(_,i)=>({label:'Produkt '+i,href:'/products/p'+i}));
+  instance.realtimeApprovedLinks=instance.mergeNavigationLinks([{label:'SUNLiTE XL',href:'/products/sunlite-xl'},{label:'Produkt 1',href:'/products/p1'},{label:'Unsicher',href:'https://outside.test/products/x'}],old);
+  assert.equal(instance.resolveNamedNavigation('SUNLiTE XL'),'/products/sunlite-xl');
+  assert.equal(instance.navigationLinks().length,5);
+  assert.equal(instance.navigationLinks().filter(x=>x.href==='/products/p1').length,1);
+  assert.equal(instance.safeLinks(instance.navigationLinks()).length,4);
+});
+
+ test('tokenless product-page follow-up retains current published facts', async () => {
+  const app=runtime('', '', knowledgeFixture());
+  const result=await (await app.send({action:'knowledge_lookup',message:'Wie viel?',path:'/products/venso-indoor'})).json();
+  assert.equal(result.context.products[0].handle,'venso-indoor');
+  assert.match(JSON.stringify(result.context.products[0]),/30–40 cm/);
+  assert.doesNotMatch(JSON.stringify(result),/PRIVATE-MARGIN|DRAFT-CONTENT/);
 });

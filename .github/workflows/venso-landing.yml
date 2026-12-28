@@ -1,0 +1,29 @@
+name: VENSO landing regression
+on:
+  pull_request:
+    paths:
+      - 'assets/leaf-venso-finder.js'
+      - 'snippets/leaf-venso-finder.liquid'
+      - 'sections/main-page.liquid'
+      - 'supabase/functions/venso-landing-catalog/**'
+      - 'automation/codex/venso-*.cjs'
+      - 'automation/codex/venso-*.mjs'
+      - '.github/workflows/venso-landing.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
+        with:
+          node-version: '24'
+      - run: node --check assets/leaf-venso-finder.js
+      - run: node automation/codex/venso-projection.mjs
+      - run: npm install --no-save --ignore-scripts playwright@1.62.1
+      - run: npx playwright install --with-deps chromium
+      - run: node automation/codex/venso-browser.cjs

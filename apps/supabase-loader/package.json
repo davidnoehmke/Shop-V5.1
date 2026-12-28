@@ -1,0 +1,21 @@
+{
+  "name": "@leaferservice/supabase-loader",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Hybrid Liquid-Shell + Async TypeScript Supabase SSOT Data Loader for LEAFerservice",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:check": "node scripts/build.mjs --check",
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-strip-types --test tests/*.test.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "esbuild": "^0.28.2",
+    "typescript": "^5.9.3"
+  }
+}

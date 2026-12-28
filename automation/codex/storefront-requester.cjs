@@ -19,6 +19,7 @@ function createStorefrontRequester({fetchImpl = fetch, now = Date.now, sleep = m
       try {
         response = await fetchStorefrontPage(url, {headers: {
           'user-agent': 'LEAFerservice-link-audit/1.0 (+https://leaferservice.com)',
+          'accept-language': /^\/en(?:\/|$)/.test(new URL(url).pathname) ? 'en-GB,en;q=0.9' : 'de-DE,de;q=0.9',
           accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'
         }}, pacedFetch);
       } catch (caught) {

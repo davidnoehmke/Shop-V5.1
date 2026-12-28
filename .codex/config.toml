@@ -1,0 +1,9 @@
+# Development-only, read-only documentation retrieval.
+# No key is required in the repository. Never put credentials here.
+[mcp_servers.context7]
+url = "https://mcp.context7.com/mcp"
+enabled = true
+required = false
+enabled_tools = ["resolve-library-id", "query-docs"]
+startup_timeout_sec = 10
+tool_timeout_sec = 30

@@ -2,7 +2,9 @@ import type {CartApiQueryFragment} from 'storefrontapi.generated';
 import type {CartLayout} from '~/components/CartMain';
 import {CartForm, Money, type OptimisticCart} from '@shopify/hydrogen';
 import {useEffect, useId, useRef, useState} from 'react';
-import {useFetcher, useLocation} from 'react-router';
+import {useFetcher, useLocation, useRouteLoaderData} from 'react-router';
+import type {RootLoader} from '~/root';
+import {checkoutPath, resolveCommerceAdapter} from '~/lib/commerce/adapter';
 
 function useCartLocale() {
   const isEnglish = useLocation().pathname.startsWith('/en/');
@@ -55,11 +57,15 @@ export function CartSummary({cart, layout, locale = 'de'}: CartSummaryProps) {
 
 function CartCheckoutActions({checkoutUrl}: {checkoutUrl?: string}) {
   const {isEnglish} = useCartLocale();
-  if (!checkoutUrl) return null;
+  const root = useRouteLoaderData<RootLoader>('root');
+  const adapter = resolveCommerceAdapter(root?.commerceAdapter);
+  const stripePath = checkoutPath(isEnglish ? 'en' : 'de', adapter);
+  const href = stripePath ?? checkoutUrl;
+  if (!href) return null;
 
   return (
     <div>
-      <a href={checkoutUrl} target="_self">
+      <a href={href} target="_self">
         <p>{isEnglish ? 'Checkout' : 'Zur Kasse'} &rarr;</p>
       </a>
       <br />

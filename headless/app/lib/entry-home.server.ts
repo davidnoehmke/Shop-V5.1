@@ -11,6 +11,11 @@ type HomepageQuery = {
     products: {nodes: EntryProduct[]};
   } | null;
 };
+type LightingQuery = {
+  sunlite: EntryProduct | null;
+  flexia: EntryProduct | null;
+  sansi: EntryProduct | null;
+};
 type JournalQuery = {
   blogs: {nodes: Array<{
     handle: string;
@@ -19,11 +24,15 @@ type JournalQuery = {
 };
 
 export async function loadEntryHomepage(context: HomepageContext) {
-  const [homepage, journal] = await Promise.all([
+  const [homepage, journal, lighting] = await Promise.all([
     context.storefront.query<HomepageQuery>(HOMEPAGE_QUERY, {cache: context.storefront.CacheShort()}),
     context.storefront.query<JournalQuery>(ENTRY_JOURNAL_QUERY, {cache: context.storefront.CacheShort()}).catch(() => {
       // A missing content scope must not take the commerce homepage offline.
       console.warn('Entry gateway: journal preview unavailable');
+      return null;
+    }),
+    context.storefront.query<LightingQuery>(ENTRY_LIGHTING_QUERY, {cache: context.storefront.CacheShort()}).catch(() => {
+      console.warn('Entry gateway: lighting highlights unavailable');
       return null;
     }),
   ]);
@@ -33,6 +42,7 @@ export async function loadEntryHomepage(context: HomepageContext) {
     .slice(0, 3);
   return {
     substrateCollection: homepage.collection,
+    lightingProducts: [lighting?.sunlite, lighting?.flexia, lighting?.sansi].filter((product): product is EntryProduct => Boolean(product)),
     stories,
     heroImage: stories.find((story) => story.image)?.image ?? homepage.collection?.image ?? homepage.collection?.products.nodes[0]?.featuredImage ?? null,
   };
@@ -69,5 +79,19 @@ const ENTRY_JOURNAL_QUERY = `#graphql
         }
       }
     }
+  }
+` as const;
+
+const ENTRY_LIGHTING_QUERY = `#graphql
+  query EntryLighting($country: CountryCode, $language: LanguageCode)
+  @inContext(country: $country, language: $language) {
+    sunlite: product(handle: "venso-sunlite-xl-25w-led-pflanzenlampe") { ...EntryLightingProduct }
+    flexia: product(handle: "venso-grow-light-flexia-12w-pflanzenlampe-mit-klemme") { ...EntryLightingProduct }
+    sansi: product(handle: "sansi-br30-36w-led-pflanzenlampe-e27-vollspektrum") { ...EntryLightingProduct }
+  }
+  fragment EntryLightingProduct on Product {
+    id title handle vendor
+    featuredImage { id url altText width height }
+    priceRange { minVariantPrice { amount currencyCode } }
   }
 ` as const;

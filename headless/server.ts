@@ -1,6 +1,7 @@
 import * as serverBuild from 'virtual:react-router/server-build';
 import {createRequestHandler, storefrontRedirect} from '@shopify/hydrogen';
 import {createHydrogenRouterContext} from '~/lib/context';
+import {hardenResponseHeaders} from '~/lib/request-security.server.mjs';
 
 /**
  * Export a fetch handler in module format.
@@ -34,6 +35,7 @@ export default {
       const isProductionHost =
         hostname === 'leaferservice.com' || hostname === 'www.leaferservice.com';
 
+      hardenResponseHeaders(response.headers);
       if (!isProductionHost) {
         response.headers.set('X-Robots-Tag', 'noindex, nofollow');
       }
@@ -61,7 +63,10 @@ export default {
       return response;
     } catch (error) {
       console.error(error);
-      return new Response('An unexpected error occurred', {status: 500});
+      return new Response('An unexpected error occurred', {
+        status: 500,
+        headers: hardenResponseHeaders(new Headers({'Cache-Control': 'no-store'})),
+      });
     }
   },
 };

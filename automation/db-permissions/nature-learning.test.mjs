@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
 
 const migration = readFileSync(new URL('../../supabase/migrations/20261202220526_nature_learning_publications.sql', import.meta.url), 'utf8');
+const onDemandMigration = readFileSync(new URL('../../supabase/migrations/20261224103000_nature_learning_ondemand_reads.sql', import.meta.url), 'utf8');
 const levels = ['discover', 'understand', 'deepen', 'research'];
 async function setup(count = 50) {
   const db = new PGlite();
@@ -11,6 +12,7 @@ async function setup(count = 50) {
     grant usage on schema public to anon, authenticated, service_role;
     alter default privileges in schema public grant all on tables to anon, authenticated, service_role;`);
   await db.exec(migration);
+  await db.exec(onDemandMigration);
   await db.exec('set role service_role');
   await db.query('insert into public.nature_learning_releases(release_id,metadata) values ($1,$2)',
     ['test-release', {levels: levels.map(id => ({id})), biomes: [{id: 'wetlands'}]}]);
@@ -90,5 +92,27 @@ test('insufficient species, incomplete translations and repeated levels cannot p
     await assert.rejects(publish(db), /four distinct/);
     await db.exec(`update public.nature_learning_items set payload=jsonb_set(payload,'{levels,3,id}','"research"') where slug='plant-final'`);
     await assert.rejects(db.exec(`update public.nature_learning_releases set status='published',snapshot='{}',content_sha256=repeat('0',64),published_at=now()`), /must match/);
+  } finally { await db.close(); }
+});
+
+test('anonymous readers can load a scenario index and one scenario bundle', async () => {
+  const db = await setup();
+  try {
+    await publish(db);
+    await db.exec('reset role; set role anon');
+    const index = (await db.query('select public.nature_learning_index() as payload')).rows[0].payload;
+    assert.equal(index.release_id, 'test-release');
+    assert.equal(index.scenarios.length, 2);
+    assert.equal(index.scenarios[0].id, 'scenario-one');
+    assert.equal(index.plants.length, 50);
+    assert.equal(index.scenarios[0].variants, undefined);
+    const detail = (await db.query("select public.nature_learning_scenario_detail('scenario-one') as payload")).rows[0].payload;
+    assert.equal(detail.scenario.id, 'scenario-one');
+    assert.equal((await db.query("select public.nature_learning_scenario_detail('missing-scenario') as payload")).rows[0].payload, null);
+    await assert.rejects(db.query("select public.nature_learning_scenario_detail('NOPE')"), /scenario id/);
+    await db.exec('reset role');
+    await db.exec("update public.nature_learning_releases set status='retired'");
+    await db.exec('set role anon');
+    assert.equal((await db.query('select public.nature_learning_index() as payload')).rows[0].payload, null);
   } finally { await db.close(); }
 });
