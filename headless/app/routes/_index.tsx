@@ -102,6 +102,7 @@ export default function Homepage() {
         </div>
         <div className="leaf-studio-gateway__links">
           <Link to="/raumplaner-3d" prefetch="intent"><strong>3D-Raumplaner</strong><span>Sechs Bereiche erkunden →</span></Link>
+          <Link to="/pflanzregal" prefetch="intent"><strong>3D-Pflanzregal</strong><span>Barrina mit ALEA GARDEN planen →</span></Link>
           <Link to="/pflanzenlicht-vergleich" prefetch="intent"><strong>Leuchtmittel vergleichen</strong><span>Zwei echte Produkte gegenüberstellen →</span></Link>
           <Link to="/products/leafer-substrat-konfigurator" prefetch="intent"><strong>3D-Substratkonfigurator</strong><span>Eigene 100-%-Mischung erstellen →</span></Link>
         </div>
