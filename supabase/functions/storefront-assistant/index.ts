@@ -568,6 +568,11 @@ Deno.serve(async (req: Request) => {
       return learning ? json(origin, 200, {learning}) : json(origin, 404, {error:"learning_context_unavailable"});
     }
     if (action === "voice_connect") {
+      // Opt in from the new browser client. Older deployed clients retain VAD
+      // auto-response, so either release order remains safe.
+      const clientTurnControl = body?.client_turn_control === true;
+      const sdp = clean(body?.sdp, 60_000);
+      if (!sdp.startsWith("v=0") || !sdp.includes("m=audio") || sdp.includes("m=video")) return json(origin, 400, { error: "invalid_voice_offer" });
       // Preserve the deployed protocol: callers can explicitly own response
       // creation, while legacy clients retain automatic voice responses.
       const clientTurnControl = body?.client_turn_control === true;

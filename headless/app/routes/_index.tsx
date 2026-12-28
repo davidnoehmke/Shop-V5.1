@@ -25,6 +25,8 @@ export async function loader({context}: Route.LoaderArgs) {
 }
 
 export default function Homepage() {
+  const {substrateCollection, stories, heroImage} = useLoaderData<typeof loader>();
+  return <LeafEntryGateway locale="de" heroImage={heroImage} stories={stories} products={substrateCollection?.products.nodes ?? []} />;
   const {substrateCollection, lightingProducts} = useLoaderData<typeof loader>();
   const substrateProducts = substrateCollection?.products.nodes ?? [];
 
