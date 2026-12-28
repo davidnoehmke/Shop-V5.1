@@ -167,7 +167,9 @@ export default function Rack() {
         edit(p);
         select(p.model);
       }
-    } catch {}
+    } catch {
+      // Invalid shared URLs leave the default plan intact.
+    }
   }, []);
   async function share() {
     const url =
@@ -472,7 +474,7 @@ export default function Rack() {
                 </button>
               </Form>
               {actionData?.error && <p role="alert">{actionData.error}</p>}
-              <button onClick={share}>
+              <button onClick={() => void share()}>
                 {copied ? 'Link kopiert' : 'Plan teilen'}
               </button>{' '}
               <button onClick={() => window.print()}>Drucken</button>
