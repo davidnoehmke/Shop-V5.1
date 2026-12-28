@@ -22,6 +22,8 @@ export const meta: Route.MetaFunction = () => [
   {tagName: 'link', rel: 'alternate', hrefLang: 'x-default', href: 'https://leaferservice.com/'},
 ];
 export default function EnglishHome() {
+ÖPNV  const {substrateCollection, stories, heroImage} = useLoaderData<typeof loader>();
+  return <LeafEntryGateway locale="en" heroImage={heroImage} stories={stories} products={substrateCollection?.products.nodes ?? []} />;
   const {lightingProducts} = useLoaderData<typeof loader>();
   function openLeafAssistant() {
     window.dispatchEvent(new Event('leaf:assistant:open'));

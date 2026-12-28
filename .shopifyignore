@@ -21,3 +21,4 @@ supabase/
 
 # GitHub workflows and repository metadata are not theme assets.
 .github/
+.codex/
