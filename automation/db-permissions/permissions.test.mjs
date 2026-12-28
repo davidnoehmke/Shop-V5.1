@@ -69,6 +69,7 @@ const functions = {
   'public.build_ingredient_info(jsonb)': ['service_role'],
   'public.consume_storefront_assistant_rate_limit(text,integer,integer)': ['service_role'],
   'public.plant_substrate_advisor_catalog()': ['service_role'],
+  'public.leaf_rack_prices_v1()': ['anon', 'authenticated', 'service_role'],
   'public.guard_nature_learning_release()': [],
   'public.guard_nature_learning_content()': [],
   'public.build_nature_learning_snapshot(text,timestamp with time zone)': ['service_role'],
@@ -226,8 +227,12 @@ test('strict defaults: all versioned resources have required grants and retain R
     for (const [fn, callers] of Object.entries(functions)) {
       for (const role of ['anon', 'authenticated', ...callers])
         assert.equal(await scalar(db, 'select has_function_privilege($1,$2,$3)', [role, fn, 'EXECUTE']), callers.includes(role), `${fn} ${role}`);
-      assert.equal(await scalar(db, 'select prosecdef from pg_proc where oid=$1::regprocedure', [fn]), fn.startsWith('private.admin_panel_snapshot'), `${fn} security mode`);
+      assert.equal(await scalar(db, 'select prosecdef from pg_proc where oid=$1::regprocedure', [fn]), fn.startsWith('private.admin_panel_snapshot') || fn === 'public.leaf_rack_prices_v1()', `${fn} security mode`);
     }
+    const rack = (await db.query("select proconfig, pronargs, provolatile from pg_proc where oid='public.leaf_rack_prices_v1()'::regprocedure")).rows[0];
+    assert.deepEqual(rack.proconfig, ['search_path=""']);
+    assert.equal(rack.pronargs, 0);
+    assert.equal(rack.provolatile, 's');
     // Actual backend SQL runs as the caller, never as the database owner.
     await db.exec('set role service_role');
     await db.query('select slug from public.content_atoms');
