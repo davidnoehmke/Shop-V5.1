@@ -104,11 +104,13 @@ export async function loader({context}: Route.LoaderArgs) {
 
 export default function Cart() {
   const cart = useLoaderData<typeof loader>();
-  const locale = useLocation().pathname.startsWith('/en/') ? 'en' : 'de';
+  const location = useLocation();
+  const locale = location.pathname.startsWith('/en/') ? 'en' : 'de';
 
   return (
     <div className="cart">
       <h1>{locale === 'en' ? 'Cart' : 'Warenkorb'}</h1>
+      {location.search.includes("rack=check") && <p role="alert">Bitte prüfe die Mengen deines Pflanzregals. Shopify hat Änderungen gemeldet.</p>}
       <CartMain layout="page" cart={cart} locale={locale} />
     </div>
   );

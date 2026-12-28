@@ -100,6 +100,7 @@
     "shop_label": "Shop",
     "shop_substrates": "Substrate & Zusätze",
     "shop_lighting": "Pflanzenbeleuchtung",
+    "shop_venso_guide": "VENSO-Kaufberatung",
     "shop_vessels": "Pflanzgefäße",
     "shop_care": "Pflege & Zubehör",
     "shop_grow": "Anzucht & Aussaat",
@@ -196,6 +197,7 @@
     "sold_out": "Ausverkauft",
     "unavailable": "Nicht verfügbar",
     "purchase_benefits": "Vorteile beim Einkauf",
+    "payment_methods": "Akzeptierte Zahlungsarten",
     "breadcrumbs": "Brotkrümelnavigation",
     "bestseller": "Bestseller",
     "special_mix": "Spezialmischung",
@@ -213,9 +215,9 @@
     },
     "trust": {
       "label": "Vorteile beim Kauf",
-      "shipping": "Versandkosten werden im Checkout angezeigt",
-      "payment": "Sichere Zahlung über Shopify",
-      "support": "Persönliche Hilfe bei Fragen"
+      "shipping": "Versand aus Arnsberg, Deutschland",
+      "payment": "Sicherer Shopify Checkout",
+      "support": "Lieferung nach Deutschland und in die EU"
     },
     "decision": {
       "eyebrow": "Entscheidungshilfe",
@@ -594,7 +596,9 @@
     "remove": "Entfernen",
     "subtotal": "Zwischensumme",
     "update": "Warenkorb aktualisieren",
-    "checkout": "Zur Kasse"
+    "checkout": "Zur Kasse",
+    "christmas_hint": "Weihnachtsaktion: Code WEIHNACHTEN20 – 20 % auf den gesamten Warenkorb, 1× pro Kunde.",
+    "christmas_dismiss": "Hinweis schließen"
   },
   "footer": {
     "text": "Spezialsubstrate, funktionale Bestandteile, Pflanzgefäße und Grow-Zubehör für Menschen, die verstehen möchten, was unter der Oberfläche passiert.",
@@ -1628,7 +1632,7 @@
   },
   "nature_explorer": {
     "heading": "Entdecke die Lebensräume deiner Pflanzen.",
-    "intro": "Erkunde mit dem LEAF Nature Explorer, wie Klima, Boden und Pflanzen zusammenwirken. Entdecke 50 Pflanzen in vier Lernstufen, zwölf Lerneinheiten und fünf animierte Szenarien – mit Quellen, optionaler Sprachausgabe und einem Globus zum Hineinzoomen. Alle Lerninhalte sind frei zugänglich, ohne Anmeldung.",
+    "intro": "Entdecke, wie Klima, Boden und Pflanzen zusammenwirken: mit interaktiven Szenarien, geführten Lernpfaden und einem Pflanzenatlas. Erkunde den Globus, lies die Quellen oder hör dir ausgewählte Erklärungen an. Kostenlos und ohne Anmeldung.",
     "explore": "Lebensräume entdecken",
     "seo": {
       "title": "Nature Explorer: 50 Pflanzen und Klima verstehen | LEAFerservice",
@@ -1725,7 +1729,8 @@
     "special_title": "Bestellartikel: abweichende Versandfrist",
     "special_detail": "Für diesen Artikel gelten die Beschaffungs- und Versandangaben in der Produktbeschreibung. Die allgemeine Bearbeitungszeit von 1–4 Werktagen gilt hier nicht pauschal. Die Transportzeit kommt nach dem Versand hinzu.",
     "cart_title": "Bearbeitungs- und Lieferzeiten",
-    "cart_detail": "Beachte die Angaben bei jedem Artikel. Bei Bestellartikeln gelten abweichende Beschaffungs- und Versandfristen. Die Bearbeitungszeit ist keine Gesamtlieferzeit; die Transportzeit kommt hinzu."
+    "cart_detail": "Beachte die Angaben bei jedem Artikel. Bei Bestellartikeln gelten abweichende Beschaffungs- und Versandfristen. Die Bearbeitungszeit ist keine Gesamtlieferzeit; die Transportzeit kommt hinzu.",
+    "cost": "Versandkosten richten sich nach Lieferland und Versandgewicht. Die Preise für deinen Warenkorb werden vor dem Kauf im Checkout angezeigt."
   },
   "soil_globe_products": {
     "heading": "Passende Substratbausteine entdecken",

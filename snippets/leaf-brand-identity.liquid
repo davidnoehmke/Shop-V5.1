@@ -1,0 +1,55 @@
+{% doc %}
+  Resolves the official LEAFerservice brand slogan and short description.
+  Shopify Admin brand fields win when set; otherwise localized DE/EN fallbacks render.
+
+  @param {string} [output] - slogan, description, visible, or organization. Defaults to visible.
+{% enddoc %}
+{% liquid
+  assign leaf_brand_output = output | default: 'visible'
+  assign leaf_brand_is_en = false
+  if request.locale.iso_code == 'en' or request.locale.iso_code contains 'en'
+    assign leaf_brand_is_en = true
+  endif
+
+  assign leaf_brand_slogan = shop.brand.slogan | default: '' | strip_html | strip
+  assign leaf_brand_description = shop.brand.short_description | default: '' | strip_html | strip
+
+  if leaf_brand_slogan == blank
+    if leaf_brand_is_en
+      assign leaf_brand_slogan = 'Light, Substrate, Botany — thoughtfully engineered to the root.'
+    else
+      assign leaf_brand_slogan = 'Licht, Substrat, Botanik — durchdacht bis zur Wurzel.'
+    endif
+  endif
+
+  if leaf_brand_description == blank
+    if leaf_brand_is_en
+      assign leaf_brand_description = 'LEAFerservice: German shop for houseplants, LED grow lights & mineral specialty substrates – evidence-based botany meets modern technology.'
+    else
+      assign leaf_brand_description = 'LEAFerservice: Deutscher Shop für Zimmerpflanzen, LED-Pflanzenbeleuchtung & mineralische Substrate – fundierte Botanik trifft moderne Technik.'
+    endif
+  endif
+%}
+{% case leaf_brand_output %}
+  {% when 'slogan' %}
+    {{- leaf_brand_slogan -}}
+  {% when 'description' %}
+    {{- leaf_brand_description -}}
+  {% when 'organization' %}
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        "@id": {{ shop.secure_url | append: '#organization' | json }},
+        "name": {{ shop.name | json }},
+        "url": {{ shop.secure_url | json }},
+        "slogan": {{ leaf_brand_slogan | json }},
+        "description": {{ leaf_brand_description | json }}
+      }
+    </script>
+  {% else %}
+    <div class="leaf-brand-identity">
+      <p class="leaf-brand-identity__slogan">{{ leaf_brand_slogan | escape }}</p>
+      <p class="leaf-brand-identity__description">{{ leaf_brand_description | escape }}</p>
+    </div>
+{% endcase %}

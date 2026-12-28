@@ -355,6 +355,7 @@ const PREDICTIVE_SEARCH_QUERY = `#graphql
       limitScope: $limitScope,
       query: $term,
       types: $types,
+      unavailableProducts: HIDE,
     ) {
       articles {
         ...PredictiveArticle

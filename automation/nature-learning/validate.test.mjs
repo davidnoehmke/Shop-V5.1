@@ -324,3 +324,15 @@ test('assertValidPack exposes actionable errors and the CLI fails closed on inva
     await rm(directory, {recursive: true, force: true});
   }
 });
+
+test('accepts distinct Earth system steps and rejects a misleading unsupported state', () => {
+  const pack = fixture();
+  const scene = pack.scenarios[0];
+  const example = scene.variants[0];
+  scene.visual = 'earth-system';
+  scene.variants = ['magnetic-shield', 'ozone-and-uv', 'carbon-and-height', 'living-carbon']
+    .map(id => ({...structuredClone(example), id, visual_state: id}));
+  assert.deepEqual(validatePack(pack), []);
+  scene.variants[1].visual_state = 'predicted-ozone-hole';
+  hasError(pack, /scenarios\[0\]\.variants\[1\]\.visual_state/);
+});

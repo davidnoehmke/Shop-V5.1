@@ -1,0 +1,144 @@
+/* LEAFerservice Pflanzenanalyse camera widget. Standalone; positioned beside the shop assistant trigger. */
+.leaf-plant-vision__trigger {
+  position: fixed;
+  z-index: 70;
+  right: calc(max(1.5rem, env(safe-area-inset-right)) + 72px);
+  bottom: calc(max(1.5rem, env(safe-area-inset-bottom)) + 6px + var(--assistant-dock-offset, 0px));
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  min-height: 52px;
+  padding: 0;
+  border: 1px solid var(--border, #d9d3c4);
+  border-radius: 50%;
+  background: var(--accent, #173d2b);
+  color: var(--background, #f7f3ea);
+  box-shadow: 0 6px 20px rgb(18 46 28 / .22);
+  cursor: pointer;
+  transition: transform .2s ease, box-shadow .2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.leaf-plant-vision__trigger svg { width: 26px; height: 26px; }
+.leaf-plant-vision__trigger:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgb(18 46 28 / .28); }
+.leaf-plant-vision__trigger:focus-visible { outline: 2px solid var(--accent, #173d2b); outline-offset: 4px; }
+.leaf-plant-vision__trigger[aria-expanded="true"] { visibility: hidden; }
+
+/* Voice mode shows the assistant's stop button in the slot left of the trigger: move the camera above it. */
+body:has(.leaf-shop-assistant__voice-stop:not([hidden])) .leaf-plant-vision__trigger {
+  right: calc(max(1rem, env(safe-area-inset-right)) + 64px);
+  bottom: calc(max(1.5rem, env(safe-area-inset-bottom)) + 64px + var(--assistant-dock-offset, 0px));
+}
+
+.leaf-plant-vision__dialog {
+  position: fixed;
+  z-index: 90;
+  inset: auto max(1.5rem, env(safe-area-inset-right)) max(1.5rem, env(safe-area-inset-bottom)) auto;
+  width: min(440px, calc(100vw - 2rem));
+  max-height: min(760px, calc(100dvh - 2rem));
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--border, #d9d3c4);
+  border-radius: 18px;
+  background: var(--background, #f7f3ea);
+  color: var(--text, #173d2b);
+  box-shadow: 0 24px 60px rgb(18 46 28 / .25);
+  overflow: hidden;
+}
+.leaf-plant-vision__dialog::backdrop { background: rgb(18 46 28 / .35); }
+.leaf-plant-vision__panel { display: flex; flex-direction: column; max-height: inherit; }
+.leaf-plant-vision__header {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: .9rem 1.1rem; border-bottom: 1px solid var(--border, #d9d3c4);
+}
+.leaf-plant-vision__eyebrow { margin: 0; font-size: .66rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted, #5d6b60); }
+.leaf-plant-vision__header h2 { margin: 0; font-size: 1.15rem; line-height: 1.2; }
+.leaf-plant-vision__close {
+  width: 40px; height: 40px; min-height: 40px; padding: 0; border: 1px solid var(--border, #d9d3c4);
+  border-radius: 50%; background: transparent; color: inherit; font-size: 1.4rem; line-height: 1; cursor: pointer;
+}
+.leaf-plant-vision__body { padding: 1rem 1.1rem 1.2rem; overflow-y: auto; }
+.leaf-plant-vision__intro { margin: 0 0 .9rem; font-size: .88rem; line-height: 1.45; }
+.leaf-plant-vision__drop {
+  padding: .9rem; border: 1.5px dashed var(--border, #c9c2b1); border-radius: 14px;
+  background: var(--surface, #fffdf8); text-align: center; transition: border-color .15s ease, background .15s ease;
+}
+.leaf-plant-vision__drop.is-dragover { border-color: var(--accent, #173d2b); background: color-mix(in srgb, var(--accent, #173d2b), transparent 92%); }
+.leaf-plant-vision__pick { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; }
+.leaf-plant-vision__hint { flex-basis: 100%; margin: .3rem 0 0; font-size: .72rem; color: var(--muted, #5d6b60); }
+.leaf-plant-vision__btn {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: .55rem 1rem;
+  border: 1px solid var(--accent, #173d2b); border-radius: 999px; background: transparent; color: var(--accent, #173d2b);
+  font: inherit; font-size: .84rem; font-weight: 700; cursor: pointer;
+}
+.leaf-plant-vision__btn--primary { background: var(--accent, #173d2b); color: var(--background, #f7f3ea); }
+.leaf-plant-vision__btn:focus-within, .leaf-plant-vision__btn:focus-visible { outline: 2px solid var(--accent, #173d2b); outline-offset: 3px; }
+.leaf-plant-vision__btn[disabled] { opacity: .5; cursor: not-allowed; }
+.leaf-plant-vision__preview img { display: block; max-width: 100%; max-height: 240px; margin: 0 auto .6rem; border-radius: 10px; object-fit: contain; }
+.leaf-plant-vision__remove { border: 0; background: transparent; color: var(--accent, #173d2b); text-decoration: underline; font: inherit; font-size: .78rem; cursor: pointer; }
+.leaf-plant-vision__note { display: block; margin-top: .9rem; font-size: .8rem; font-weight: 650; }
+.leaf-plant-vision__note textarea {
+  display: block; width: 100%; margin-top: .35rem; padding: .55rem .7rem; border: 1px solid var(--border, #d9d3c4);
+  border-radius: 10px; background: var(--surface, #fffdf8); color: inherit; font: inherit; font-size: .86rem; resize: vertical;
+}
+.leaf-plant-vision__privacy { margin: .7rem 0; font-size: .68rem; line-height: 1.4; color: var(--muted, #5d6b60); }
+.leaf-plant-vision__submit { width: 100%; }
+.leaf-plant-vision__status { min-height: 1.2em; margin: .6rem 0 0; font-size: .82rem; }
+.leaf-plant-vision__status.is-error { color: #9b2c2c; }
+
+.leaf-plant-vision__result { margin-top: .8rem; display: grid; gap: .8rem; }
+.leaf-plant-vision__card { padding: .8rem .9rem; border: 1px solid var(--border, #d9d3c4); border-radius: 12px; background: var(--surface, #fffdf8); }
+.leaf-plant-vision__card h3 { margin: 0 0 .4rem; font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted, #5d6b60); }
+.leaf-plant-vision__card p { margin: 0; font-size: .88rem; line-height: 1.45; }
+.leaf-plant-vision__botanical { font-style: italic; }
+.leaf-plant-vision__species-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
+.leaf-plant-vision__badge {
+  display: inline-flex; align-items: center; gap: .4rem; padding: .25rem .65rem; border-radius: 999px;
+  font-size: .76rem; font-weight: 750; border: 1px solid transparent;
+}
+.leaf-plant-vision__badge::before { content: ""; width: .6rem; height: .6rem; border-radius: 50%; background: currentColor; }
+.leaf-plant-vision__badge--healthy { background: #e3f3e6; color: #1d6b34; border-color: #b7dfc0; }
+.leaf-plant-vision__badge--attention { background: #fff4d6; color: #8a5a00; border-color: #f0d58a; }
+.leaf-plant-vision__badge--critical { background: #fbe3e1; color: #9b2c2c; border-color: #efb4af; }
+.leaf-plant-vision__badge--uncertain { background: #eceae4; color: #4b524c; border-color: #d3cfc4; }
+.leaf-plant-vision__group { margin-top: .6rem; padding-top: .6rem; border-top: 1px solid var(--border, #e6e1d5); }
+.leaf-plant-vision__group h4 { margin: 0 0 .3rem; font-size: .9rem; }
+.leaf-plant-vision__group ul, .leaf-plant-vision__list { margin: .2rem 0 .3rem; padding-left: 1.1rem; font-size: .84rem; line-height: 1.45; }
+.leaf-plant-vision__label { font-size: .72rem; font-weight: 700; color: var(--muted, #5d6b60); }
+.leaf-plant-vision__severity { font-size: .72rem; font-weight: 600; color: var(--muted, #5d6b60); }
+.leaf-plant-vision__links { display: flex; flex-wrap: wrap; gap: .45rem; }
+.leaf-plant-vision__links a {
+  display: inline-flex; align-items: center; min-height: 38px; padding: .35rem .8rem; border: 1px solid var(--accent, #173d2b);
+  border-radius: 999px; color: var(--accent, #173d2b); font-size: .8rem; font-weight: 700; text-decoration: none;
+}
+.leaf-plant-vision__notice { padding: .8rem .9rem; border-radius: 12px; background: #fff4d6; color: #5c4200; font-size: .86rem; line-height: 1.45; }
+.leaf-plant-vision__disclaimer { font-size: .7rem; color: var(--muted, #5d6b60); }
+.leaf-plant-vision__history { margin-top: 1rem; }
+.leaf-plant-vision__history h3 { margin: 0 0 .4rem; font-size: .85rem; }
+.leaf-plant-vision__history ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; }
+.leaf-plant-vision__history button {
+  width: 100%; display: flex; justify-content: space-between; gap: .6rem; padding: .5rem .7rem; min-height: 40px;
+  border: 1px solid var(--border, #d9d3c4); border-radius: 10px; background: var(--surface, #fffdf8); color: inherit; font: inherit; font-size: .8rem; text-align: left; cursor: pointer;
+}
+.leaf-plant-vision [hidden] { display: none !important; }
+
+@media (max-width: 700px) {
+  .leaf-plant-vision__trigger {
+    right: calc(max(.75rem, env(safe-area-inset-right)) + 68px);
+    bottom: calc(max(.75rem, env(safe-area-inset-bottom)) + 6px + var(--assistant-dock-offset, 0px));
+    width: 48px; height: 48px; min-height: 48px;
+  }
+  .leaf-plant-vision__trigger svg { width: 24px; height: 24px; }
+  body:has(.leaf-shop-assistant__voice-stop:not([hidden])) .leaf-plant-vision__trigger {
+    right: calc(max(.75rem, env(safe-area-inset-right)) + 64px);
+    bottom: calc(max(.75rem, env(safe-area-inset-bottom)) + 64px + var(--assistant-dock-offset, 0px));
+  }
+  .leaf-plant-vision__dialog {
+    inset: auto .5rem max(.5rem, env(safe-area-inset-bottom)) .5rem;
+    width: auto; max-height: min(90dvh, 760px); border-radius: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .leaf-plant-vision__trigger { transition: none; }
+  .leaf-plant-vision__trigger:hover { transform: none; }
+}

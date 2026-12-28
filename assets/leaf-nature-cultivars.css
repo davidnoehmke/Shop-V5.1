@@ -1,0 +1,12 @@
+.leaf-cultivars{margin-block:2rem;scroll-margin-top:6rem}
+.leaf-cultivars>header{max-width:65ch;margin-block-end:1rem}
+.leaf-cultivars__grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:1rem}
+.leaf-cultivars__card{min-width:0;overflow:hidden;border:1px solid rgba(127,127,127,.35);border-radius:.85rem;scroll-margin-top:6rem}
+.leaf-cultivars__card figure{margin:0}
+.leaf-cultivars__card img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:contain;background:rgba(127,127,127,.09)}
+.leaf-cultivars__card figcaption{font-size:.875em;line-height:1.4;padding:.55rem .85rem;overflow-wrap:anywhere}
+.leaf-cultivars__copy{padding:.85rem 1rem}
+.leaf-cultivars__copy h3,.leaf-cultivars__copy p{margin-block:.35rem .7rem}
+.leaf-cultivars__taxon{font-size:.9em}
+.leaf-cultivars__offer{text-underline-offset:.16em}
+.leaf-cultivars__card summary{cursor:pointer}
