@@ -54,7 +54,8 @@ def make_env():
 
 def render(kind, locale, slug="", suffix="", *, optimized=True, fallback=True, schemas=True,
            verification=TOKEN, tapita=False, prefix=True, logo=True, page_title=None,
-           same_as=None, article_title_tag="", extra_header=""):
+           same_as=None, article_title_tag="", extra_header="",
+           product_variants=None, cart_currency="EUR", product_reviews=None):
     path = {"index": "/", "article": "/blogs/leafers-nice2know-blog/" + slug,
             "page": "/pages/" + slug, "product": "/products/" + slug}[kind]
     native = ("Geprüfter Titel & Licht" if locale == "de" else "Reviewed title & light",
@@ -97,6 +98,12 @@ def render(kind, locale, slug="", suffix="", *, optimized=True, fallback=True, s
                 "seo_description": {"value": "Stale custom description"}}, "booster_apps_seo": {"config": {"value": {}}},
                 "global": {"title_tag": {"value": article_title_tag} if article_title_tag else {}}},
                 "variants": [variant], "selected_or_first_available_variant": variant, "collections": []}
+    if kind == "product":
+        if product_variants is not None:
+            resource["variants"] = product_variants
+            resource["selected_or_first_available_variant"] = product_variants[0]
+        if product_reviews is not None:
+            resource["metafields"].update(product_reviews)
     if kind == "article" and prefix:
         resource["handle"] = "leafers-nice2know-blog/" + slug
     # Shopify content_for_header is unavailable locally; synthetic hreflang only
@@ -108,7 +115,7 @@ def render(kind, locale, slug="", suffix="", *, optimized=True, fallback=True, s
                page_title=page_title or native[0], page_description=native[1], current_page=1,
                canonical_url=DOMAIN + ("/en" if locale=="en" else "") + path,
                settings={}, content_for_header=header,
-               cart={"currency": {"iso_code": "EUR"}},
+               cart={"currency": {"iso_code": cart_currency}},
                blog={"handle": "leafers-nice2know-blog"})
     ctx[kind] = resource
     source = (ROOT / "layout/theme.liquid").read_text().split("</head>", 1)[0] + "</head></html>"
@@ -123,6 +130,20 @@ class SeoTests(unittest.TestCase):
     def schema(self, doc, kind):
         return [v for node in doc.xpath('//head/script[@type="application/ld+json"]/text()')
                 for v in [json.loads(node)] if v.get("@type") == kind]
+    def assert_offers(self, product, canonical, expected, currency="EUR"):
+        offers = product["offers"]
+        self.assertIsInstance(offers, list)
+        self.assertEqual(len(offers), len(expected))
+        self.assertEqual(len({offer["url"] for offer in offers}), len(expected))
+        for offer, (variant_id, sku, price, availability) in zip(offers, expected):
+            self.assertEqual(offer["@type"], "Offer")
+            self.assertEqual(offer["sku"], sku)
+            self.assertEqual(offer["price"], price)
+            self.assertEqual(offer["priceCurrency"], currency)
+            self.assertEqual(offer["availability"], availability)
+            self.assertEqual(offer["itemCondition"], "https://schema.org/NewCondition")
+            self.assertEqual(offer["url"], canonical + f"?variant={variant_id}")
+
     def test_home_matrix(self):
         for locale in LOCALES:
             for optimized in (True, False):
@@ -177,7 +198,7 @@ class SeoTests(unittest.TestCase):
         for locale in LOCALES:
             for kind, slug in [("page", s) for s in PAGE_SLUGS] + [("product", PRODUCT)]:
                 with self.subTest(locale=locale, kind=kind, slug=slug):
-                    doc, raw, native, _ = render(kind, locale, slug, fallback=False, tapita=True)
+                    doc, raw, native, canonical = render(kind, locale, slug, fallback=False, tapita=True)
                     self.assert_metadata(doc, native)
                     self.assertEqual(doc.xpath('//meta[@property="og:title"]/@content'), [native[0]])
                     self.assertEqual(doc.xpath('//meta[@property="og:description"]/@content'), [native[1]])
@@ -259,6 +280,43 @@ class SeoTests(unittest.TestCase):
                 self.assertEqual(product["description"], "Fixture body")
                 self.assertEqual(product["url"], canonical)
                 self.assertTrue(product.get("image"))
+                self.assert_offers(product, canonical, [(4242, "SKU-FIXTURE", 19.99, "InStock")])
+                self.assertNotIn("aggregateRating", product)
+
+    def test_product_schema_multiple_variants_and_review_sources(self):
+        variants = [
+            {"id": 4242, "sku": "SKU-FIXTURE", "price": 1999, "available": True},
+            {"id": 4243, "sku": "SKU-FIXTURE-L", "price": 2995, "available": False},
+        ]
+        reviews = {
+            "reviews": {"rating": {"value": {"rating": 4.5, "scale_min": 1, "scale_max": 5}},
+                        "rating_count": {"value": 2}},
+            "loox": {"avg_rating": {"value": 5}, "num_reviews": {"value": 1}},
+        }
+        for locale in LOCALES:
+            for schemas in (True, False):
+                with self.subTest(locale=locale, schemas=schemas):
+                    doc, _, _, canonical = render("product", locale, PRODUCT, schemas=schemas,
+                                                  product_variants=variants, cart_currency="PLN",
+                                                  product_reviews=reviews)
+                    product, = self.schema(doc, "Product")
+                    self.assertEqual(product["@id"], canonical + "#product")
+                    self.assertEqual(product["url"], canonical)
+                    self.assertEqual(product["brand"]["name"], "LEAFerservice")
+                    self.assertTrue(product["image"].startswith("https://"))
+                    self.assert_offers(product, canonical, [
+                        (4242, "SKU-FIXTURE", 19.99, "InStock"),
+                        (4243, "SKU-FIXTURE-L", 29.95, "OutOfStock"),
+                    ], currency="PLN")
+                    self.assertEqual(product["aggregateRating"], {
+                        "@type": "AggregateRating", "ratingValue": 4.5, "reviewCount": 2,
+                        "bestRating": 5, "worstRating": 1,
+                    })
+                    product_scripts = [node for node in doc.xpath('//head/script[@type="application/ld+json"]/text()')
+                                       if json.loads(node).get("@type") == "Product"]
+                    self.assertEqual(len(product_scripts), 1)
+                    self.assertEqual(product_scripts[0].count('"aggregateRating"'), 1)
+                    self.assertEqual(product_scripts[0].count('"brand"'), 1)
                 self.assertIsInstance(product["offers"], list)
                 offer, = product["offers"]
                 self.assertEqual(offer["@type"], "Offer")
