@@ -2,6 +2,7 @@ import {Link, useLoaderData} from 'react-router';
 import {Image, Money} from '@shopify/hydrogen';
 import type {Route} from './+types/_index';
 import {HomeLightingHighlights} from '~/components/HomeLightingHighlights';
+import {LeafEntryGateway} from '~/components/LeafEntryGateway';
 import {LeafAtrium} from '~/components/LeafAtrium';
 import {loadEntryHomepage} from '~/lib/entry-home.server';
 import entryStyles from '~/styles/entry-gateway.css?url';
@@ -25,9 +26,7 @@ export async function loader({context}: Route.LoaderArgs) {
 }
 
 export default function Homepage() {
-  const {substrateCollection, stories, heroImage} = useLoaderData<typeof loader>();
-  return <LeafEntryGateway locale="de" heroImage={heroImage} stories={stories} products={substrateCollection?.products.nodes ?? []} />;
-  const {substrateCollection, lightingProducts} = useLoaderData<typeof loader>();
+  const {substrateCollection, lightingProducts, stories} = useLoaderData<typeof loader>();
   const substrateProducts = substrateCollection?.products.nodes ?? [];
 
   function openLeafAssistant() {
@@ -35,7 +34,7 @@ export default function Homepage() {
   }
 
   return (
-    <main className="leafer-home leaf-homepage">
+    <div className="leafer-home leaf-homepage">
       <section className="leaf-home-entry" aria-labelledby="leaf-home-title">
         <div className="leaf-home-entry__copy">
           <p className="page-eyebrow">LEAFerservice · Pflanzenwohl beginnt mit Licht</p>
@@ -173,6 +172,8 @@ export default function Homepage() {
           <button type="button" onClick={openLeafAssistant}>Freiwillig beraten lassen</button>
         </div>
       </section>
+      <LeafEntryGateway locale="de" stories={stories} embedded />
+
       <section className="leaf-home-assistant" aria-labelledby="leaf-assistant-home-title">
         <div>
           <p className="page-eyebrow">Zweite Bedienebene · LEAF</p>
@@ -216,6 +217,6 @@ export default function Homepage() {
           <a href="https://leaferservice.com/blogs/live-labs/shopify-liquid-headless-commerce-migration-werkstattbericht" style={{fontSize: '13px',textDecoration: 'underline',textUnderlineOffset: '4px'}}>Entwicklungstagebuch lesen →</a>
         </div>
       </aside>
-    </main>
+    </div>
   );
 }
