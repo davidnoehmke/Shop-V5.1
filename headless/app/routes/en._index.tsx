@@ -23,6 +23,7 @@ export const meta: Route.MetaFunction = () => [
 ];
 export default function EnglishHome() {
   const {substrateCollection, stories, heroImage} = useLoaderData<typeof loader>();
+ÖPNV  const {substrateCollection, stories, heroImage} = useLoaderData<typeof loader>();
   return <LeafEntryGateway locale="en" heroImage={heroImage} stories={stories} products={substrateCollection?.products.nodes ?? []} />;
   const {lightingProducts} = useLoaderData<typeof loader>();
   function openLeafAssistant() {
