@@ -573,9 +573,6 @@ Deno.serve(async (req: Request) => {
       const clientTurnControl = body?.client_turn_control === true;
       const sdp = clean(body?.sdp, 60_000);
       if (!sdp.startsWith("v=0") || !sdp.includes("m=audio") || sdp.includes("m=video")) return json(origin, 400, { error: "invalid_voice_offer" });
-      // Preserve the deployed protocol: callers can explicitly own response
-      // creation, while legacy clients retain automatic voice responses.
-      const clientTurnControl = body?.client_turn_control === true;
       const key = await readOpenAIKey();
       if (!key) return json(origin, 503, { error: "voice_unavailable", reason:"model_not_configured" });
       const context = publicVoiceContext(emptyContext());

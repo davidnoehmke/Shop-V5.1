@@ -619,6 +619,8 @@ test('substrate voice navigation verifies the canonical product path in German a
   redirected = true;
   assert.equal((await instance.runVoiceCommand(instance.matchVoiceCommand('Open the substrate configurator'))).ok, false);
   assert.equal(instance.matchVoiceCommand('Which substrate should I use?'), null);
+});
+
 test('edge handler rejects cross-origin, non-JSON, and oversized streams before any database or model call', async () => {
   const app = runtime('key');
   assert.equal((await app.send({message: 'Hallo'}, {origin: 'https://unrelated.example'})).status, 403);
@@ -760,4 +762,34 @@ test('second lookup yields new approved destinations even when first lookup used
   assert.equal(result.context.products[0].handle,'venso-indoor');
   assert.match(JSON.stringify(result.context.products[0]),/30–40 cm/);
   assert.doesNotMatch(JSON.stringify(result),/PRIVATE-MARGIN|DRAFT-CONTENT/);
+});
+
+
+test('a browser voice action runs once and a superseded command cannot navigate', async () => {
+  const {instance} = assistant({location:{pathname:'/',assign(){throw Error('must not navigate');}}});
+  instance.voiceMode=true; instance.voiceEpoch=1; instance.voiceCommandSerial=1;
+  let calls=0, finish;
+  instance.runVoiceCommand=()=>{calls++;return new Promise(resolve=>{finish=resolve;});};
+  const pending=instance.runBrowserVoiceCommand({destination:'/pages/nature-explorer'});
+  instance.voiceCommandSerial++;
+  finish({ok:true,navigation:{href:'/pages/nature-explorer'}});
+  await pending;
+  assert.equal(calls,1);
+  assert.equal(instance.history.length,0);
+});
+
+test('completed controlled turn records one utterance and keeps named lookup context', async () => {
+  const {instance}=assistant();
+  instance.voiceMode=true; instance.voiceEpoch=1; instance.realtimeTurn=0;
+  instance.realtimeClientTurnControl=true; instance.realtimeCancelled=new Set();
+  const events=[];
+  instance.sendRealtime=event=>events.push(event);
+  instance.handleRealtimeEvent({type:'input_audio_buffer.speech_started',item_id:'a'},1);
+  instance.handleRealtimeEvent({type:'input_audio_buffer.speech_stopped',item_id:'a'},1);
+  await instance.completeRealtimeTurn('a','Öffne die SUNLiTE XL',1);
+  assert.equal(instance.realtimeNavigationTarget,'sunlite xl');
+  assert.equal(instance.history.length,1);
+  assert.equal(events.filter(x=>x.type==='response.create').length,1);
+  await instance.completeRealtimeTurn('old','Öffne die falsche Seite',1);
+  assert.equal(instance.realtimeNavigationTarget,'sunlite xl');
 });

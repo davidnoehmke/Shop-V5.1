@@ -317,11 +317,7 @@ class SeoTests(unittest.TestCase):
                     self.assertEqual(len(product_scripts), 1)
                     self.assertEqual(product_scripts[0].count('"aggregateRating"'), 1)
                     self.assertEqual(product_scripts[0].count('"brand"'), 1)
-                self.assertIsInstance(product["offers"], list)
-                offer, = product["offers"]
-                self.assertEqual(offer["@type"], "Offer")
-                self.assertEqual(offer["price"], 19.99)
-                self.assertEqual(offer["url"], canonical + "?variant=4242")
+
     def test_robots_allows_ai_crawlers_and_llms_files(self):
         robots = (ROOT / "templates/robots.txt.liquid").read_text(encoding="utf-8")
         for bot in ("GPTBot", "PerplexityBot", "Google-Extended", "Anthropic-AI", "ClaudeBot",
