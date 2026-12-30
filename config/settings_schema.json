@@ -16,5 +16,39 @@
         "info": "Zum Beispiel https://next.leaferservice.com/portal/photo-analysis. Ein gesonderter Portal-Login ist erforderlich."
       }
     ]
+  },
+  {
+    "name": "LEAF Sprachausgabe (Test)",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "leaf_local_tts_enabled",
+        "label": "Lokale Browser-Stimme (Piper Thorsten WASM) aktivieren",
+        "info": "Testmodus: OpenAI Realtime liefert nur Text, der Browser spricht lokal mit Piper (ca. 109 MB Einmal-Download, danach im Browser-Cache). Nur im Staging-Theme aktivieren.",
+        "default": false
+      },
+      {
+        "type": "select",
+        "id": "leaf_local_tts_voice",
+        "label": "Lokale Piper-Stimme",
+        "default": "de_DE-thorsten-high",
+        "options": [
+          {
+            "value": "de_DE-thorsten-high",
+            "label": "Thorsten High (~109 MB, beste Qualität)"
+          },
+          {
+            "value": "de_DE-thorsten-medium",
+            "label": "Thorsten Medium (~60 MB, schnellerer Download)"
+          }
+        ]
+      },
+      {
+        "type": "url",
+        "id": "leaf_assistant_endpoint",
+        "label": "Optionaler Assistent-Endpunkt (Staging/Preview)",
+        "info": "Leer lassen für den Standard-Endpunkt. Für einen isolierten Vorschau-Test auf die Preview-Supabase-Function zeigen."
+      }
+    ]
   }
 ]

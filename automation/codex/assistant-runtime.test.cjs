@@ -920,3 +920,77 @@ test('grow calendar and Blumat irrigation open by voice in German and English; q
     assert.equal(instance.matchVoiceCommand(question), null, question);
   }
 });
+
+test('voice_connect with tts: "local" switches to text-only output modality while keeping default unchanged', async () => {
+  const app = runtime('key');
+  const localRes = await app.send({ action: 'voice_connect', client_turn_control: true, tts: 'local', sdp: offer, locale: 'de' });
+  assert.equal(localRes.status, 200);
+  const localBody = await localRes.json();
+  assert.equal(localBody.capabilities.local_tts, true);
+  assert.equal(localBody.capabilities.realtime_voice, true);
+  const localConfig = app.requests[0].config;
+  assert.deepEqual(localConfig.output_modalities, ['text']);
+  assert.equal(localConfig.audio.output, undefined);
+  assert.equal(localConfig.audio.input.turn_detection.type, 'semantic_vad');
+  assert.doesNotMatch(localConfig.instructions, /Speak slowly/);
+  assert.match(localConfig.instructions, /local TTS voice/i);
+
+  const defaultRes = await app.send({ action: 'voice_connect', client_turn_control: true, sdp: offer, locale: 'de' });
+  assert.equal(defaultRes.status, 200);
+  const defaultBody = await defaultRes.json();
+  assert.equal(defaultBody.capabilities.local_tts, false);
+  const defaultConfig = app.requests[1].config;
+  assert.deepEqual(defaultConfig.output_modalities, ['audio']);
+  assert.equal(defaultConfig.audio.output.voice, 'marin');
+  assert.equal(defaultConfig.audio.output.speed, .8);
+});
+
+test('leaf-piper-tts normalizes German prices, units, abbreviations, and LEAF brand respelling for TTS only', () => {
+  const piper = require('../../assets/leaf-piper-tts.js');
+  assert.equal(
+    piper.normalizeForSpeech('Hallo, ich bin LEAF, dein KI-Pflanzenberater!', 'de'),
+    'Hallo, ich bin Lief, dein KI-Pflanzenberater!'
+  );
+  assert.equal(
+    piper.normalizeForSpeech('Bei LEAFerservice kostet das Substrat 19,90 € für 5 l (z. B. 25 cm Topf, 20 °C, 60 %).', 'de'),
+    'Bei Lieferservice kostet das Substrat 19 Euro 90 für 5 Liter (zum Beispiel 25 Zentimeter Topf, 20 Grad Celsius, 60 Prozent).'
+  );
+  assert.equal(
+    piper.normalizeForSpeech('**Wichtig:** 25 € inkl. Versand https://leaferservice.com/x', 'de'),
+    'Wichtig: 25 Euro inklusive Versand'
+  );
+  const split = piper.extractCompleteSentences('Schau z. B. bei 1. nach. Braune Spitzen kommen oft von trockener Luft! Und dann');
+  assert.deepEqual(split.sentences, ['Schau z. B. bei 1. nach.', 'Braune Spitzen kommen oft von trockener Luft!']);
+  assert.equal(split.rest, 'Und dann');
+});
+
+test('local TTS realtime mode streams text deltas to Piper queue, keeps LEAF in chat log, and stops immediately on barge-in', () => {
+  const { instance } = assistant();
+  const events = [];
+  const recorded = [];
+  instance.recordRealtimeMessage = (role, text) => recorded.push({ role, text });
+  instance.voiceMode = true;
+  instance.voiceEpoch = 1;
+  instance.realtimeTurn = 1;
+  instance.realtimeLocalTts = true;
+  instance.realtimeCancelled = new Set();
+  instance.localTtsQueue = {
+    beginResponse: () => events.push('begin'),
+    pushDelta: (d) => events.push('delta:' + d),
+    flush: () => events.push('flush'),
+    stop: () => { events.push('stop'); return true; }
+  };
+
+  instance.handleRealtimeEvent({ type: 'response.created', response: { id: 'resp_1', metadata: { leaf_turn: '1' } } }, 1);
+  instance.handleRealtimeEvent({ type: 'response.output_text.delta', response_id: 'resp_1', delta: 'Hallo, ich bin LEAF! ' }, 1);
+  instance.handleRealtimeEvent({ type: 'response.output_text.delta', response_id: 'resp_1', delta: 'Kostet 19,90 €.' }, 1);
+  instance.handleRealtimeEvent({ type: 'response.output_text.done', response_id: 'resp_1', text: 'Hallo, ich bin LEAF! Kostet 19,90 €.' }, 1);
+  assert.deepEqual(events, ['begin', 'delta:Hallo, ich bin LEAF! ', 'delta:Kostet 19,90 €.', 'flush']);
+  assert.equal(instance.realtimePending.text, 'Hallo, ich bin LEAF! Kostet 19,90 €.');
+
+  // User interrupts mid-playback (VAD speech_started): local TTS stops immediately and late deltas are ignored.
+  instance.handleRealtimeEvent({ type: 'input_audio_buffer.speech_started', item_id: 'user_2' }, 1);
+  assert.equal(events[events.length - 1], 'stop');
+  instance.handleRealtimeEvent({ type: 'response.output_text.delta', response_id: 'resp_1', delta: 'Später Rest.' }, 1);
+  assert.equal(events[events.length - 1], 'stop');
+});

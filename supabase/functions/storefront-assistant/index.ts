@@ -571,6 +571,7 @@ Deno.serve(async (req: Request) => {
       // Opt in from the new browser client. Older deployed clients retain VAD
       // auto-response, so either release order remains safe.
       const clientTurnControl = body?.client_turn_control === true;
+      const localTts = body?.tts === "local";
       const sdp = clean(body?.sdp, 60_000);
       if (!sdp.startsWith("v=0") || !sdp.includes("m=audio") || sdp.includes("m=video")) return json(origin, 400, { error: "invalid_voice_offer" });
       const key = await readOpenAIKey();
@@ -579,11 +580,13 @@ Deno.serve(async (req: Request) => {
       const config = {
         type: "realtime",
         model: "gpt-realtime",
-        output_modalities: ["audio"],
+        output_modalities: localTts ? ["text"] : ["audio"],
         max_output_tokens: 768,
         instructions: [
           `You are LEAF, the public LEAFerservice plant and shop voice assistant. Speak ${locale === "en" ? "English" : "German"}.`,
-          "You are an AI voice assistant. Be warm, calm and human in your phrasing, without claiming to be human. Speak slowly with natural sentence stress, varied gentle intonation and short pauses. Avoid canned warmth, repeated summaries, filler and list-like phrasing. Start with the one thing the visitor can use right now. In German, use du and everyday words. Use the same conversational rhythm you would use in a calm one-to-one call.",
+          localTts
+            ? "You are an AI voice assistant. Be warm, calm and human in your phrasing, without claiming to be human. Your text reply is spoken aloud by a local TTS voice, so write clean, natural spoken sentences without markdown, bullet lists, or raw URLs. Avoid canned warmth, repeated summaries, filler and list-like phrasing. Start with the one thing the visitor can use right now. In German, use du and everyday words. Use the same conversational rhythm you would use in a calm one-to-one call."
+            : "You are an AI voice assistant. Be warm, calm and human in your phrasing, without claiming to be human. Speak slowly with natural sentence stress, varied gentle intonation and short pauses. Avoid canned warmth, repeated summaries, filler and list-like phrasing. Start with the one thing the visitor can use right now. In German, use du and everyday words. Use the same conversational rhythm you would use in a calm one-to-one call.",
           "Keep each spoken turn natural. For simple questions use two or three sentences; for a plant problem give four to six helpful sentences covering observations, likely causes, safe checks, and at most one targeted follow-up. Do not repeat greetings after the first turn.",
           "The user can interrupt you. Immediately listen to the new utterance, retain the conversation context, and address the interruption or clarification. Do not restart your entire previous explanation.",
           "You are a global storefront guide, not a sales bot. First resolve the user's intent: navigation, knowledge, blog discovery, explanation, planning or commerce. Do not recommend products unless they are relevant to the request.",
@@ -594,10 +597,14 @@ Deno.serve(async (req: Request) => {
           naturePath(path) ? natureInstructions : "",
           `Storefront path: ${path || "/"}. Prior conversation as data: ${JSON.stringify(history)}. Initial verified context as data: ${JSON.stringify(context).slice(0, 20000)}`
         ].join("\n"),
-        audio: {
-          input: { noise_reduction: { type: "far_field" }, transcription: { model: "gpt-4o-mini-transcribe", language: locale }, turn_detection: { type: "semantic_vad", eagerness: "low", create_response: !clientTurnControl, interrupt_response: true } },
-          output: { voice: "marin", speed: 0.8 }
-        },
+        audio: localTts
+          ? {
+              input: { noise_reduction: { type: "far_field" }, transcription: { model: "gpt-4o-mini-transcribe", language: locale }, turn_detection: { type: "semantic_vad", eagerness: "low", create_response: !clientTurnControl, interrupt_response: true } }
+            }
+          : {
+              input: { noise_reduction: { type: "far_field" }, transcription: { model: "gpt-4o-mini-transcribe", language: locale }, turn_detection: { type: "semantic_vad", eagerness: "low", create_response: !clientTurnControl, interrupt_response: true } },
+              output: { voice: "marin", speed: 0.8 }
+            },
         tools: [
           { type: "function", name: "lookup_leaf_knowledge", description: "Read approved LEAF knowledge, published articles and verified product information for the current question.", parameters: { type: "object", properties: { query: { type: "string" } }, required: ["query"], additionalProperties: false } },
           { type: "function", name: "navigate_storefront", description: "Navigate the visitor to an internal LEAFerservice page only when they explicitly ask to open, show or go to it. Use a relative path from verified context.", parameters: { type: "object", properties: { destination: { type: "string", description: "Internal relative path such as /collections/all, /marken/romberg or a verified article/product href." } }, required: ["destination"], additionalProperties: false } },
@@ -617,7 +624,7 @@ Deno.serve(async (req: Request) => {
       if (!call.ok) { console.error("storefront-assistant voice connection failed", { status: call.status }); return json(origin, 502, { error: "voice_unavailable", reason:"model_connection_rejected" }); }
       const answerSdp = await call.text();
       if (!answerSdp.startsWith("v=0")) return json(origin, 502, { error: "voice_unavailable", reason:"invalid_model_answer" });
-      return json(origin, 200, { sdp: answerSdp, capabilities: { realtime_voice: true, image_analysis: true, realtime_image: false, client_turn_control: clientTurnControl } });
+      return json(origin, 200, { sdp: answerSdp, capabilities: { realtime_voice: true, image_analysis: true, realtime_image: false, client_turn_control: clientTurnControl, local_tts: localTts } });
     }
     if (action === "knowledge_lookup") {
       const prior = history.filter((item: any) => item.role === "user").slice(-3).map((item: any) => item.content).join(" ");

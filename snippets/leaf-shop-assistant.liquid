@@ -4,6 +4,17 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
 
 {% liquid
   assign assistant_advisor_href = routes.root_url | append: '#LeafAdvisor'
+  assign assistant_endpoint = 'https://vbqimcwaxcydegqlkkgw.supabase.co/functions/v1/storefront-assistant'
+  assign custom_assistant_endpoint = settings.leaf_assistant_endpoint | strip
+  assign custom_endpoint_scheme = custom_assistant_endpoint | slice: 0, 8
+  if custom_endpoint_scheme == 'https://'
+    assign assistant_endpoint = custom_assistant_endpoint
+  endif
+  assign local_tts_enabled = false
+  if settings.leaf_local_tts_enabled
+    assign local_tts_enabled = true
+  endif
+  assign local_tts_voice = settings.leaf_local_tts_voice | default: 'de_DE-thorsten-high'
   assign photo_portal_url = settings.leaf_photo_portal_url
   assign photo_portal_enabled = false
   if settings.leaf_photo_portal_enabled and photo_portal_url != blank
@@ -25,7 +36,11 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
 <leaf-shop-assistant
   class="leaf-shop-assistant"
   data-leaf-shop-assistant
-  data-endpoint="https://vbqimcwaxcydegqlkkgw.supabase.co/functions/v1/storefront-assistant"
+  data-endpoint="{{ assistant_endpoint | escape }}"
+  data-local-tts="{% if local_tts_enabled %}true{% else %}false{% endif %}"
+  data-local-tts-voice="{{ local_tts_voice | escape }}"
+  data-piper-src="{{ 'leaf-piper-tts.js' | asset_url }}"
+  data-voice-loading="{% if request.locale.iso_code == 'en' %}Loading voice …{% else %}Stimme wird geladen …{% endif %}"
   data-locale="{{ request.locale.iso_code | escape }}"
   data-path="{{ request.path | escape }}"
   data-error="{{ 'shop_assistant.error' | t | escape }}"
@@ -1208,6 +1223,84 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
         else this.resumeVoice();
       }
 
+      async ensureLocalTts(epoch) {
+        const active = () => this.voiceMode && epoch === this.voiceEpoch && this.isConnected;
+        const baseLabel = this.dataset.voiceLoading || 'Stimme wird geladen …';
+        if (this.voiceStatus) this.voiceStatus.textContent = baseLabel;
+        if (!window.LeafPiperTts) {
+          const src = this.dataset.piperSrc;
+          if (!src) throw new Error('local_tts_unavailable');
+          await new Promise((resolve, reject) => {
+            const script = document.createElement('script');
+            script.src = src;
+            script.async = true;
+            script.onload = () => resolve();
+            script.onerror = () => reject(new Error('local_tts_script_failed'));
+            document.head.appendChild(script);
+          });
+        }
+        if (!active()) throw new DOMException('Stopped', 'AbortError');
+        if (!window.LeafPiperTts) throw new Error('local_tts_unavailable');
+        const engine = window.LeafPiperTts.getEngine({
+          voiceId: this.dataset.localTtsVoice || 'de_DE-thorsten-high',
+          lengthScale: 1.0
+        });
+        await engine.init((progress) => {
+          if (!active() || !this.voiceStatus) return;
+          if (progress && progress.total > 0 && !progress.cached) {
+            const pct = Math.min(99, Math.round((progress.loaded * 100) / progress.total));
+            this.voiceStatus.textContent = baseLabel + ' ' + pct + ' %';
+          }
+        });
+        if (!active()) throw new DOMException('Stopped', 'AbortError');
+        this.localTtsEngine = engine;
+        return engine;
+      }
+
+      setupLocalTtsQueue(epoch) {
+        this.localTtsQueue?.stop();
+        if (!this.localTtsEngine || !window.LeafPiperTts) return null;
+        const active = () => this.voiceMode && epoch === this.voiceEpoch && this.isConnected;
+        const queue = new window.LeafPiperTts.PiperSpeechQueue(this.localTtsEngine, {
+          locale: this.dataset.locale || 'de',
+          onStart: () => {
+            if (!active() || this.realtimeUserSpeaking) return;
+            this.voiceSpeaking = true;
+            this.voiceActive = false;
+            window.clearTimeout(this.realtimeIdleTimer);
+            if (this.voiceStatus) this.voiceStatus.textContent = this.dataset.voiceSpeakingLabel || '';
+            this.updateVoiceButton();
+          },
+          onIdle: () => {
+            if (!active()) return;
+            const responseId = this.realtimeResponse;
+            if (this.realtimePending && (!responseId || this.realtimePending.id === responseId) && !this.realtimeCancelled.has(this.realtimePending.id)) {
+              this.recordRealtimeMessage('assistant', this.realtimePending.text, this.realtimeApprovedLinks || []);
+            }
+            this.realtimePending = null;
+            this.realtimeResponse = null;
+            this.voiceSpeaking = false;
+            this.voiceActive = true;
+            this.realtimeListening();
+            if (this.tutorPending?.id && this.tutorPending.id === responseId && !this.realtimeCancelled.has(responseId)) {
+              this.tutorPending.stopped = true;
+              this.finishTutorSegment();
+            }
+            this.updateVoiceButton();
+          },
+          onError: () => {
+            if (!active()) return;
+            this.voiceSpeaking = false;
+            this.voiceActive = true;
+            this.realtimeListening();
+            this.updateVoiceButton();
+          }
+        });
+        queue.unlock();
+        this.localTtsQueue = queue;
+        return queue;
+      }
+
       async startRealtimeVoice() {
         this.pauseLearningPlayback();
         if ('speechSynthesis' in window) window.speechSynthesis.cancel();
@@ -1217,6 +1310,12 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
         this.updateVoiceButton();
         if (this.voiceStatus) this.voiceStatus.textContent = this.dataset.voiceConnecting || '';
         const active = () => this.voiceMode && epoch === this.voiceEpoch && this.isConnected;
+        const wantLocalTts = this.dataset.localTts === 'true';
+        this.realtimeLocalTts = false;
+        if (wantLocalTts) {
+          await this.ensureLocalTts(epoch);
+          if (this.voiceStatus) this.voiceStatus.textContent = this.dataset.voiceConnecting || '';
+        }
         const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
         if (!active()) { stream.getTracks().forEach((track) => track.stop()); throw new DOMException('Stopped', 'AbortError'); }
         this.realtimeStream = stream;
@@ -1272,12 +1371,14 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
         const response = await fetch(this.endpoint, {
           method: 'POST', signal: this.realtimeRequest.signal,
           headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ action: 'voice_connect', client_turn_control: true, sdp: offer.sdp, history: this.history.slice(-12).map(({role,content}) => ({role,content})), locale: this.dataset.locale || 'de', path: this.dataset.path || location.pathname, learning: this.learningRef() })
+          body: JSON.stringify({ action: 'voice_connect', client_turn_control: true, ...(wantLocalTts ? { tts: 'local' } : {}), sdp: offer.sdp, history: this.history.slice(-12).map(({role,content}) => ({role,content})), locale: this.dataset.locale || 'de', path: this.dataset.path || location.pathname, learning: this.learningRef() })
         });
         const payload = await response.json();
         if (!active()) throw new DOMException('Stopped', 'AbortError');
         if (!response.ok || typeof payload.sdp !== 'string') throw new Error('voice_unavailable');
         this.realtimeClientTurnControl = payload.capabilities?.client_turn_control === true;
+        this.realtimeLocalTts = wantLocalTts && payload.capabilities?.local_tts === true;
+        if (this.realtimeLocalTts) this.setupLocalTtsQueue(epoch);
         await peer.setRemoteDescription({ type: 'answer', sdp: payload.sdp });
         // Keep the connection deadline until the data channel opens.
         window.clearTimeout(this.realtimeConnectTimer);
@@ -1313,9 +1414,10 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
         if (playing) this.realtimeCancelled.add(playing);
         // WebRTC automatically cancels/truncates on VAD speech_started. Explicit
         // controls need the cancellation and buffer clear themselves.
+        this.localTtsQueue?.stop();
         if (manual) {
           if (generating) this.sendRealtime({type:'response.cancel', response_id:generating});
-          if (playing || this.voiceSpeaking) this.sendRealtime({type:'output_audio_buffer.clear'});
+          if (!this.realtimeLocalTts && (playing || this.voiceSpeaking)) this.sendRealtime({type:'output_audio_buffer.clear'});
         }
         if (this.realtimeAudio) this.realtimeAudio.muted = true;
         window.clearTimeout(this.realtimeIdleTimer);
@@ -1404,6 +1506,10 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
             return;
           }
           this.realtimeGenerating = id;
+          if (this.realtimeLocalTts && id) {
+            this.realtimeResponse = id;
+            this.localTtsQueue?.beginResponse();
+          }
           const token = event.response?.metadata?.leaf_tutor;
           if (token && this.tutorPending?.token === token) this.tutorPending.id = event.response.id;
         }
@@ -1447,6 +1553,15 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
           }
         } else if (event.type === 'conversation.item.input_audio_transcription.failed') {
           if (this.realtimeClientTurnControl) void this.completeRealtimeTurn(event.item_id, '', epoch);
+        } else if (this.realtimeLocalTts && (event.type === 'response.output_text.delta' || event.type === 'response.text.delta')) {
+          if (!this.realtimeCancelled.has(event.response_id) && !this.realtimeUserSpeaking) {
+            this.localTtsQueue?.pushDelta(event.delta || '');
+          }
+        } else if (this.realtimeLocalTts && (event.type === 'response.output_text.done' || event.type === 'response.text.done')) {
+          if (!this.realtimeCancelled.has(event.response_id)) {
+            this.realtimePending = { id: event.response_id, text: event.text || '' };
+            this.localTtsQueue?.flush();
+          }
         } else if (event.type === 'response.output_audio_transcript.done' && !this.realtimeCancelled.has(event.response_id)) {
           this.realtimePending = { id: event.response_id, text: event.transcript };
         } else if (event.type === 'output_audio_buffer.stopped') {
@@ -1757,6 +1872,9 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
         this.realtimeInput = null;
         this.realtimeUserSpeaking = false;
         this.realtimeClientTurnControl = false;
+        this.realtimeLocalTts = false;
+        this.localTtsQueue?.stop();
+        this.localTtsQueue = null;
         window.clearTimeout(this.realtimeTranscriptionTimer);
         window.clearTimeout(this.realtimeConnectTimer);
         window.clearTimeout(this.realtimeIdleTimer);
