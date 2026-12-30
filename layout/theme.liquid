@@ -31,14 +31,22 @@
 {% assign leaf_emits_native_description = false %}
 {% assign leaf_emits_native_organization = false %}
 {% assign leaf_emits_native_product_schema = false %}
-{% assign leaf_article_seo_title = blank %}
+{% assign leaf_article_seo_title = '' %}
 {% if request.page_type == 'index' %}
   {% assign leaf_emits_native_title = true %}
   {% assign leaf_emits_native_description = true %}
   {% assign leaf_emits_native_organization = true %}
 {% elsif request.page_type == 'article' %}
   {% assign leaf_emits_native_title = true %}
-  {% assign leaf_article_seo_title = article.metafields.global.title_tag.value | default: article.metafields.global.title_tag %}
+  {% comment %}The raw global title tag may contain the primary-language value.
+    On secondary locales, use Shopify's localized page_title instead.
+  {% endcomment %}
+  {% for leaf_locale in shop.published_locales %}
+    {% if leaf_locale.primary and leaf_locale.iso_code == request.locale.iso_code %}
+      {% assign leaf_article_seo_title = article.metafields.global.title_tag.value | default: article.metafields.global.title_tag %}
+      {% break %}
+    {% endif %}
+  {% endfor %}
 {% elsif request.page_type == 'page' %}
   {% case template.suffix %}
     {% when 'grow-calendar', 'nature-explorer' %}
