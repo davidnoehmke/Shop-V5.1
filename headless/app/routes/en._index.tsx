@@ -1,6 +1,7 @@
 import {Link, useLoaderData} from 'react-router';
 import type {Route} from './+types/en._index';
 import {HomeLightingHighlights} from '~/components/HomeLightingHighlights';
+import {LeafEntryGateway} from '~/components/LeafEntryGateway';
 import {LeafAtrium} from '~/components/LeafAtrium';
 import {loadEntryHomepage} from '~/lib/entry-home.server';
 import entryStyles from '~/styles/entry-gateway.css?url';
@@ -22,15 +23,13 @@ export const meta: Route.MetaFunction = () => [
   {tagName: 'link', rel: 'alternate', hrefLang: 'x-default', href: 'https://leaferservice.com/'},
 ];
 export default function EnglishHome() {
-ÖPNV  const {substrateCollection, stories, heroImage} = useLoaderData<typeof loader>();
-  return <LeafEntryGateway locale="en" heroImage={heroImage} stories={stories} products={substrateCollection?.products.nodes ?? []} />;
-  const {lightingProducts} = useLoaderData<typeof loader>();
+  const {lightingProducts, stories} = useLoaderData<typeof loader>();
   function openLeafAssistant() {
     window.dispatchEvent(new Event('leaf:assistant:open'));
   }
 
   return (
-    <main className="leafer-home leaf-homepage">
+    <div className="leafer-home leaf-homepage">
       <section className="leaf-home-entry" aria-labelledby="leaf-home-title-en">
         <div className="leaf-home-entry__copy">
           <p className="page-eyebrow">LEAFerservice · Plant wellbeing starts with light</p>
@@ -117,6 +116,8 @@ export default function EnglishHome() {
         </div>
       </section>
 
+      <LeafEntryGateway locale="en" stories={stories} embedded />
+
       <section className="leaf-home-assistant" aria-labelledby="leaf-assistant-home-title-en">
         <div>
           <p className="page-eyebrow">Second interface · LEAF</p>
@@ -147,6 +148,6 @@ export default function EnglishHome() {
           <Link to="/en/products/leafer-substrat-konfigurator" prefetch="intent">Configure substrate →</Link>
         </div>
       </section>
-    </main>
+    </div>
   );
 }
