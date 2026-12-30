@@ -42,6 +42,7 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
   data-voice-fallback="{{ 'shop_assistant.voice_fallback' | t | escape }}"
   data-voice-speaking-label="{{ 'shop_assistant.voice_speaking' | t | escape }}"
   data-voice-greeting="{{ 'shop_assistant.voice_greeting' | t | escape }}"
+  data-voice-mic-denied="{% if request.locale.iso_code == 'en' %}Microphone unavailable or access denied. Allow microphone access in your browser or type your question.{% else %}Mikrofon nicht verfügbar oder Zugriff verweigert. Erlaube den Mikrofonzugriff im Browser oder schreibe deine Frage.{% endif %}"
   data-welcome="{{ 'shop_assistant.welcome' | t | escape }}"
   data-photo-choose="{{ 'shop_assistant.photo_choose' | t | escape }}"
   data-photo-remove="{{ 'shop_assistant.photo_remove' | t | escape }}"
@@ -687,7 +688,6 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
         this.pendingImages = [];
         this.photoSelectionToken = 0;
         this.voiceStopButton = this.querySelector('[data-assistant-voice-stop]');
-        this.voiceStopButton?.addEventListener('click', () => this.stopVoice());
         this.interruptButtons = Array.from(this.querySelectorAll('[data-assistant-interrupt]'));
         this.interruptButtons.forEach(button => button.addEventListener('click', () => this.interruptVoice()));
         this.voiceStopButton?.addEventListener('click', () => { this.clearVoiceHandoff(); this.stopVoice(); });
@@ -1119,12 +1119,18 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
           this.updateVoiceButton();
           if (!this.voiceMode && !this.voiceStatusTimer && this.voiceStatus) this.voiceStatus.textContent = '';
           if (this.voiceMode && !this.voiceSubmitted && !this.voiceSending && !this.voiceSpeaking) {
+            if (Date.now() - (this.voiceLastActivity || 0) > 180000) {
+              this.stopVoice();
+              if (this.voiceStatus) this.voiceStatus.textContent = this.dataset.voicePaused || '';
+              return;
+            }
             window.clearTimeout(this.voiceRestartTimer);
             this.voiceRestartTimer = window.setTimeout(() => this.resumeVoice(), 650);
           }
         });
         this.recognition.addEventListener('error', (event) => {
-          if (event.error === 'no-speech') return;
+          if (event.error === 'no-speech' || event.error === 'aborted') return;
+          if (['not-allowed', 'service-not-allowed', 'audio-capture'].includes(event.error)) { this.microphoneDenied(); return; }
           this.voiceError();
         });
         this.recognition.addEventListener('result', (event) => {
@@ -1139,6 +1145,7 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
             else interimTranscript += (interimTranscript ? ' ' : '') + transcript;
           }
           const transcript = (finalTranscript || interimTranscript).trim();
+          if (transcript) this.voiceLastActivity = Date.now();
           if (transcript && this.input) this.input.value = transcript.slice(0, 1200);
           if (finalTranscript && !this.voiceSending) {
             this.voiceSubmitted = true;
@@ -1179,6 +1186,7 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
           const attemptEpoch = (this.voiceEpoch || 0) + 1;
           try { await this.startRealtimeVoice(); return; } catch (error) {
             if (this.voiceEpoch !== attemptEpoch) return;
+            if (['NotAllowedError', 'SecurityError', 'NotFoundError', 'NotReadableError'].includes(error?.name)) { this.microphoneDenied(); return; }
             this.stopVoice();
             if (!this.recognition) {
               if (this.voiceStatus) this.voiceStatus.textContent = this.dataset.voiceUnavailable || this.dataset.error || '';
@@ -1193,6 +1201,7 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
         }
         this.voiceFallback = true;
         this.voiceMode = true;
+        this.voiceLastActivity = Date.now();
         this.updateVoiceButton();
         const greeting = this.dataset.voiceGreeting || this.dataset.welcome;
         if ('speechSynthesis' in window && greeting && !this.history.length && !this.resumingPageVoice) this.speak(greeting, true);
@@ -1335,6 +1344,7 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
         this.voiceCommandSerial = (this.voiceCommandSerial || 0) + 1;
         this.voiceSpeechSerial = (this.voiceSpeechSerial || 0) + 1;
         window.clearTimeout(this.voiceRestartTimer);
+        window.clearTimeout(this.voiceSpeechWatchdog);
         this.voiceRequest?.abort();
         this.voiceSpeaking = false;
         if ('speechSynthesis' in window) window.speechSynthesis.cancel();
@@ -1519,8 +1529,8 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
           {aliases:['room studio','raumplaner','room planner','interieur'],destination:'/collections/interieur-solutions'},
           {aliases:['zimmerpflanzen','houseplants'],destination:'/collections/zimmerpflanzen-1'},
           {aliases:['pflanzgefäße','pflanztöpfe','plant pots'],destination:'/collections/pflanzgefasse'},
-          {aliases:['aussaatkalender','grow calendar','sowing calendar'],destination:'/pages/aussaatkalender'},
-          {aliases:['bewässerung','blumat','tropfbewässerung','irrigation'],destination:'/collections/blumat-bewasserung-zubehor'},
+          {aliases:['aussaatkalender','aussaat-kalender','aussaat kalender','saatkalender','pflanzkalender','pflanzenkalender','gartenkalender','anbaukalender','grow calendar','grow-kalender','grow kalender','growkalender','kalender','sowing calendar','planting calendar','garden calendar','seed calendar','growing calendar','calendar'],destination:'/pages/aussaatkalender'},
+          {aliases:['bewässerung','blumat','blumat-bewässerung','blumat bewässerung','blumat bewässerungssystem','blumat tropfbewässerung','tropfbewässerung','bewässerungssystem','bewässerungssysteme','pflanzenbewässerung','automatische bewässerung','irrigation','blumat irrigation','blumat watering','drip irrigation','watering','watering system','plant watering','automatic watering','self watering'],destination:'/collections/blumat-bewasserung-zubehor'},
           {aliases:['venso','venso pflanzenlampen'],destination:'/collections/venso'},
           {aliases:['blog','ratgeber','wissensblog','guides'],destination:'/blogs/leafers-nice2know-blog'},
           {aliases:['kontakt','contact'],destination:'/pages/contact'}
@@ -1776,6 +1786,11 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
         try { this.recognition.start(); } catch { this.voiceError(); }
       }
 
+      microphoneDenied() {
+        this.stopVoice();
+        if (this.voiceStatus) this.voiceStatus.textContent = this.dataset.voiceMicDenied || this.dataset.voiceUnavailable || this.dataset.error || '';
+      }
+
       voiceError() {
         if (!this.voiceMode) return;
         this.stopVoice();
@@ -1800,6 +1815,7 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
         this.voiceSubmitted = true;
         this.voiceEpoch = (this.voiceEpoch || 0) + 1;
         window.clearTimeout(this.voiceRestartTimer);
+        window.clearTimeout(this.voiceSpeechWatchdog);
         window.clearTimeout(this.voiceStatusTimer);
         this.voiceStatusTimer = null;
         if (this.voiceStatus) this.voiceStatus.textContent = '';
@@ -1834,26 +1850,60 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
           .replace(/\s+/g, ' ')
           .trim();
         if (!spokenText) return;
-        const utterance = new SpeechSynthesisUtterance(spokenText);
-        utterance.lang = (this.dataset.locale || 'de').startsWith('en') ? 'en-US' : 'de-DE';
-        utterance.rate = .78;
-        utterance.pitch = 1;
-        utterance.volume = 1;
-        const voice = this.preferredVoice(utterance.lang);
-        if (voice) utterance.voice = voice;
+        // Chromium silently stops utterances after ~15 s and may garbage-collect
+        // pending utterances, so onend never fires. Speak short sentence chunks,
+        // keep references, and guard the listening restart with a watchdog.
+        const chunks = (spokenText.match(/[^.!?…]+(?:[.!?…]+|$)/g) || [spokenText]).reduce((list, sentence) => {
+          sentence = sentence.trim();
+          if (!sentence) return list;
+          if (list.length && (list[list.length - 1] + ' ' + sentence).length <= 220) list[list.length - 1] += ' ' + sentence;
+          else list.push(...(sentence.match(/.{1,220}(?:\s|$)|.{1,220}/g) || [sentence]).map(part => part.trim()).filter(Boolean));
+          return list;
+        }, []);
+        const lang = (this.dataset.locale || 'de').startsWith('en') ? 'en-US' : 'de-DE';
+        const current = () => epoch === (this.voiceEpoch || 0) && serial === this.voiceSpeechSerial;
+        this.voiceUtterances = chunks.map((chunk, index) => {
+          const utterance = new SpeechSynthesisUtterance(chunk);
+          utterance.lang = lang;
+          utterance.rate = .78;
+          utterance.pitch = 1;
+          utterance.volume = 1;
+          const voice = this.preferredVoice(utterance.lang);
+          if (voice) utterance.voice = voice;
+          if (continueVoice) {
+            if (index === chunks.length - 1) utterance.onend = () => { if (current()) finish(); };
+            utterance.onerror = (event) => {
+              if (!current() || ['interrupted', 'canceled'].includes(event?.error)) return;
+              window.clearTimeout(this.voiceSpeechWatchdog);
+              this.voiceError();
+            };
+          }
+          return utterance;
+        });
+        let finished = false;
+        const finish = () => {
+          if (finished) return;
+          finished = true;
+          window.clearTimeout(this.voiceSpeechWatchdog);
+          this.voiceUtterances = null;
+          this.voiceSpeaking = false;
+          this.voiceLastActivity = Date.now();
+          this.voiceRestartTimer = window.setTimeout(() => this.resumeVoice(), 400);
+        };
         if (continueVoice) {
           this.voiceSpeaking = true;
           if (this.voiceStatus) this.voiceStatus.textContent = (this.voiceFallback ? this.dataset.voiceFallback : this.dataset.voiceSpeakingLabel) || '';
-          utterance.onend = () => {
-            if (epoch !== (this.voiceEpoch || 0) || serial !== this.voiceSpeechSerial) return;
-            this.voiceSpeaking = false;
-            this.voiceRestartTimer = window.setTimeout(() => this.resumeVoice(), 400);
-          };
-          utterance.onerror = () => {
-            if (epoch === (this.voiceEpoch || 0) && serial === this.voiceSpeechSerial) this.voiceError();
-          };
+          window.clearTimeout(this.voiceSpeechWatchdog);
+          this.voiceSpeechWatchdog = window.setTimeout(() => {
+            if (!current() || !this.voiceSpeaking) return;
+            window.speechSynthesis.cancel();
+            finish();
+          }, 6000 + spokenText.length * 110);
         }
-        try { if (window.speechSynthesis.paused) window.speechSynthesis.resume(); window.speechSynthesis.speak(utterance); } catch { this.voiceError(); }
+        try {
+          if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+          this.voiceUtterances.forEach(utterance => window.speechSynthesis.speak(utterance));
+        } catch { this.voiceError(); }
       }
 
       open(focusInput = true) {
@@ -1946,8 +1996,12 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
 
         if (!speakResponse) this.stopVoice();
         const voiceEpoch = this.voiceEpoch || 0;
-        const voiceRequest = speakResponse ? new AbortController() : null;
+        const request = new AbortController();
+        const voiceRequest = speakResponse ? request : null;
         if (voiceRequest) this.voiceRequest = voiceRequest;
+        let timedOut = false;
+        const requestTimer = window.setTimeout(() => { timedOut = true; request.abort(); }, 45000);
+        const interrupted = () => Boolean(voiceRequest && ((voiceRequest.signal.aborted && !timedOut) || voiceEpoch !== (this.voiceEpoch || 0)));
         const priorHistory = this.history.slice(-12).map(({role,content}) => ({role,content}));
         const visibleMessage = requestMessage + (images.length ? ' · ' + images.length + ' ' + (images.length === 1 ? (this.dataset.photoSelected || '') : (this.dataset.photoSelectedPlural || '')) : '');
         this.appendMessage('user', visibleMessage);
@@ -1969,9 +2023,8 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
         try {
           const response = await fetch(this.endpoint, {
             method: 'POST',
-            signal: voiceRequest?.signal,
+            signal: request.signal,
             headers: { 'content-type': 'application/json' },
-            signal: AbortSignal.timeout(45000),
             body: JSON.stringify({
               message: requestMessage,
               images: images.map((image) => image.dataUrl),
@@ -1984,7 +2037,7 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
           });
           const payload = await response.json().catch(() => ({}));
           thinking.remove();
-          if (voiceRequest?.signal.aborted || (speakResponse && voiceEpoch !== (this.voiceEpoch || 0))) return;
+          if (interrupted()) return;
           if (!response.ok || typeof payload.answer !== 'string') throw new Error('assistant_unavailable');
 
           this.appendMessage('assistant', payload.answer, payload.links);
@@ -1995,11 +2048,12 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
           if (images.length) this.clearPhotos();
         } catch {
           thinking.remove();
-          if (voiceRequest?.signal.aborted || (speakResponse && voiceEpoch !== (this.voiceEpoch || 0))) return;
+          if (interrupted()) return;
           this.stopVoice();
           this.appendMessage('assistant', images.length ? (this.dataset.photoUnavailable || this.dataset.error || '') : (this.dataset.error || ''));
         } finally {
-          if (this.voiceRequest === voiceRequest) this.voiceRequest = null;
+          window.clearTimeout(requestTimer);
+          if (voiceRequest && this.voiceRequest === voiceRequest) this.voiceRequest = null;
           this.submit.disabled = false;
           this.input.disabled = false;
           if (this.voiceButton) this.voiceButton.disabled = false;

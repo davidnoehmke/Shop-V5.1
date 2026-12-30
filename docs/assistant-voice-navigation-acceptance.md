@@ -11,3 +11,11 @@ This change keeps the existing WebRTC VAD, verified knowledge lookup, tutor curs
 - Repeat in noisy environments, with denied microphone permission and background/tab switching. Stop session and verify microphone release. Measure interruption latency on actual devices; unit tests are not acoustic tests.
 
 Deployment requires the matching storefront Edge Function and theme; do not activate paid model access or publish until the owner approves. Never read or log secret values.
+
+## Browser voice reliability (fallback path)
+- Spoken answers are split into short sentence chunks (≤220 chars) with retained utterance references, so Chromium no longer stops long answers after ~15 s or loses `onend`. A watchdog restores listening once if the browser never reports the end of speech; a late `onend` cannot restart listening twice.
+- Interrupt now really aborts a pending browser voice request (the request previously ignored the interrupt signal because a second `signal` option overrode it). The 45 s timeout still shows the normal error message.
+- Denied, missing or busy microphones show a clear "allow microphone access or type your question" status instead of a generic error, and no longer fall into a browser fallback that cannot work. The recognition `aborted` event caused by our own abort no longer ends the session.
+- Browser listening pauses after three idle minutes (same limit as WebRTC) instead of restarting the microphone indefinitely.
+- Regression tests: `automation/codex/assistant-runtime.test.cjs` (5 new cases). Physical-device acceptance above still applies.
+- Voice navigation now also understands common DE/EN names for the grow calendar (`/pages/aussaatkalender`: Aussaat-/Pflanz-/Garten-/Saat-/Grow-Kalender, grow/sowing/planting calendar) and Blumat irrigation (`/collections/blumat-bewasserung-zubehor`: Blumat Bewässerung, Bewässerungssystem, Tropfbewässerung, Blumat/drip irrigation, watering system). Questions such as "Wie oft muss ich gießen?" stay ordinary advice. Destinations are still HEAD-verified and `/en`-prefixed for English.
