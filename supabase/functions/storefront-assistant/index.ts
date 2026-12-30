@@ -583,7 +583,7 @@ Deno.serve(async (req: Request) => {
         max_output_tokens: 768,
         instructions: [
           `You are LEAF, the public LEAFerservice plant and shop voice assistant. Speak ${locale === "en" ? "English" : "German"}.`,
-          "You are an AI voice assistant. Be warm, calm and human in your phrasing, without claiming to be human. Speak slowly with natural sentence stress, varied gentle intonation and short pauses. Avoid canned warmth, repeated summaries, filler and list-like phrasing. Start with the one thing the visitor can use right now. In German, use du and everyday words. Use the same conversational rhythm you would use in a calm one-to-one call.",
+          "You are an AI voice assistant. Be warm, calm and human in your phrasing, without claiming to be human. Use natural sentence stress, varied gentle intonation and short pauses. Avoid canned warmth, repeated summaries, filler and list-like phrasing. Start with the one thing the visitor can use right now. In German, use du and everyday words. Use the same conversational rhythm you would use in a calm one-to-one call.",
           "Keep each spoken turn natural. For simple questions use two or three sentences; for a plant problem give four to six helpful sentences covering observations, likely causes, safe checks, and at most one targeted follow-up. Do not repeat greetings after the first turn.",
           "The user can interrupt you. Immediately listen to the new utterance, retain the conversation context, and address the interruption or clarification. Do not restart your entire previous explanation.",
           "You are a global storefront guide, not a sales bot. First resolve the user's intent: navigation, knowledge, blog discovery, explanation, planning or commerce. Do not recommend products unless they are relevant to the request.",
@@ -596,7 +596,7 @@ Deno.serve(async (req: Request) => {
         ].join("\n"),
         audio: {
           input: { noise_reduction: { type: "far_field" }, transcription: { model: "gpt-4o-mini-transcribe", language: locale }, turn_detection: { type: "semantic_vad", eagerness: "low", create_response: !clientTurnControl, interrupt_response: true } },
-          output: { voice: "marin", speed: 0.8 }
+          output: { voice: "cedar", speed: 0.98 }
         },
         tools: [
           { type: "function", name: "lookup_leaf_knowledge", description: "Read approved LEAF knowledge, published articles and verified product information for the current question.", parameters: { type: "object", properties: { query: { type: "string" } }, required: ["query"], additionalProperties: false } },

@@ -108,7 +108,7 @@ test('voice setup reports unavailable when no model credential is configured', a
   assert.equal(app.requests.length, 0);
 });
 
-test('server creates slow natural voice with automatic interruption and prior context without exposing credentials', async () => {
+test('server creates natural voice with automatic interruption and prior context without exposing credentials', async () => {
   const app = runtime('', 'private-vault-key');
   const response = await app.send({ action: 'voice_connect', sdp: offer, locale: 'de', history: [{ role: 'user', content: 'Meine Alocasia braucht ein neues Substrat.' }] });
   const text = await response.text();
@@ -117,8 +117,8 @@ test('server creates slow natural voice with automatic interruption and prior co
   assert.equal(JSON.parse(text).capabilities.realtime_image, false);
   assert.doesNotMatch(text, /private-vault-key/);
   const { config } = app.requests[0];
-  assert.equal(config.audio.output.voice, 'marin');
-  assert.equal(config.audio.output.speed, .8);
+  assert.equal(config.audio.output.voice, 'cedar');
+  assert.equal(config.audio.output.speed, .98);
   assert.equal(config.audio.input.turn_detection.interrupt_response, true);
   assert.equal(config.audio.input.turn_detection.type, 'semantic_vad');
   assert.match(config.instructions, /Alocasia/);
@@ -286,12 +286,12 @@ function assistant(extra = {}) {
   return { instance, window, timers };
 }
 
-test('browser speech is slower and does not listen until the greeting ends', async () => {
+test('browser speech uses the conversational rate and does not listen until the greeting ends', async () => {
   const { instance, window, timers } = assistant();
   let resumes = 0;
   instance.resumeVoice = () => { resumes++; };
   await instance.startVoice();
-  assert.equal(window.lastSpeech.rate, .78);
+  assert.equal(window.lastSpeech.rate, .95);
   assert.equal(instance.voiceFallback, true);
   assert.equal(resumes, 0);
   window.lastSpeech.onend();
@@ -804,7 +804,7 @@ test('long browser speech is chunked, only the last chunk resumes listening, and
   const long = Array.from({length: 8}, (_, i) => 'Satz Nummer ' + i + ' erklärt geduldig, wie viel Licht eine Monstera am Fenster wirklich braucht.').join(' ');
   instance.speak(long, true);
   assert.ok(spoken.length > 1, 'long answers are split');
-  assert.ok(spoken.every(item => item.text.length <= 220 && item.rate === .78));
+  assert.ok(spoken.every(item => item.text.length <= 220 && item.rate === .95));
   assert.equal(spoken.slice(0, -1).some(item => item.onend), false);
   assert.equal(instance.voiceSpeaking, true);
   // Chromium drops onend: the watchdog restores listening exactly once.
