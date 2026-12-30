@@ -245,15 +245,29 @@ class SeoTests(unittest.TestCase):
     def test_article_seo_title_tag(self):
         seo_title = "Hoya pflegen: Gießen & Substrat für die Wachsblume | LEAFerservice"
         for locale in LOCALES:
+            for slug in ("hoya-pflegen-giessen-substrat-wachsblume", ARTICLE_SLUGS[0]):
+                with self.subTest(locale=locale, slug=slug):
+                    doc, _, native, canonical = render("article", locale, slug, fallback=False,
+                                                       article_title_tag=seo_title)
+                    expected_title = seo_title if locale == "de" else native[0]
+                    expected_description = native[1] if slug == ARTICLE_SLUGS[0] else "Booster description Fixture item"
+                    self.assert_metadata(doc, (expected_title, expected_description))
+                    self.assertEqual(doc.xpath('//meta[@property="og:title"]/@content'), [expected_title])
+                    self.assertEqual(doc.xpath('//link[@rel="canonical"]/@href'), [canonical])
+
+    def test_dli_article_translated_seo_title(self):
+        slug = "dli-berechnen-pflanzenlampe-tageslicht-laufzeit"
+        german = "DLI berechnen: Pflanzenlampe, Tageslicht & Laufzeit"
+        english = "Calculate DLI: grow lights, daylight and runtime"
+        for locale, expected in (("de", german), ("en", english)):
             with self.subTest(locale=locale):
-                doc, _, native, _ = render("article", locale, "hoya-pflegen-giessen-substrat-wachsblume",
-                                          fallback=False, article_title_tag=seo_title)
-                self.assert_metadata(doc, (seo_title, "Booster description Fixture item"))
-                self.assertEqual(doc.xpath('//meta[@property="og:title"]/@content'), [seo_title])
-                doc, _, native, _ = render("article", locale, ARTICLE_SLUGS[0], fallback=False,
-                                          article_title_tag=seo_title)
-                self.assertEqual(doc.xpath("//head/title/text()"), [seo_title])
-                self.assertEqual(doc.xpath('//head/meta[@name="description"]/@content'), [native[1]])
+                doc, _, _, canonical = render("article", locale, slug, page_title=expected,
+                                              article_title_tag=german)
+                self.assertEqual(doc.xpath("//head/title/text()"), [expected])
+                self.assertEqual(doc.xpath('//meta[@property="og:title"]/@content'), [expected])
+                self.assertEqual(doc.xpath('//link[@rel="canonical"]/@href'), [canonical])
+                self.assertEqual(doc.xpath('//link[@rel="alternate"]/@hreflang'), list(LOCALES))
+
     def test_protocol_less_same_as_is_normalized(self):
         header = ('<script type="application/ld+json">'
                   '{"@type":"OnlineStore","sameAs":["facebook.de/mildavi","instagram.com/leafer-service"]}'
