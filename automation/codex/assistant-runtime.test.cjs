@@ -892,3 +892,31 @@ test('denied microphone permission during realtime start does not fall into a do
   assert.equal(instance.voiceFallback, false);
   assert.equal(instance.voiceStatus.textContent, 'Mikrofon verweigert');
 });
+
+test('grow calendar and Blumat irrigation open by voice in German and English; questions stay advice', async () => {
+  const origin = 'https://leaferservice.com';
+  const requests = [];
+  const {instance} = assistant({
+    URL,
+    location: {origin, pathname: '/'},
+    fetch: async (href, options) => { requests.push({href, method: options.method}); return {ok: true, url: href}; },
+  });
+  const calendar = '/pages/aussaatkalender';
+  const irrigation = '/collections/blumat-bewasserung-zubehor';
+  for (const phrase of ['Öffne den Aussaatkalender', 'Öffne den Aussaat-Kalender', 'Zeig mir den Pflanzkalender', 'Geh zum Gartenkalender', 'Öffne den Grow-Kalender bitte', 'Open the grow calendar', 'Show me the planting calendar', 'Go to the sowing calendar']) {
+    assert.equal(instance.matchVoiceCommand(phrase)?.destination, calendar, phrase);
+  }
+  for (const phrase of ['Öffne Blumat', 'Zeig mir die Blumat Bewässerung', 'Öffne das Bewässerungssystem', 'Öffne die Tropfbewässerung', 'Open Blumat irrigation', 'Show me the watering system', 'Open drip irrigation']) {
+    assert.equal(instance.matchVoiceCommand(phrase)?.destination, irrigation, phrase);
+  }
+  for (const [locale, phrase, path] of [['de', 'Öffne den Aussaatkalender', calendar], ['en', 'Open the grow calendar', '/en' + calendar], ['de', 'Öffne die Blumat Bewässerung', irrigation], ['en', 'Open Blumat irrigation', '/en' + irrigation]]) {
+    instance.dataset.locale = locale;
+    const result = await instance.runVoiceCommand(instance.matchVoiceCommand(phrase));
+    assert.equal(result.ok, true);
+    assert.equal(result.navigation.pathname, path);
+    assert.deepEqual(requests.at(-1), {href: origin + path, method: 'HEAD'});
+  }
+  for (const question of ['Wie oft muss ich gießen?', 'Was ist ein Aussaatkalender?', 'Zeig mir wie Bewässerung funktioniert', 'How often should I water?']) {
+    assert.equal(instance.matchVoiceCommand(question), null, question);
+  }
+});
