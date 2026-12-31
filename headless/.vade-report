@@ -1,0 +1,57 @@
+# Vercel Web Analytics Installation
+
+## Summary
+Successfully installed and configured Vercel Web Analytics for this React Router 7 project following the latest official Vercel documentation.
+
+## Changes Made
+
+### 1. Package Installation
+- Installed `@vercel/analytics` version ^2.0.1
+- Added to project dependencies in `package.json`
+- Updated `package-lock.json` with new dependency tree
+
+### 2. Code Integration
+Modified `app/root.tsx`:
+- Added import: `import {Analytics as VercelAnalytics} from '@vercel/analytics/react';`
+- Added `<VercelAnalytics />` component to the Layout component's body, positioned after `<SpeedInsights />`
+- Used alias `VercelAnalytics` to avoid naming conflict with existing `Analytics` component from `@shopify/hydrogen`
+
+## Implementation Details
+
+### Framework Detection
+The project uses React Router 7 with the following characteristics:
+- React Router 7.18.5
+- Uses `react-router` and `react-router-dom` packages
+- Has a root layout in `app/root.tsx`
+- Already had `@vercel/speed-insights` installed (v2.1.1)
+
+### Installation Approach
+Following the official Vercel documentation for React-based frameworks:
+1. Used npm (project's package manager) to install `@vercel/analytics`
+2. Imported from `@vercel/analytics/react` (React-specific export)
+3. Added the component to the root Layout component's body
+4. Placed alongside existing `<SpeedInsights />` component for consistency
+
+### Naming Conflict Resolution
+- The project already imports `Analytics` from `@shopify/hydrogen` for Shopify Analytics
+- To avoid conflicts, imported Vercel Analytics as `VercelAnalytics`
+- This allows both analytics systems to coexist in the application
+
+## Files Modified
+- `app/root.tsx` - Added Vercel Analytics component
+- `package.json` - Added @vercel/analytics dependency
+- `package-lock.json` - Updated with new dependency information
+
+## Next Steps
+To enable analytics in the Vercel dashboard:
+1. Navigate to your project in the Vercel dashboard
+2. Go to the Analytics section in the sidebar
+3. Click "Enable" to activate Web Analytics
+4. Deploy the changes to Vercel
+5. Verify analytics are working by checking the browser Network tab for requests to the analytics endpoint
+
+## Notes
+- The implementation follows Vercel's official documentation (retrieved December 29, 2026)
+- The Analytics component will automatically track page views
+- Pre-existing build errors in `app/routes/_index.tsx` and `app/routes/en._index.tsx` are unrelated to this change
+- The Analytics component integrates seamlessly with the existing project structure
