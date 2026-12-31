@@ -137,9 +137,9 @@
     {% if seo_page_description != blank %}{% comment %}<meta name="description" content="{{ seo_page_description | escape }}">{% endcomment %}{% endif %}
     {% if leaf_emits_native_title %}
       {% if request.page_type == 'article' %}
-        <title>{{ seo_page_title | escape }}</title>
+        <title>{{ seo_page_title | escape_once }}</title>
       {% else %}
-        <title>{{ seo_page_title | escape }}{% unless seo_page_title_downcase contains 'leaferservice' %} · {{ shop.name | escape }}{% endunless %}</title>
+        <title>{{ seo_page_title | escape_once }}{% unless seo_page_title_downcase contains 'leaferservice' %} · {{ shop.name | escape }}{% endunless %}</title>
       {% endif %}
     {% endif %}
     {% if leaf_emits_native_description and seo_page_description != blank %}
