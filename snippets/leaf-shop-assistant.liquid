@@ -42,6 +42,10 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
   data-voice-fallback="{{ 'shop_assistant.voice_fallback' | t | escape }}"
   data-voice-speaking-label="{{ 'shop_assistant.voice_speaking' | t | escape }}"
   data-voice-greeting="{{ 'shop_assistant.voice_greeting' | t | escape }}"
+  data-calendar-data="{{ 'leaf-grow-calendar-data.json' | asset_url }}"
+  data-speech-pause-label="{% if request.locale.iso_code == 'en' %}Pause answer{% else %}Antwort pausieren{% endif %}"
+  data-speech-resume-label="{% if request.locale.iso_code == 'en' %}Resume answer{% else %}Antwort fortsetzen{% endif %}"
+  data-speech-paused="{% if request.locale.iso_code == 'en' %}Answer paused. Tap Resume to continue.{% else %}Antwort pausiert. Tippe auf Fortsetzen, um weiterzuhören.{% endif %}"
   data-voice-mic-denied="{% if request.locale.iso_code == 'en' %}Microphone unavailable or access denied. Allow microphone access in your browser or type your question.{% else %}Mikrofon nicht verfügbar oder Zugriff verweigert. Erlaube den Mikrofonzugriff im Browser oder schreibe deine Frage.{% endif %}"
   data-welcome="{{ 'shop_assistant.welcome' | t | escape }}"
   data-photo-choose="{{ 'shop_assistant.photo_choose' | t | escape }}"
@@ -142,6 +146,7 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
           </button>
         </div>
         <button class="leaf-shop-assistant__interrupt leaf-shop-assistant__interrupt-inline" type="button" data-assistant-interrupt hidden>{% if request.locale.iso_code == 'en' %}Interrupt · keep listening{% else %}Unterbrechen · weiter zuhören{% endif %}</button>
+        <button class="leaf-shop-assistant__interrupt leaf-shop-assistant__interrupt-inline leaf-shop-assistant__speech-pause" type="button" data-assistant-speech-pause aria-pressed="false" hidden>{% if request.locale.iso_code == 'en' %}Pause answer{% else %}Antwort pausieren{% endif %}</button>
         <p class="leaf-shop-assistant__voice-status" data-assistant-voice-status aria-live="polite"></p>
         <div class="leaf-shop-assistant__form-actions">
           <a href="{{ assistant_advisor_href }}" class="leaf-shop-assistant__advisor" data-assistant-advisor>{{ 'shop_assistant.advisor' | t }}</a>
@@ -255,6 +260,7 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
     min-height: 44px; border: 1px solid var(--accent); color: var(--accent);
     background: var(--background); border-radius: 9px; font-size: .76rem; font-weight: 720;
   }
+  .leaf-shop-assistant__speech-pause[aria-pressed="true"] { background: var(--accent); color: var(--background); }
   .leaf-shop-assistant__interrupt:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
   .leaf-shop-assistant__quick-actions { display: none; }
   @media (min-width: 701px) and (hover: hover) {
@@ -690,6 +696,8 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
         this.voiceStopButton = this.querySelector('[data-assistant-voice-stop]');
         this.interruptButtons = Array.from(this.querySelectorAll('[data-assistant-interrupt]'));
         this.interruptButtons.forEach(button => button.addEventListener('click', () => this.interruptVoice()));
+        this.speechPauseButton = this.querySelector('[data-assistant-speech-pause]');
+        this.speechPauseButton?.addEventListener('click', () => { if (this.speechPlayback?.paused) this.resumeSpeech(); else this.pauseSpeech(); });
         this.voiceStopButton?.addEventListener('click', () => { this.clearVoiceHandoff(); this.stopVoice(); });
         this.voiceStatus = this.querySelector('[data-assistant-voice-status]');
         this.endpoint = this.dataset.endpoint || '';
@@ -1168,6 +1176,7 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
           const dock = button.hasAttribute('data-interrupt-dock');
           button.hidden = !this.voiceMode || this.voiceStarting || dock === Boolean(this.dialog?.open);
         }
+        this.updateSpeechPause();
         this.voiceButton?.classList.toggle('is-listening', Boolean(this.voiceActive));
         this.voiceButton?.setAttribute('aria-pressed', String(Boolean(this.voiceMode)));
         const label = this.voiceMode ? this.dataset.voiceStopLabel : this.dataset.voiceLabel;
@@ -1182,6 +1191,7 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
 
       async startVoice(preferBrowser = false) {
         if (this.submit?.disabled || this.voiceMode) return;
+        void this.loadCalendarCrops();
         if (this.realtimeSupported && !(preferBrowser && this.recognition)) {
           const attemptEpoch = (this.voiceEpoch || 0) + 1;
           try { await this.startRealtimeVoice(); return; } catch (error) {
@@ -1345,6 +1355,7 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
         this.voiceSpeechSerial = (this.voiceSpeechSerial || 0) + 1;
         window.clearTimeout(this.voiceRestartTimer);
         window.clearTimeout(this.voiceSpeechWatchdog);
+        this.speechPlayback = null;
         this.voiceRequest?.abort();
         this.voiceSpeaking = false;
         if ('speechSynthesis' in window) window.speechSynthesis.cancel();
@@ -1528,7 +1539,9 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
           {aliases:['substratwelt','substrate','pflanzsubstrate'],destination:'/collections/substratwelt-pflanzsubstrate-mischungen-zusatze'},
           {aliases:['room studio','raumplaner','room planner','interieur'],destination:'/collections/interieur-solutions'},
           {aliases:['zimmerpflanzen','houseplants'],destination:'/collections/zimmerpflanzen-1'},
-          {aliases:['pflanzgefäße','pflanztöpfe','plant pots'],destination:'/collections/pflanzgefasse'},
+          {aliases:['pflanzgefäße','pflanzgefäß','pflanztöpfe','pflanztopf','blumentöpfe','blumentopf','übertöpfe','übertopf','töpfe','plant pots','plant pot','planters','planter','flower pots','flower pot','pots'],destination:'/collections/pflanzgefasse'},
+          {aliases:['anzucht','aussaat','anzucht und aussaat','anzucht & aussaat','anzuchtbedarf','anzuchtzubehör','anzuchterde','anzuchtset','saatgut','samen','seed starting','seed-starting','seedlings','sowing','seeds','propagation','germination'],destination:'/collections/anzucht-aussaat'},
+          {aliases:['bewässerungsberater','bewässerungs-berater','bewässerungsfinder','bewässerungs-finder','bewässerungsratgeber','bewässerungstest','richtige bewässerung finden','richtige bewässerung','gießberater','watering advisor','watering guide','watering finder','irrigation advisor','irrigation finder','find the right watering'],destination:'/pages/richtige-bewaesserung-finden'},
           {aliases:['aussaatkalender','aussaat-kalender','aussaat kalender','saatkalender','pflanzkalender','pflanzenkalender','gartenkalender','anbaukalender','grow calendar','grow-kalender','grow kalender','growkalender','kalender','sowing calendar','planting calendar','garden calendar','seed calendar','growing calendar','calendar'],destination:'/pages/aussaatkalender'},
           {aliases:['bewässerung','blumat','blumat-bewässerung','blumat bewässerung','blumat bewässerungssystem','blumat tropfbewässerung','tropfbewässerung','bewässerungssystem','bewässerungssysteme','pflanzenbewässerung','automatische bewässerung','irrigation','blumat irrigation','blumat watering','drip irrigation','watering','watering system','plant watering','automatic watering','self watering'],destination:'/collections/blumat-bewasserung-zubehor'},
           {aliases:['venso','venso pflanzenlampen'],destination:'/collections/venso'},
@@ -1555,6 +1568,8 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
         if (!name) return null;
         const known = this.navigationRoutes().find(route => route.aliases.some(alias => normalize(alias) === name));
         if (known) return known.destination;
+        const calendar = this.calendarDestination(target);
+        if (calendar) return calendar;
         const ordinal = /^(?:(?:produkt|artikel|link|product|article) )?(1|2|3|4|erst(?:e|en|es)|zweit(?:e|en|es)|dritt(?:e|en|es)|viert(?:e|en|es)|first|second|third|fourth)(?: (?:produkt|artikel|link|product|article))?$/.exec(name);
         if (ordinal) {
           const index = /^(?:1|erst|first)/.test(ordinal[1]) ? 0 : /^(?:2|zweit|second)/.test(ordinal[1]) ? 1 : /^(?:3|dritt|third)/.test(ordinal[1]) ? 2 : 3;
@@ -1579,6 +1594,8 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
           'ganz nach unten':'scroll_bottom','zum seitenende':'scroll_bottom','go to bottom':'scroll_bottom'
         }[words];
         if (scroll) return {control:scroll};
+        const calendar = this.calendarDestination(words);
+        if (calendar) return {destination:calendar, transcript:text};
         if (/^(?:nächster schritt|zum nächsten schritt|next step)$/.test(words)) return {control:'scenario_delta',value:1};
         if (/^(?:vorheriger schritt|zum vorherigen schritt|previous step)$/.test(words)) return {control:'scenario_delta',value:-1};
         const navigation = /^(?:öffne|öffne mir|zeig(?:e)?(?: mir)?|(?:wechsle|geh(?:e)?) (?:zu|zur|zum)|navigiere (?:zu|zur|zum)|open|show(?: me)?|go to)\s+(?:(?:den|die|das|der|the) )?(.+)$/.exec(words);
@@ -1606,6 +1623,54 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
         if (!control) return null;
         const numbers = {eins:1,zwei:2,drei:3,vier:4,one:1,two:2,three:3,four:4};
         return {control:/zoom/i.test(control[1])?'globe_zoom':'scenario_step',value:numbers[control[2].toLowerCase()] ?? Number(control[2].replace(',','.'))};
+      }
+
+      loadCalendarCrops() {
+        if (this.calendarCropsRequest) return this.calendarCropsRequest;
+        const source = this.dataset.calendarData;
+        if (!source || typeof fetch !== 'function') return Promise.resolve(null);
+        this.calendarCropsRequest = fetch(source, {credentials:'omit', signal:AbortSignal.timeout(8000)})
+          .then(response => response.ok ? response.json() : null)
+          .then(rows => {
+            if (!Array.isArray(rows)) return null;
+            this.calendarCrops = rows.filter(row => /^[a-z][a-z0-9-]{0,60}$/.test(row?.slug || '') && typeof row.names?.de === 'string' && typeof row.names?.en === 'string')
+              .map(row => ({slug:row.slug, names:[row.names.de, row.names.en]}));
+            return this.calendarCrops;
+          })
+          .catch(() => { this.calendarCropsRequest = null; return null; });
+        return this.calendarCropsRequest;
+      }
+
+      calendarDestination(text) {
+        // "Aussaatkalender Tomate", "Öffne den Kalender für Basilikum", "tomato sowing calendar",
+        // "Aussaatkalender März". Questions ("Was ist ein Aussaatkalender?") never match.
+        const normalize = value => String(value || '').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/\([^)]*\)/g,' ').replace(/[^a-z0-9]+/g,' ').trim();
+        const words = normalize(text).replace(/^bitte /,'').replace(/ (?:bitte|please)$/,'');
+        if (!words || words.length > 90) return null;
+        const verb = '(?:(?:offne(?: mir)?|offnen|zeig(?:e)?(?: mir)?|(?:wechsle|geh(?:e)?|navigiere) (?:zu|zur|zum)|open|show(?: me)?|go to|navigate to|take me to) )?';
+        const article = '(?:(?:den|die|das|der|dem|the) )?';
+        const calendar = '(?:aussaat|saat|pflanz|pflanzen|garten|anbau|grow|sowing|planting|garden|seed|growing)? ?(?:kalender|calendar)';
+        const prefixes = /^(?:aussaat|saat|pflanz|pflanzen|garten|anbau|grow|sowing|planting|garden|seed|growing)$/;
+        const leading = new RegExp('^' + verb + article + calendar + ' (?:(?:fur|fuer|von|zu|zur|zum|im|in|for|of) )?' + article + '(.+)$').exec(words);
+        const trailing = leading ? null : new RegExp('^' + verb + article + '(.+?) ?' + calendar + '$').exec(words);
+        const phrase = (leading || trailing)?.[1]?.trim() || '';
+        if (!phrase || prefixes.test(phrase) || phrase.split(' ').length > 3 || /^(?:wie|was|wann|warum|welch\w*|ein|eine|einen|how|what|when|why|which|a|an)\b/.test(phrase)) return null;
+        const months = [['januar','january','jan'],['februar','february','feb'],['marz','maerz','march'],['april','apr'],['mai','may'],['juni','june'],['juli','july'],['august','aug'],['september','sept','sep'],['oktober','october','okt','oct'],['november','nov'],['dezember','december','dez','dec']];
+        const slugs = ['januar','februar','maerz','april','mai','juni','juli','august','september','oktober','november','dezember'];
+        const month = months.findIndex(names => names.includes(phrase));
+        if (month >= 0) return '/pages/aussaatkalender-' + slugs[month];
+        const crops = this.calendarCrops;
+        if (Array.isArray(crops) && crops.length) {
+          const synonyms = {karotte:'moehre',karotten:'moehre',mohrrube:'moehre',mohrruben:'moehre',bohne:'buschbohne',bohnen:'buschbohne',beans:'buschbohne',bean:'buschbohne',chilli:'chili',chillies:'chili',peperoni:'chili',kurbisse:'kuerbis',zinnien:'zinnie',zinnias:'zinnie',erdbeeren:'erdbeere'};
+          const forms = new Set([phrase, phrase.replace(/(?:en|es|se|n|s|e)$/,''), phrase.replace(/ies$/,'y')]);
+          const known = synonyms[phrase] && crops.find(crop => crop.slug === synonyms[phrase]);
+          const matches = known ? [known] : crops.filter(crop => [crop.slug.replace(/-/g,' '), ...crop.names.map(normalize)].some(name => forms.has(name) || forms.has(name.replace(/(?:en|es|se|n|s|e)$/,''))));
+          if (matches.length === 1) return '/pages/aussaatkalender-' + matches[0].slug;
+          // An explicit calendar request for an unknown plant opens the searchable overview.
+          return leading ? '/pages/aussaatkalender' : null;
+        }
+        if (typeof window !== 'undefined' && this.dataset?.calendarData) void this.loadCalendarCrops();
+        return leading ? '/pages/aussaatkalender' : null;
       }
 
       explicitNavigationRequested(text) {
@@ -1816,6 +1881,7 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
         this.voiceEpoch = (this.voiceEpoch || 0) + 1;
         window.clearTimeout(this.voiceRestartTimer);
         window.clearTimeout(this.voiceSpeechWatchdog);
+        this.speechPlayback = null;
         window.clearTimeout(this.voiceStatusTimer);
         this.voiceStatusTimer = null;
         if (this.voiceStatus) this.voiceStatus.textContent = '';
@@ -1841,15 +1907,12 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
       speak(text, continueVoice = false) {
         if (!continueVoice && this.voiceMode) this.stopVoice();
         if (!('speechSynthesis' in window) || !text) return;
-        const serial = this.voiceSpeechSerial = (this.voiceSpeechSerial || 0) + 1;
-        window.speechSynthesis.cancel();
-        const epoch = this.voiceEpoch || 0;
         const spokenText = String(text)
           .replace(/https?:\/\/\S+/gi, '')
           .replace(/[*#_`]+/g, '')
           .replace(/\s+/g, ' ')
           .trim();
-        if (!spokenText) return;
+        if (!spokenText) { this.voiceSpeechSerial = (this.voiceSpeechSerial || 0) + 1; window.speechSynthesis.cancel(); return; }
         // Chromium silently stops utterances after ~15 s and may garbage-collect
         // pending utterances, so onend never fires. Speak short sentence chunks,
         // keep references, and guard the listening restart with a watchdog.
@@ -1860,8 +1923,18 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
           else list.push(...(sentence.match(/.{1,220}(?:\s|$)|.{1,220}/g) || [sentence]).map(part => part.trim()).filter(Boolean));
           return list;
         }, []);
+        this.playSpeech(chunks, continueVoice);
+      }
+
+      playSpeech(chunks, continueVoice = false) {
+        const serial = this.voiceSpeechSerial = (this.voiceSpeechSerial || 0) + 1;
+        window.speechSynthesis.cancel();
+        const epoch = this.voiceEpoch || 0;
         const lang = (this.dataset.locale || 'de').startsWith('en') ? 'en-US' : 'de-DE';
         const current = () => epoch === (this.voiceEpoch || 0) && serial === this.voiceSpeechSerial;
+        // Pause keeps the sentence cursor. Resume restarts the current sentence;
+        // speechSynthesis.pause() is unreliable on Android, so it is not used.
+        const playback = this.speechPlayback = {chunks, index:0, continueVoice, paused:false};
         this.voiceUtterances = chunks.map((chunk, index) => {
           const utterance = new SpeechSynthesisUtterance(chunk);
           utterance.lang = lang;
@@ -1870,6 +1943,7 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
           utterance.volume = 1;
           const voice = this.preferredVoice(utterance.lang);
           if (voice) utterance.voice = voice;
+          utterance.onstart = () => { if (current()) playback.index = index; };
           if (continueVoice) {
             if (index === chunks.length - 1) utterance.onend = () => { if (current()) finish(); };
             utterance.onerror = (event) => {
@@ -1877,6 +1951,8 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
               window.clearTimeout(this.voiceSpeechWatchdog);
               this.voiceError();
             };
+          } else if (index === chunks.length - 1) {
+            utterance.onend = () => { if (current() && this.speechPlayback === playback) { this.speechPlayback = null; this.updateSpeechPause(); } };
           }
           return utterance;
         });
@@ -1886,8 +1962,10 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
           finished = true;
           window.clearTimeout(this.voiceSpeechWatchdog);
           this.voiceUtterances = null;
+          if (this.speechPlayback === playback) this.speechPlayback = null;
           this.voiceSpeaking = false;
           this.voiceLastActivity = Date.now();
+          this.updateSpeechPause();
           this.voiceRestartTimer = window.setTimeout(() => this.resumeVoice(), 400);
         };
         if (continueVoice) {
@@ -1898,12 +1976,44 @@ Renders the global LEAF shop assistant trigger and non-blocking conversation pan
             if (!current() || !this.voiceSpeaking) return;
             window.speechSynthesis.cancel();
             finish();
-          }, 6000 + spokenText.length * 110);
+          }, 6000 + chunks.join(' ').length * 110);
         }
+        this.updateSpeechPause();
         try {
           if (window.speechSynthesis.paused) window.speechSynthesis.resume();
           this.voiceUtterances.forEach(utterance => window.speechSynthesis.speak(utterance));
         } catch { this.voiceError(); }
+      }
+
+      pauseSpeech() {
+        const playback = this.speechPlayback;
+        if (!playback || playback.paused || !('speechSynthesis' in window)) return;
+        playback.paused = true;
+        // Invalidate callbacks of the cancelled utterances; voice mode keeps
+        // voiceSpeaking=true so the microphone does not reopen while paused.
+        this.voiceSpeechSerial = (this.voiceSpeechSerial || 0) + 1;
+        window.clearTimeout(this.voiceSpeechWatchdog);
+        window.clearTimeout(this.voiceRestartTimer);
+        window.speechSynthesis.cancel();
+        if (this.voiceStatus) this.voiceStatus.textContent = this.dataset.speechPaused || '';
+        this.updateSpeechPause();
+      }
+
+      resumeSpeech() {
+        const playback = this.speechPlayback;
+        if (!playback?.paused) return;
+        if (playback.continueVoice && !this.voiceMode) { this.speechPlayback = null; this.updateSpeechPause(); return; }
+        this.playSpeech(playback.chunks.slice(playback.index), playback.continueVoice);
+      }
+
+      updateSpeechPause() {
+        const button = this.speechPauseButton;
+        if (!button) return;
+        const playback = this.speechPlayback;
+        button.hidden = !playback || Boolean(this.realtimePeer);
+        const paused = Boolean(playback?.paused);
+        button.setAttribute('aria-pressed', String(paused));
+        button.textContent = (paused ? this.dataset.speechResumeLabel : this.dataset.speechPauseLabel) || button.textContent;
       }
 
       open(focusInput = true) {
