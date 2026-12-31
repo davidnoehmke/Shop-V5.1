@@ -281,6 +281,14 @@ class SeoTests(unittest.TestCase):
                     self.assertEqual(doc.xpath('//meta[@property="og:title"]/@content'), [translated])
                     self.assertEqual(doc.xpath('//link[@rel="canonical"]/@href'), [canonical])
 
+    def test_escaped_title_entities_are_not_double_escaped(self):
+        for value in ("Indoor Plant Styling: Home, Office & Plant Planning", "Indoor Plant Styling: Home, Office &amp; Plant Planning"):
+            doc, _, _, _ = render("article", "en", "interieur-begruenung-led-gefaess-substrat-pflanzen", page_title=value, article_title_tag="German title")
+            expected = "Indoor Plant Styling: Home, Office & Plant Planning"
+            self.assertEqual(doc.xpath("//head/title/text()"), [expected])
+            self.assertEqual(doc.xpath('//meta[@property="og:title"]/@content'), [expected])
+            self.assertEqual(doc.xpath('//meta[@name="twitter:title"]/@content'), [expected])
+
     def test_checkout_hreflang_rewrites_only_default_language_links(self):
         tags = ('<link rel="alternate" hreflang="x-default" href="https://checkout.leaferservice.com/pages/foo">'
                 '<link rel="alternate" hreflang="zh-Hans" href="https://checkout.leaferservice.com/zh-cn/pages/foo">'
