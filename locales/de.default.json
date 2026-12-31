@@ -100,6 +100,7 @@
     "shop_label": "Shop",
     "shop_substrates": "Substrate & Zusätze",
     "shop_lighting": "Pflanzenbeleuchtung",
+    "shop_venso_guide": "VENSO-Kaufberatung",
     "shop_vessels": "Pflanzgefäße",
     "shop_care": "Pflege & Zubehör",
     "shop_grow": "Anzucht & Aussaat",
@@ -109,6 +110,7 @@
     "planner_light": "Pflanzenlicht planen",
     "planner_room": "3D-Raumplanung",
     "knowledge_label": "Wissen",
+    "nature_explorer_label": "Nature Explorer",
     "flow_shop": "Shop",
     "flow_substrates": "Substrate",
     "flow_lighting": "Pflanzenlicht",
@@ -124,6 +126,8 @@
     "text": "LEAFerservice verbindet strukturstabile Spezialmischungen, einzeln wählbare Substratbestandteile und einen nachvollziehbaren Konfigurator. Für Monstera, Philodendron, Alocasia, Orchideen, Palmen, Kakteen, Aussaat und Stecklinge.",
     "configure": "Substrat-Konfigurator",
     "benefits": {
+      "shipping_title": "Bearbeitung: 1–4 Werktage",
+      "shipping_text": "Nach der Bearbeitung erfolgt die Übergabe an den Versanddienstleister. Versandart und voraussichtliche Transportzeit werden im Checkout angezeigt.",
       "shipping_title": "Bearbeitungszeit: 1–4 Werktage",
       "shipping_text": "Die Bearbeitungszeit gilt für verfügbare Artikel, sofern beim Produkt keine abweichende Frist angegeben ist. Die anschließende Transportzeit hängt vom Lieferland und der Versandart ab.",
       "quality_title": "Rezepturen mit System",
@@ -176,6 +180,8 @@
     "success": "Danke für deine Anmeldung."
   },
   "services": {
+    "shipping_title": "Bearbeitung: 1–4 Werktage",
+    "shipping_text": "Nach der Bearbeitung erfolgt die Übergabe an den Versanddienstleister. Versandart und voraussichtliche Transportzeit werden im Checkout angezeigt.",
     "shipping_title": "Bearbeitungszeit: 1–4 Werktage",
     "shipping_text": "Die Bearbeitungszeit gilt für verfügbare Artikel, sofern beim Produkt keine abweichende Frist angegeben ist. Die anschließende Transportzeit hängt vom Lieferland und der Versandart ab.",
     "payment_title": "Sichere Zahlung",
@@ -191,6 +197,7 @@
     "sold_out": "Ausverkauft",
     "unavailable": "Nicht verfügbar",
     "purchase_benefits": "Vorteile beim Einkauf",
+    "payment_methods": "Akzeptierte Zahlungsarten",
     "breadcrumbs": "Brotkrümelnavigation",
     "bestseller": "Bestseller",
     "special_mix": "Spezialmischung",
@@ -208,9 +215,9 @@
     },
     "trust": {
       "label": "Vorteile beim Kauf",
-      "shipping": "Versandkosten werden im Checkout angezeigt",
-      "payment": "Sichere Zahlung über Shopify",
-      "support": "Persönliche Hilfe bei Fragen"
+      "shipping": "Versand aus Arnsberg, Deutschland",
+      "payment": "Sicherer Shopify Checkout",
+      "support": "Lieferung nach Deutschland und in die EU"
     },
     "decision": {
       "eyebrow": "Entscheidungshilfe",
@@ -302,10 +309,14 @@
       "cart_error": "Dieses Produkt konnte nicht hinzugefügt werden. Bitte versuche es erneut."
     },
     "content": {
+      "details_eyebrow": "Produktwissen",
+      "details_heading": "Eigenschaften und Anwendung",
+      "guides": "Passende Ratgeber",
       "label": "Produktinformationen",
       "description": "Beschreibung",
       "application": "Anwendung",
       "faq": "Häufige Fragen",
+      "guides": "Ratgeber und Produktwissen",
       "function": "Hauptfunktion",
       "suitable_for": "Geeignet für",
       "water_behavior": "Wasserverhalten",
@@ -503,6 +514,7 @@
     }
   },
   "recipe": {
+    "chart_label": "Zusammensetzung von {{ product }}",
     "eyebrow": "Transparent gemischt",
     "heading": "Rezeptur & Bestandteile",
     "intro": "Die Zusammensetzung wird direkt aus den gepflegten Produktdaten geladen und bleibt dadurch auf allen Produktseiten einheitlich.",
@@ -584,7 +596,9 @@
     "remove": "Entfernen",
     "subtotal": "Zwischensumme",
     "update": "Warenkorb aktualisieren",
-    "checkout": "Zur Kasse"
+    "checkout": "Zur Kasse",
+    "christmas_hint": "Weihnachtsaktion: Code WEIHNACHTEN20 – 20 % auf den gesamten Warenkorb, 1× pro Kunde.",
+    "christmas_dismiss": "Hinweis schließen"
   },
   "footer": {
     "text": "Spezialsubstrate, funktionale Bestandteile, Pflanzgefäße und Grow-Zubehör für Menschen, die verstehen möchten, was unter der Oberfläche passiert.",
@@ -1616,6 +1630,32 @@
       "help": "Dein eigenes Substrat zusammenstellen"
     }
   },
+  "nature_explorer": {
+    "heading": "Entdecke die Lebensräume deiner Pflanzen.",
+    "intro": "Entdecke, wie Klima, Boden und Pflanzen zusammenwirken: mit interaktiven Szenarien, geführten Lernpfaden und einem Pflanzenatlas. Erkunde den Globus, lies die Quellen oder hör dir ausgewählte Erklärungen an. Kostenlos und ohne Anmeldung.",
+    "explore": "Lebensräume entdecken",
+    "seo": {
+      "title": "Nature Explorer: 50 Pflanzen und Klima verstehen | LEAFerservice",
+      "description": "50 Pflanzen, vier Lernstufen und animierte Szenarien zu Golfstrom, Klima und Boden. Entdecke Zusammenhänge mit Globus, Quiz und Quellen – kostenlos ohne Anmeldung."
+    },
+    "sources": {
+      "heading": "Quellen und Einordnung",
+      "note": "Der Nature Explorer zeigt ausgewählte Beispiele und vereinfachte Modelle. Er ist keine vollständige Bodenkarte und enthält keine Messdaten für deinen Standort. Für die Pflege zählen die Pflanzenart und die tatsächlichen Bedingungen bei dir zu Hause.",
+      "soil": "ISRIC erklärt den Einfluss des Klimas auf Bodenbildung und die weltweite Verteilung von Böden.",
+      "houseplants": "Die Royal Horticultural Society erklärt Licht, Temperatur, Wasser und Substrate für die Kultur von Zimmerpflanzen."
+    },
+    "faq": {
+      "forest_soil_question": "Ist Regenwaldboden das beste Substrat für Monstera?",
+      "forest_soil_answer": "Nicht automatisch. Ein Pflanztopf hat andere Bedingungen für Wurzelraum, Wasser und Luft als ein natürlicher Waldboden. Wähle das Substrat passend zu Pflanzenart, Gefäß und Gießverhalten.",
+      "growing_media_question": "Was unterscheidet Naturboden und Kultursubstrat?",
+      "growing_media_answer": "Naturböden entstehen durch das Zusammenspiel von Gestein, Klima, Organismen und Zeit. Kultursubstrate werden gezielt für Wasserhaltung, Belüftung und Struktur im begrenzten Gefäßvolumen zusammengestellt."
+    }
+  },
+  "nature_learning": {
+    "label": "Nature Explorer Lernbereich",
+    "retry": "Interaktive Ansicht erneut laden",
+    "start": "Lernbereich und Szenarien öffnen"
+  },
   "soil_globe": {
     "heading": "Jede Pflanze hat eine Herkunft.",
     "intro": "Entdecke typische Böden, Klima und passende Substrate auf unserem interaktiven Globus.",
@@ -1689,7 +1729,8 @@
     "special_title": "Bestellartikel: abweichende Versandfrist",
     "special_detail": "Für diesen Artikel gelten die Beschaffungs- und Versandangaben in der Produktbeschreibung. Die allgemeine Bearbeitungszeit von 1–4 Werktagen gilt hier nicht pauschal. Die Transportzeit kommt nach dem Versand hinzu.",
     "cart_title": "Bearbeitungs- und Lieferzeiten",
-    "cart_detail": "Beachte die Angaben bei jedem Artikel. Bei Bestellartikeln gelten abweichende Beschaffungs- und Versandfristen. Die Bearbeitungszeit ist keine Gesamtlieferzeit; die Transportzeit kommt hinzu."
+    "cart_detail": "Beachte die Angaben bei jedem Artikel. Bei Bestellartikeln gelten abweichende Beschaffungs- und Versandfristen. Die Bearbeitungszeit ist keine Gesamtlieferzeit; die Transportzeit kommt hinzu.",
+    "cost": "Versandkosten richten sich nach Lieferland und Versandgewicht. Die Preise für deinen Warenkorb werden vor dem Kauf im Checkout angezeigt."
   },
   "soil_globe_products": {
     "heading": "Passende Substratbausteine entdecken",

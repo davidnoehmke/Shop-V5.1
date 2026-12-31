@@ -9,7 +9,7 @@
  */
 {
   "current": {
-    "leaf_photo_portal_enabled": true,
+    "leaf_photo_portal_enabled": false,
     "background_color": "#fbfaf6",
     "surface_color": "#f3f0e9",
     "text_color": "#171717",
@@ -33,11 +33,6 @@
         "disabled": false,
         "settings": {}
       },
-      "16278478101612877664": {
-        "type": "shopify://apps/pagefly-page-builder/blocks/app-embed/83e179f7-59a0-4589-8c66-c0dddf959200",
-        "disabled": false,
-        "settings": {}
-      },
       "6159598353363395418": {
         "type": "shopify://apps/google-youtube/blocks/store_widget/14ec7bd0-ac77-49a9-9417-90752398bdff",
         "disabled": false,
@@ -51,6 +46,11 @@
       },
       "11531005611096603357": {
         "type": "shopify://apps/zalify-pixel-popups-emails/blocks/popup-embed/0f5e9b69-424e-42a3-8bd7-8d5b75dd8130",
+        "disabled": false,
+        "settings": {}
+      },
+      "2118589882331710876": {
+        "type": "shopify://apps/essential-trust-badges/blocks/app-embed/0ff65b25-07e1-408e-950f-f54dd3d1751b",
         "disabled": true,
         "settings": {}
       },
@@ -63,24 +63,6 @@
         "type": "shopify://apps/cwill-ai-chat/blocks/aichatbot/e7b73941-aea6-4bde-bb29-6e9e414581d0",
         "disabled": true,
         "settings": {}
-      },
-      "13851756539466573627": {
-        "type": "shopify://apps/gelato-print-on-demand/blocks/product-personalizer/9f8f1130-ec83-4e2f-a417-5e69fb8f6e45",
-        "disabled": false,
-        "settings": {
-          "hidden-selector": "",
-          "in-page-personalization-preview-selector": "",
-          "cart-edit-selector": "",
-          "cart-item-info-selector": "",
-          "personalized-cart-preview-selector": "",
-          "dropdown-selectors-desktop": "None",
-          "dropdown-selectors-mobile": "None",
-          "show-personalize-tab": true,
-          "hide-preview-button": false,
-          "hide-preview-scroll-bar": false,
-          "zoom-in-preview": false,
-          "enable-manual-save-draft": false
-        }
       },
       "12994730151769110984": {
         "type": "shopify://apps/atlas-ai-store-builder/blocks/atlas-cart-upsells-app-embed/ff382ac5-0af5-4ea9-a13a-234e8976ca8b",
@@ -95,42 +77,6 @@
       "15709271889847974563": {
         "type": "shopify://apps/cx-elevate-date-time-picker/blocks/embed_script/3613d08c-d180-43c4-8f66-9aca9e0d28fc",
         "disabled": true,
-        "settings": {}
-      },
-      "1232542678405107163": {
-        "type": "shopify://apps/instafeed/blocks/head-block/c447db20-095d-4a10-9725-b5977662c9d5",
-        "disabled": true,
-        "settings": {}
-      },
-      "15683396631634586217": {
-        "type": "shopify://apps/inbox/blocks/chat/841fc607-4181-4ad1-842d-e24d7f8bad6b",
-        "disabled": true,
-        "settings": {
-          "greeting_message": "",
-          "show_featured_products": true,
-          "featured_products": [
-            "alocasia-black-velvet",
-            "anzucht-stecklings-bundle",
-            "anzuchttopf5-12cm"
-          ],
-          "background_color": "#ffffff",
-          "font_color": "#000000",
-          "agent_invert_activator_colors": true,
-          "button_color": "#000000",
-          "button_icon": "chat_bubble",
-          "button_text": "chat_with_us",
-          "button_horizontal_position": "bottom_right",
-          "button_vertical_position": "lowest",
-          "agent_inherit_fonts": true,
-          "agent_font": "system_ui_n4",
-          "agent_font_size": 14,
-          "agent_activator_font_size": 13,
-          "agent_border_radius": 16
-        }
-      },
-      "11556762269829088362": {
-        "type": "shopify://apps/indexgpt/blocks/schema_markup/019ff2af-aa2f-763f-82f0-dea6ed984c56",
-        "disabled": false,
         "settings": {}
       },
       "15912215999290715800": {
@@ -219,30 +165,88 @@
         "disabled": false,
         "settings": {}
       },
-      "5134484470793087125": {
-        "type": "shopify://apps/vitals/blocks/app-embed/aeb48102-2a5a-4f39-bdbd-d8d49f4e20b8",
+      "5280235153711299465": {
+        "type": "shopify://apps/commerce-collective/blocks/widerruf-button/019c7a79-f151-7cab-a5a7-b10009f81321",
         "disabled": true,
         "settings": {}
       },
-      "6603664506335945664": {
-        "type": "shopify://apps/transtore-translate-language/blocks/switcher_embed_block/afeffe82-e563-4f78-90f4-f1e3d96286c3",
+      "10958250413073716907": {
+        "type": "shopify://apps/fast-subscriptions/blocks/cart/01a0dc9c-b71d-7577-9467-32a131429b06",
         "disabled": false,
         "settings": {}
       },
-      "5280235153711299465": {
-        "type": "shopify://apps/eu-adress-check-widerruf-pro/blocks/widerruf-button/019c7a79-f151-7cab-a5a7-b10009f81321",
+      "13851756539466573627": {
+        "type": "shopify://apps/gelato-print-on-demand/blocks/product-personalizer/9f8f1130-ec83-4e2f-a417-5e69fb8f6e45",
         "disabled": true,
-        "settings": {}
-      },
-      "2118589882331710876": {
-        "type": "shopify://apps/essential-trust-badges/blocks/app-embed/0ff65b25-07e1-408e-950f-f54dd3d1751b",
-        "disabled": true,
-        "settings": {}
+        "settings": {
+          "hidden-selector": "",
+          "in-page-personalization-preview-selector": "",
+          "cart-edit-selector": "",
+          "cart-item-info-selector": "",
+          "personalized-cart-preview-selector": "",
+          "dropdown-selectors-desktop": "None",
+          "dropdown-selectors-mobile": "None",
+          "show-personalize-tab": true,
+          "hide-preview-button": false,
+          "keep-theme-gallery": false,
+          "hide-preview-scroll-bar": false,
+          "zoom-in-preview": false,
+          "enable-manual-save-draft": false
+        }
       },
       "11532412952436166569": {
         "type": "shopify://apps/loox-reviews/blocks/loox-inject/5c3b337f-fd14-4df5-b1d6-80ec13e6e28e",
-        "disabled": true,
+        "disabled": false,
         "settings": {}
+      },
+      "14352282602675302068": {
+        "type": "shopify://apps/xcloud-search-filter/blocks/cloudsearch_opt/8ddbd0bf-e311-492e-ab28-69d0ad268fac",
+        "disabled": false,
+        "settings": {}
+      },
+      "1232542678405107163": {
+        "type": "shopify://apps/instafeed/blocks/head-block/c447db20-095d-4a10-9725-b5977662c9d5",
+        "disabled": false,
+        "settings": {}
+      },
+      "15683396631634586217": {
+        "type": "shopify://apps/inbox/blocks/chat/841fc607-4181-4ad1-842d-e24d7f8bad6b",
+        "disabled": true,
+        "settings": {
+          "greeting_message": "",
+          "show_featured_products": false,
+          "featured_products": [
+            "alocasia-black-velvet",
+            "anzucht-stecklings-bundle",
+            "anzuchttopf5-12cm"
+          ],
+          "background_color": "#ffffff",
+          "font_color": "#000000",
+          "agent_invert_activator_colors": true,
+          "button_color": "#000000",
+          "launcher_style": "button",
+          "button_icon": "chat_bubble",
+          "button_text": "chat_with_us",
+          "button_horizontal_position": "bottom_right",
+          "button_vertical_position": "lowest",
+          "agent_inherit_fonts": true,
+          "agent_font": "system_ui_n4",
+          "agent_font_size": 14,
+          "agent_activator_font_size": 13,
+          "agent_border_radius": 16
+        }
+      },
+      "9432750614194193090": {
+        "type": "shopify://apps/trustify-reviews/blocks/app-embed-block/60d505af-e468-47cf-a184-a06ccd6703ac",
+        "disabled": false,
+        "settings": {}
+      },
+      "14364600057676515291": {
+        "type": "shopify://apps/attribuly/blocks/app-embed/cf8e8f22-4c4c-4d92-a8ed-8b49c1c9a9f7",
+        "disabled": false,
+        "settings": {
+          "pre_consent_page_view": "default"
+        }
       }
     }
   },

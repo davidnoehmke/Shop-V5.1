@@ -48,3 +48,14 @@ test('exhausted transient retries remain a failure and halt the shared requester
   assert.equal(calls.length, 5);
   assert.deepEqual(calls.map(c => c.time), [0, 5000, 15000, 30000, 50000]);
 });
+
+test('requests use the shopper language that matches the original path', async () => {
+  const {get, calls} = fixture(async url => url.endsWith('/old')
+    ? new Response(null, {status:302, headers:{location:'/en/products/new'}})
+    : new Response('rendered', {status:200}));
+  await get('https://leaferservice.com/en/products/old');
+  await get('https://leaferservice.com/products/new');
+  assert.deepEqual(calls.map(c => c.options.headers.get('accept-language')), [
+    'en-GB,en;q=0.9', 'en-GB,en;q=0.9', 'de-DE,de;q=0.9',
+  ]);
+});

@@ -1,0 +1,265 @@
+.nature-learning{--nl-surface:var(--surface);--nl-soft:color-mix(in srgb,var(--accent-soft) 46%,var(--background));--nl-line:var(--border);--nl-radius:16px;box-sizing:border-box;max-width:1400px;margin:clamp(28px,5vw,72px) auto;padding:0 clamp(16px,4vw,40px);color:var(--text);font-family:inherit;scroll-margin-top:8rem}
+.nature-learning *{box-sizing:border-box;min-width:0}
+.nature-learning [hidden]{display:none!important}
+.nature-learning h2,.nature-learning h3,.nature-learning h4,.nature-learning p{overflow-wrap:break-word}
+.nature-learning h2,.nature-learning h3,.nature-learning h4{font-family:inherit;letter-spacing:-.025em}
+.nature-learning h2{font-size:clamp(29px,4vw,50px);line-height:1.1;margin:10px 0 18px;max-width:21ch}
+.nature-learning h3{font-size:clamp(23px,2.4vw,32px);line-height:1.2;margin:0 0 16px}
+.nature-learning h4{font-size:18px;line-height:1.4;margin:0 0 12px}
+.nature-learning p{margin:0 0 16px;line-height:1.7}
+.nature-learning a{color:var(--text);text-underline-offset:3px;overflow-wrap:anywhere}
+.nature-learning button,.nature-learning input,.nature-learning select{font:inherit}
+.nature-learning button{white-space:normal;line-height:1.4;transform:none;box-shadow:none}
+.nature-learning button:hover{transform:none;box-shadow:none}
+.nature-learning button:disabled{opacity:.5;cursor:default}
+.nature-learning :is(button,a,input,select,summary):focus-visible{outline:3px solid var(--text);outline-offset:3px;box-shadow:0 0 0 5px var(--background)}
+.nature-learning :is(article,section,div)[tabindex="-1"]:focus-visible{outline:2px solid var(--accent);outline-offset:5px}
+.nature-learning input:not([type=checkbox],[type=radio],[type=range]),.nature-learning select{display:block;width:100%;min-height:48px;margin-top:8px;padding:12px 14px;border:1px solid color-mix(in srgb,var(--text) 42%,var(--background));border-radius:8px;background:var(--background);color:var(--text);font-size:16px;line-height:1.4}
+.nature-learning input::placeholder{color:var(--muted);opacity:1}
+.nature-learning input[type=checkbox],.nature-learning input[type=radio]{flex:0 0 auto;min-height:20px;min-width:20px;width:20px;height:20px;accent-color:var(--accent);margin:2px 0}
+.nature-learning input[type=range]{width:100%;min-height:44px;accent-color:var(--accent);cursor:pointer}
+.nature-learning label{font-size:14px;font-weight:650}
+.nature-learning summary{cursor:pointer;min-height:44px;padding:12px 0;font-weight:700;line-height:1.5}
+.nature-learning details>summary::marker{color:var(--accent)}
+.nature-learning details[open]>summary{margin-bottom:8px}
+.nature-learning ul,.nature-learning ol{padding-inline-start:22px}
+.nature-learning li{line-height:1.65;margin-bottom:8px;overflow-wrap:anywhere}
+.nature-learning__header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:32px;align-items:start;padding:clamp(24px,4vw,48px);background:var(--nl-soft);border:1px solid var(--nl-line);border-radius:var(--nl-radius)}
+.nature-learning__eyebrow{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.nature-learning__header .nature-learning__eyebrow{margin-bottom:12px}
+.nature-learning__intro{max-width:65ch;color:var(--muted);font-size:17px}
+.nature-learning__header-actions{display:flex;flex-direction:column;gap:10px}
+.nature-learning__button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:11px 17px;border:1px solid var(--accent);border-radius:8px;background:var(--accent);color:var(--background);font-size:14px;font-weight:750;text-align:center;cursor:pointer}
+.nature-learning__button--quiet{background:var(--background);border-color:color-mix(in srgb,var(--text) 38%,var(--background));color:var(--text)}
+.nature-learning__button[aria-pressed=true]{background:var(--nl-soft);border-color:var(--text);color:var(--text)}
+.nature-learning__text-button{display:inline-flex;align-items:center;justify-content:flex-start;min-height:44px;padding:8px 0;border:0;border-bottom:1px solid var(--nl-line);border-radius:0;background:transparent;color:var(--text);font-weight:700;font-size:14px;text-align:left;cursor:pointer}
+.nature-learning__stats{display:flex;flex-wrap:wrap;gap:14px 28px;list-style:none;padding:0!important;margin:24px 0 14px}
+.nature-learning__stats li{margin:0;font-size:13px;color:var(--muted)}
+.nature-learning__stats strong{font-size:26px;font-weight:650;color:var(--text);letter-spacing:-.04em}
+.nature-learning__free{font-size:12px;font-weight:650;color:var(--text);margin:0!important}
+.nature-learning__learning-tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,.42fr);gap:24px;align-items:start;margin:28px 0}
+.nature-learning__levels h3{font-size:18px;letter-spacing:-.01em;margin:0 0 14px}
+.nature-learning__level-buttons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.nature-learning__level{display:flex;align-items:center;justify-content:flex-start;gap:9px;min-height:52px;padding:12px 11px;background:var(--background);border:1px solid var(--nl-line);border-radius:8px;color:var(--text);font-size:14px;font-weight:700;cursor:pointer}
+.nature-learning__level[aria-pressed=true]{background:var(--text);color:var(--background);border-color:var(--text)}
+.nature-learning__level-number{font-size:11px;opacity:.8;font-variant-numeric:tabular-nums}
+.nature-learning__level-description{margin:12px 0 8px!important;font-size:14px;max-width:74ch}
+.nature-learning__hint{font-size:12px;color:var(--muted);line-height:1.65!important}
+.nature-learning__progress{padding:0 18px;border:1px solid var(--nl-line);border-radius:10px;background:var(--nl-surface)}
+.nature-learning__progress>summary{font-size:14px}
+.nature-learning__progress-count{font-size:12px}
+.nature-learning progress{display:block;width:100%;height:8px;margin:0 0 16px;accent-color:var(--accent)}
+.nature-learning__check{display:flex;align-items:flex-start;gap:10px;min-height:44px;padding:6px 0;margin-bottom:8px;font-size:13px!important}
+.nature-learning__notice{margin:16px 0!important;padding:14px 18px;border-inline-start:3px solid var(--accent);background:var(--nl-soft);font-size:14px}
+.nature-learning__voice{margin:18px 0;border:1px solid var(--nl-line);border-radius:10px;padding:0 18px;background:var(--nl-surface)}
+.nature-learning__voice>summary{font-size:14px}
+.nature-learning__voice-settings{display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,.3fr);gap:16px;max-width:740px;margin:6px 0 16px}
+.nature-learning__voice-actions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.nature-learning__voice>.nature-learning__hint{max-width:95ch;margin-bottom:14px}
+.nature-learning__tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-bottom:2px solid var(--nl-line);margin:24px 0}
+.nature-learning__tab{display:flex;justify-content:center;align-items:center;min-height:54px;padding:12px 8px;border:0;border-bottom:3px solid transparent;border-radius:0;background:transparent;color:var(--muted);font-weight:750;font-size:16px;cursor:pointer}
+.nature-learning__tab[aria-selected=true]{border-bottom-color:var(--text);color:var(--text);background:var(--nl-soft)}
+.nature-learning__panel{padding-block:8px 24px}
+.nature-learning__section-heading{font-size:22px!important;margin:16px 0 20px!important}
+.nature-learning__pathways{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;margin-bottom:28px}
+.nature-learning__pathway{display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-start;gap:9px;min-height:150px;padding:20px;border:1px solid var(--nl-line);border-radius:12px;background:var(--nl-surface);color:var(--text);text-align:left;cursor:pointer}
+.nature-learning__pathway[aria-pressed=true]{border-color:var(--text);box-shadow:inset 0 0 0 1px var(--text);background:var(--nl-soft)}
+.nature-learning__pathway strong{font-size:17px;line-height:1.35}
+.nature-learning__pathway span{font-size:13px;line-height:1.65;color:var(--muted);font-weight:400}
+.nature-learning__pathway small{margin-top:auto;font-size:11px;font-weight:700;color:var(--accent)}
+.nature-learning__lesson-layout{display:grid;grid-template-columns:minmax(210px,.7fr) minmax(0,2fr);gap:28px;align-items:start}
+.nature-learning__path-sidebar{padding:20px;border:1px solid var(--nl-line);border-radius:12px;background:var(--nl-surface)}
+.nature-learning__path-sidebar h4{font-size:14px;margin:0 0 14px}
+.nature-learning__steps{list-style:none;padding:0!important;margin:0 0 24px}
+.nature-learning__steps li{margin:0 0 6px}
+.nature-learning__step{display:flex;align-items:flex-start;justify-content:flex-start;gap:10px;width:100%;min-height:48px;padding:10px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--text);text-align:left;font-size:13px;line-height:1.5;font-weight:550;cursor:pointer}
+.nature-learning__step[aria-current=step]{background:var(--nl-soft);border-color:var(--nl-line);font-weight:750}
+.nature-learning__step-mark{display:grid;place-items:center;flex:0 0 24px;width:24px;height:24px;border:1px solid var(--nl-line);border-radius:50%;font-size:11px}
+.nature-learning__step.is-complete .nature-learning__step-mark{background:var(--text);color:var(--background);border-color:var(--text)}
+.nature-learning__detail{padding:clamp(20px,3vw,34px);border:1px solid var(--nl-line);border-radius:var(--nl-radius);background:var(--nl-surface)}
+.nature-learning__detail>.nature-learning__eyebrow{margin-bottom:12px}
+.nature-learning__detail>h3{margin-bottom:8px}
+.nature-learning__lead{font-size:17px;line-height:1.75!important;max-width:76ch;color:var(--muted)}
+.nature-learning__explanation{margin:26px 0;padding-top:24px;border-top:1px solid var(--nl-line);font-size:16px}
+.nature-learning__explanation>.nature-learning__eyebrow{margin-bottom:8px}
+.nature-learning__explanation h4{font-size:22px;line-height:1.3}
+.nature-learning__explanation>p:not(.nature-learning__eyebrow){max-width:75ch}
+.nature-learning__source-details{border-top:1px solid var(--nl-line);margin:20px 0;font-size:12px}
+.nature-learning__source-details summary{font-size:13px}
+.nature-learning__references{list-style:none;padding:0!important;margin:10px 0}
+.nature-learning__references li{display:flex;flex-direction:column;gap:2px;margin:0 0 12px;font-size:12px}
+.nature-learning__references li span{color:var(--muted);font-size:11px}
+.nature-learning__references a{min-height:28px;display:inline-flex;align-items:center;width:fit-content}
+.nature-learning__related{margin:24px 0}
+.nature-learning__related h4{font-size:15px}
+.nature-learning__chips{display:flex;flex-wrap:wrap;gap:8px}
+.nature-learning__chip{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:9px 13px;border:1px solid var(--nl-line);border-radius:8px;background:var(--background);color:var(--text);text-align:left;font-size:13px;font-weight:650;cursor:pointer}
+.nature-learning__path-sidebar .nature-learning__chip{width:100%;justify-content:flex-start}
+.nature-learning__quiz{margin:26px 0;padding:22px;border:1px solid var(--nl-line);border-radius:12px;background:var(--nl-soft)}
+.nature-learning__quiz>h4{font-size:15px;margin-bottom:12px}
+.nature-learning__quiz fieldset{border:0;padding:0;margin:0 0 16px;min-inline-size:0}
+.nature-learning__quiz legend{font-size:17px;line-height:1.5;font-weight:650;margin-bottom:12px;padding:0}
+.nature-learning__quiz-option{display:flex;align-items:flex-start;gap:12px;min-height:46px;padding:12px;margin:6px 0;border:1px solid var(--nl-line);border-radius:8px;background:var(--background);font-size:14px!important;font-weight:400!important;line-height:1.6;cursor:pointer}
+.nature-learning__quiz-option:has(input:checked){border-color:var(--text);box-shadow:inset 0 0 0 1px var(--text)}
+.nature-learning__quiz-feedback{padding:16px 0 0;font-size:14px}
+.nature-learning__quiz-feedback strong{display:block;margin-bottom:8px}
+.nature-learning__quiz .nature-learning__hint{margin:14px 0 0}
+.nature-learning__pager{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:22px 0 0;font-size:12px}
+.nature-learning__filters{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(200px,1fr);gap:20px;margin-bottom:12px}
+.nature-learning__result-count{font-size:12px;color:var(--muted);margin:12px 0 22px!important}
+.nature-learning__atlas-layout{display:grid;grid-template-columns:minmax(280px,.85fr) minmax(0,1.35fr);gap:24px;align-items:start}
+.nature-learning__plant-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.nature-learning__plant-card{overflow:hidden;border:1px solid var(--nl-line);border-radius:10px;background:var(--nl-surface)}
+.nature-learning__plant-card.is-selected{border-color:var(--text);box-shadow:inset 0 0 0 1px var(--text)}
+.nature-learning__plant-open{display:flex;align-items:flex-start;flex-direction:column;justify-content:flex-start;gap:7px;width:100%;min-height:168px;padding:16px;border:0;border-radius:0;background:transparent;color:var(--text);text-align:left;cursor:pointer}
+.nature-learning__plant-open[aria-pressed=true]{background:var(--nl-soft)}
+.nature-learning__plant-biome{font-size:10px;font-weight:700;color:var(--accent);line-height:1.5}
+.nature-learning__plant-open strong{font-size:16px;line-height:1.25;font-weight:700}
+.nature-learning__plant-open em{font-size:12px;line-height:1.4;font-weight:400;color:var(--muted)}
+.nature-learning__plant-action{margin-top:auto;padding-top:8px;font-size:11px;font-weight:750}
+.nature-learning__compare-button{display:flex;align-items:center;justify-content:flex-start;width:100%;min-height:44px;padding:10px 14px;border:0;border-top:1px solid var(--nl-line);border-radius:0;background:var(--background);color:var(--text);font-size:11px;font-weight:600;cursor:pointer;text-align:left}
+.nature-learning__compare-button[aria-pressed=true]{background:var(--text);color:var(--background)}
+.nature-learning__scientific{font-size:18px;font-style:italic;line-height:1.4!important;color:var(--muted);margin:0 0 20px!important}
+.nature-learning__facts{display:grid;gap:14px;padding:18px 0;border-block:1px solid var(--nl-line);margin:24px 0 12px}
+.nature-learning__facts>div{display:grid;grid-template-columns:140px minmax(0,1fr);gap:14px;font-size:13px}
+.nature-learning dt{font-weight:700}
+.nature-learning dd{margin:0;line-height:1.65}
+.nature-learning__adaptations{margin:24px 0}
+.nature-learning__adaptations li{font-size:14px}
+.nature-learning__observation{padding:20px 22px;margin:24px 0;border-inline-start:3px solid var(--accent);border-radius:0 10px 10px 0;background:var(--nl-soft)}
+.nature-learning__observation h4{font-size:15px}
+.nature-learning__observation p{font-size:15px;margin:0}
+.nature-learning__ingredients:empty{display:none}
+.nature-learning__ingredients{margin-top:24px;padding-top:22px;border-top:1px solid var(--nl-line)}
+.nature-learning__ingredients h4{font-size:15px}
+.nature-learning__ingredients a{text-decoration:none}
+.nature-learning__misconception{border-block:1px solid var(--nl-line);margin:22px 0;font-size:14px}
+.nature-learning__comparison{margin-top:24px;padding:0 16px 14px;border:1px solid var(--nl-line);border-radius:12px;background:var(--nl-surface)}
+.nature-learning__comparison>summary{font-size:15px}
+.nature-learning__comparison-body>p{font-size:13px;color:var(--muted)}
+.nature-learning__compare-table{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed;margin:18px 0}
+.nature-learning__compare-table caption{text-align:left;font-size:12px;line-height:1.6;padding:0 0 14px;color:var(--muted)}
+.nature-learning__compare-table th,.nature-learning__compare-table td{border-block:1px solid var(--nl-line);padding:12px 8px;text-align:left;vertical-align:top;overflow-wrap:anywhere;line-height:1.6}
+.nature-learning__compare-table th:first-child{width:25%}
+.nature-learning__compare-table thead th{background:var(--nl-soft)}
+.nature-learning__compare-table em{display:block;font-size:11px;font-weight:400;margin-top:4px}
+.nature-learning__compare-table .nature-learning__references li{font-size:11px}
+.nature-learning__empty{padding:24px;border:1px dashed var(--nl-line);border-radius:10px;grid-column:1/-1;font-size:14px}
+.nature-learning__scenario-picker{display:block;max-width:680px;margin-bottom:26px}
+.nature-learning__scenario-detail{padding:clamp(20px,3vw,36px);border:1px solid var(--nl-line);border-radius:var(--nl-radius);background:var(--nl-surface)}
+.nature-learning__scenario-detail>h3{max-width:32ch}
+.nature-learning__model-note{padding:16px 18px;border:1px solid var(--nl-line);border-radius:8px;background:var(--nl-soft);font-size:13px;font-weight:600;max-width:90ch}
+.nature-learning__scenario-controls{margin:26px 0}
+.nature-learning__playback{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:16px 0}
+.nature-learning__playback .nature-learning__button{font-size:13px}
+.nature-learning__scenario-controls>.nature-learning__hint{text-align:center;margin:14px auto 0;max-width:78ch}
+.nature-learning__diagram{margin:24px 0;padding:16px;border:1px solid var(--nl-line);border-radius:12px;background:var(--nl-soft)}
+.nature-learning__diagram svg{display:block;width:100%;height:auto;max-height:340px;overflow:visible}
+.nature-learning__diagram figcaption{font-size:11px;line-height:1.6;color:var(--muted);max-width:95ch;margin:12px 0}
+.nature-learning__diagram>.nature-learning__button{margin-top:8px;font-size:12px}
+.nature-learning__diagram-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 22px;list-style:none;padding:0!important;margin:12px 0 0}
+.nature-learning__diagram-legend li{font-size:12px;font-weight:650;margin:0}
+.nature-learning__diagram-legend li::before{content:'—';margin-right:7px;color:var(--accent);font-weight:800}
+.nature-learning .nl-diagram-background{fill:var(--background);stroke:var(--nl-line)}
+.nature-learning .nl-diagram-land,.nature-learning .nl-diagram-ground{fill:color-mix(in srgb,var(--accent-soft) 64%,var(--background))}
+.nature-learning .nl-diagram-line{fill:none;stroke:var(--text);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.nature-learning .nl-diagram-flow{fill:none;stroke:var(--accent);stroke-width:6;stroke-linecap:round;stroke-dasharray:14 10;transition:opacity .6s ease}
+.nature-learning .nl-diagram-arrow{fill:var(--accent)}
+.nature-learning .nl-diagram-wind{stroke:var(--text);stroke-width:4;stroke-dasharray:0;opacity:.7}
+.nature-learning .nl-diagram-deep{stroke-width:4;stroke-dasharray:6 12}
+.nature-learning .nl-diagram-waterline{stroke:var(--accent);stroke-width:2;opacity:.45}
+.nature-learning .nl-diagram-interruption{fill:none;stroke:var(--text);stroke-width:5;opacity:0}
+.nature-learning [data-visual=ocean-circulation][data-state=weakened] .nl-diagram-overturning{opacity:.5}
+.nature-learning [data-visual=ocean-circulation][data-state=disrupted] .nl-diagram-overturning{opacity:.18;stroke-dasharray:4 16;animation:none!important}
+.nature-learning [data-visual=ocean-circulation][data-state=disrupted] .nl-diagram-interruption{opacity:1}
+.nature-learning .nl-diagram-building{fill:color-mix(in srgb,var(--text) 20%,var(--background));stroke:var(--text);stroke-width:3}
+.nature-learning .nl-diagram-roof{fill:color-mix(in srgb,var(--text) 52%,var(--background));stroke:var(--text);stroke-width:2}
+.nature-learning .nl-diagram-door{fill:var(--background);stroke:var(--text);stroke-width:2}
+.nature-learning .nl-diagram-canopy{fill:color-mix(in srgb,var(--accent) 72%,var(--background));stroke:var(--accent);stroke-width:2;transform-box:fill-box;transform-origin:center bottom}
+.nature-learning .nl-diagram-buildings,.nature-learning .nl-diagram-pioneers,.nature-learning .nl-diagram-tree{transition:opacity .8s ease}
+.nature-learning [data-visual=ecological-succession][data-state=maintained] :is(.nl-diagram-pioneers,.nl-diagram-succession-tree){opacity:0}
+.nature-learning [data-visual=ecological-succession][data-state=pioneer] .nl-diagram-succession-tree{opacity:.1}
+.nature-learning [data-visual=ecological-succession][data-state=pioneer] .nl-diagram-buildings{opacity:.8}
+.nature-learning [data-visual=ecological-succession][data-state=woodland] .nl-diagram-buildings{opacity:.2}
+.nature-learning [data-visual=ecological-succession][data-state=mosaic] .nl-diagram-buildings{opacity:.4}
+.nature-learning [data-visual=ecological-succession][data-state=mosaic] .nl-diagram-tree-second{opacity:.15}
+.nature-learning .nl-diagram-ice{fill:var(--background);stroke:var(--accent);stroke-width:3;transform-box:fill-box;transform-origin:center bottom}
+.nature-learning .nl-diagram-sea{fill:color-mix(in srgb,var(--accent) 30%,var(--background));stroke:var(--accent);stroke-width:2}
+.nature-learning .nl-diagram-sea-higher{fill:color-mix(in srgb,var(--accent) 30%,var(--background));stroke:var(--accent);stroke-width:2;opacity:0}
+.nature-learning .nl-diagram-sea-ice{fill:var(--background);stroke:var(--accent);stroke-width:3}
+.nature-learning [data-visual=ice-coast]:not([data-state=ice-present]) .nl-diagram-sea-ice{opacity:.35}
+.nature-learning .nl-diagram-coastal-barrier{stroke-width:6}
+.nature-learning [data-visual=ice-coast][data-state=ice-present] .nl-diagram-melt-flow{opacity:.15}
+.nature-learning [data-visual=ice-coast][data-state=land-ice-loss] .nl-diagram-ice{transform:scale(.6)}
+.nature-learning [data-visual=ice-coast][data-state=coastal-exposure] .nl-diagram-ice{transform:scale(.5)}
+.nature-learning [data-visual=ice-coast][data-state=coastal-exposure] .nl-diagram-sea-higher{opacity:1}
+.nature-learning [data-visual=ice-coast][data-state=coastal-exposure] .nl-diagram-coastal-barrier{stroke-dasharray:5 5}
+.nature-learning .nl-diagram-cloud{fill:color-mix(in srgb,var(--accent-soft) 55%,var(--background));stroke:var(--accent);stroke-width:3}
+.nature-learning .nl-diagram-runoff{opacity:.2}
+.nature-learning [data-visual=forest-water][data-state=fragmented] .nl-diagram-tree-second{opacity:.2}
+.nature-learning [data-visual=forest-water][data-state=fragmented] .nl-diagram-tree-third{opacity:.5}
+.nature-learning [data-visual=forest-water][data-state=fragmented] .nl-diagram-evaporation{opacity:.6}
+.nature-learning [data-visual=forest-water][data-state=fragmented] .nl-diagram-runoff{opacity:.7}
+.nature-learning [data-visual=forest-water][data-state=degraded] .nl-diagram-forest-tree{opacity:.15}
+.nature-learning [data-visual=forest-water][data-state=degraded] .nl-diagram-evaporation{opacity:.2}
+.nature-learning [data-visual=forest-water][data-state=degraded] .nl-diagram-runoff{opacity:1}
+.nature-learning .nl-diagram-organism{fill:var(--background);stroke:var(--accent);stroke-width:4}
+.nature-learning .nl-diagram-soil-link{stroke-width:3;stroke-dasharray:8 10}
+.nature-learning .nl-diagram-roots{stroke-width:5;stroke:var(--accent)}
+.nature-learning [data-visual=soil-web][data-state=disturbed] :is(.nl-diagram-link-2,.nl-diagram-link-4,.nl-diagram-link-6){opacity:.15}
+.nature-learning [data-visual=soil-web][data-state=disturbed] :is(.nl-diagram-organism-3,.nl-diagram-organism-5){opacity:.3}
+.nature-learning [data-visual=soil-web][data-state=depleted] :is(.nl-diagram-soil-link,.nl-diagram-organism){opacity:.2}
+.nature-learning [data-visual=soil-web][data-state=depleted] :is(.nl-diagram-link-0,.nl-diagram-organism-0){opacity:.75}
+@media(prefers-reduced-motion:no-preference){.nature-learning__diagram[data-playing=true] .nl-diagram-flow{animation:nl-flow-travel 2.4s linear infinite}.nature-learning__diagram[data-playing=true][data-state=weakened] .nl-diagram-overturning{animation-duration:5s}.nature-learning__diagram[data-playing=true] .nl-diagram-canopy{animation:nl-canopy-grow 3s ease-out both}.nature-learning__diagram[data-playing=true][data-visual=soil-web] .nl-diagram-organism{animation:nl-organism-signal 4s ease-in-out infinite}.nature-learning__diagram[data-playing=true][data-visual=ice-coast] .nl-diagram-sea-higher{animation:nl-water-appear 3s ease-out both}@keyframes nl-flow-travel{to{stroke-dashoffset:-48}}@keyframes nl-canopy-grow{from{transform:scale(.78)}to{transform:scale(1)}}@keyframes nl-organism-signal{50%{stroke-width:6}}@keyframes nl-water-appear{from{fill-opacity:.3}to{fill-opacity:1}}}
+.nature-learning__scenario-states{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px;margin-bottom:20px}
+.nature-learning__scenario-state{display:flex;align-items:flex-start;justify-content:flex-start;gap:12px;padding:16px;min-height:82px;border:1px solid var(--nl-line);border-radius:10px;background:var(--background);color:var(--text);text-align:left;font-size:14px;font-weight:650;cursor:pointer}
+.nature-learning__scenario-state[aria-pressed=true]{background:var(--text);color:var(--background);border-color:var(--text)}
+.nature-learning__state-number{font-size:12px;line-height:1.6;opacity:.8;font-variant-numeric:tabular-nums}
+.nature-learning__range-label{display:flex;justify-content:space-between;gap:16px;align-items:baseline;font-size:13px!important;color:var(--muted)}
+.nature-learning__state-output{color:var(--text);font-weight:750;text-align:right}
+.nature-learning__variant{padding-top:24px;border-top:1px solid var(--nl-line)}
+.nature-learning__variant-title{font-size:24px!important;margin:14px 0!important}
+.nature-learning__evidence-tag{display:inline-flex;align-items:center;min-height:30px;padding:5px 11px;border:1px solid var(--text);border-radius:999px;background:var(--nl-soft);color:var(--text);font-size:11px;font-weight:750;line-height:1.4!important;margin:0!important}
+.nature-learning__evidence-tag[data-evidence=hypothesis]{border-style:dashed}
+.nature-learning__evidence-tag[data-evidence=model-projection]{border-width:2px}
+.nature-learning__impact-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin:26px 0}
+.nature-learning__impact{padding:22px;border:1px solid var(--nl-line);border-radius:12px;background:var(--background)}
+.nature-learning__impact-number{display:block;color:var(--muted);font-size:12px;font-weight:700;margin-bottom:10px}
+.nature-learning__impact h4{font-size:18px}
+.nature-learning__impact p{font-size:14px}
+.nature-learning__impact details{border-top:1px solid var(--nl-line);margin-top:16px;font-size:12px}
+.nature-learning__impact summary{font-size:12px}
+.nature-learning__scenario-bounds{display:grid;grid-template-columns:1fr 1fr;gap:28px;padding-top:24px;margin-top:28px;border-top:1px solid var(--nl-line)}
+.nature-learning__scenario-bounds h4{font-size:16px}
+.nature-learning__scenario-bounds li{font-size:14px}
+.nature-learning__source-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px;margin-bottom:34px}
+.nature-learning__source-card{padding:22px;border:1px solid var(--nl-line);border-radius:12px;background:var(--nl-surface)}
+.nature-learning__source-card>.nature-learning__eyebrow{margin-bottom:12px;font-size:10px}
+.nature-learning__source-card h4{font-size:17px;line-height:1.5}
+.nature-learning__source-card p{font-size:13px}
+.nature-learning__publisher{font-weight:650;color:var(--muted)}
+.nature-learning__source-card .nature-learning__hint{font-size:11px;margin:0}
+.nature-learning__glossary{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}
+.nature-learning__glossary>details{border-bottom:1px solid var(--nl-line);font-size:14px;align-self:start}
+.nature-learning__glossary summary{font-size:16px}
+.nature-learning__publication{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-top:24px;padding:18px 0;border-top:1px solid var(--nl-line);font-size:11px;color:var(--muted);overflow-wrap:anywhere}
+.nature-learning__load-status:not(:has(>[hidden]:only-child)){font-size:14px}
+.nature-learning__load-status>p:not([hidden]){padding:18px;border:1px solid var(--nl-line);border-radius:10px;background:var(--nl-soft)}
+.nature-learning__load-status>button:not([hidden]){margin-bottom:18px}
+.nature-learning__fallback{margin:28px 0;padding:0 clamp(16px,3vw,28px) 20px;border:1px solid var(--nl-line);border-radius:12px;background:var(--nl-surface)}
+.nature-learning__fallback>summary{font-size:15px;padding-block:18px}
+.nature-learning__fallback h2{font-size:30px;max-width:none}
+.nature-learning__fallback details{border-top:1px solid var(--nl-line);margin-top:16px;padding-top:4px}
+.nature-learning__fallback article{padding:18px 0;break-inside:avoid}
+.nature-learning__fallback p,.nature-learning__fallback li{max-width:85ch;font-size:14px}
+.nature-learning__sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+.nature-learning--presentation{max-width:none}
+.nature-learning--presentation .nature-learning__explanation{font-size:19px}
+.nature-learning--presentation .nature-learning__lead{font-size:20px}
+.nature-learning:fullscreen{width:100%;height:100%;max-width:none;margin:0;padding:30px clamp(18px,4vw,60px);overflow:auto;background:var(--background)}
+.nature-learning:fullscreen .nature-learning__workspace{max-width:1500px;margin:auto}
+@media(max-width:1050px){.nature-learning__learning-tools{grid-template-columns:1fr}.nature-learning__progress{max-width:none}.nature-learning__atlas-layout{grid-template-columns:minmax(250px,.8fr) minmax(0,1.2fr)}.nature-learning__plant-grid{grid-template-columns:1fr}.nature-learning__plant-open{min-height:130px}.nature-learning__header-actions{max-width:170px}.nature-learning__facts>div{grid-template-columns:1fr;gap:3px}.nature-learning__compare-table{font-size:11px}}
+@media(max-width:800px){.nature-learning__header{grid-template-columns:1fr;gap:20px;padding:26px 22px}.nature-learning__header-actions{flex-direction:row;flex-wrap:wrap;max-width:none}.nature-learning__lesson-layout,.nature-learning__atlas-layout{grid-template-columns:1fr}.nature-learning__path-sidebar{padding:16px}.nature-learning__steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.nature-learning__plant-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.nature-learning__plant-open{min-height:160px}.nature-learning__plant-detail{margin-top:8px}.nature-learning__filters{grid-template-columns:1fr;gap:14px}.nature-learning__scenario-bounds{grid-template-columns:1fr;gap:14px}.nature-learning__glossary{grid-template-columns:1fr}.nature-learning__compare-table{font-size:12px}.nature-learning__compare-table th:first-child{width:24%}}
+@media(max-width:480px){.nature-learning{padding-inline:14px}.nature-learning h2{font-size:31px}.nature-learning__header{padding:24px 18px}.nature-learning__header-actions .nature-learning__button{flex:1;padding:10px 12px;font-size:13px}.nature-learning__intro{font-size:15px}.nature-learning__stats{gap:10px 18px;margin-top:20px}.nature-learning__stats li{font-size:11px}.nature-learning__stats strong{font-size:23px}.nature-learning__level-buttons{grid-template-columns:repeat(2,minmax(0,1fr))}.nature-learning__level{min-height:48px}.nature-learning__tab{font-size:13px;min-height:50px;padding:10px 3px}.nature-learning__tabs{margin-bottom:18px}.nature-learning__pathways{grid-template-columns:1fr}.nature-learning__pathway{min-height:120px;padding:18px}.nature-learning__steps{grid-template-columns:1fr}.nature-learning__detail{padding:22px 17px}.nature-learning__lead{font-size:15px}.nature-learning__explanation{font-size:15px}.nature-learning__quiz{padding:18px 14px}.nature-learning__quiz legend{font-size:16px}.nature-learning__plant-open{padding:14px 12px;min-height:176px}.nature-learning__plant-open strong{font-size:15px}.nature-learning__plant-open em{font-size:11px}.nature-learning__compare-button{font-size:10px;padding:10px 12px}.nature-learning__comparison{padding-inline:10px}.nature-learning__compare-table th,.nature-learning__compare-table td{padding:10px 5px;font-size:11px}.nature-learning__scenario-detail{padding:22px 17px}.nature-learning__scenario-states{grid-template-columns:1fr}.nature-learning__scenario-state{min-height:62px;padding:13px}.nature-learning__range-label{align-items:flex-start;flex-direction:column;gap:5px}.nature-learning__state-output{text-align:left}.nature-learning__impact{padding:18px}.nature-learning__pager .nature-learning__button{min-height:44px;padding:10px 12px;font-size:12px}.nature-learning__observation{padding:18px}.nature-learning__source-card{padding:18px}}
+@media(prefers-reduced-motion:reduce){.nature-learning *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media print{.nature-learning .nature-learning__no-print,.nature-learning__load-status{display:none!important}.nature-learning{max-width:none;margin:0;padding:0}.nature-learning__detail,.nature-learning__scenario-detail{border:0;padding:0}.nature-learning__quiz,.nature-learning__impact{break-inside:avoid}.nature-learning__header{background:transparent;border:0;padding:0}.nature-learning__fallback{border:0;padding:0}}

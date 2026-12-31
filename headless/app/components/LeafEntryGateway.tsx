@@ -31,15 +31,17 @@ type Props = {
   heroImage?: EntryImage | null;
   stories?: EntryStory[];
   products?: EntryProduct[];
+  /** Keep the shopping homepage hero and its single H1 when embedded. */
+  embedded?: boolean;
 };
 
 /** Server-rendered entry routes; PageLayout supplies the main landmark. */
-export function LeafEntryGateway({locale, heroImage, stories = [], products = []}: Props) {
+export function LeafEntryGateway({locale, heroImage, stories = [], products = [], embedded = false}: Props) {
   const text = ENTRY_COPY[locale];
   const prefix = locale === 'en' ? '/en' : '';
   return (
     <div className="leaf-entry">
-      <section className="leaf-entry__hero" aria-labelledby="leaf-entry-title">
+      {!embedded && <section className="leaf-entry__hero" aria-labelledby="leaf-entry-title">
         <div className="leaf-entry__hero-copy">
           <p className="leaf-entry__eyebrow">{text.eyebrow}</p>
           <h1 id="leaf-entry-title">{text.title}<br /><span>{text.titleEnd}</span></h1>
@@ -56,7 +58,7 @@ export function LeafEntryGateway({locale, heroImage, stories = [], products = []
           )}
           <figcaption><span>{text.imageCaption}</span><span aria-hidden="true">01 / LEAF</span></figcaption>
         </figure>
-      </section>
+      </section>}
 
       <section id="leaf-anliegen" className="leaf-entry__section" aria-labelledby="leaf-entry-intents">
         <header className="leaf-entry__section-heading">
@@ -87,6 +89,7 @@ export function LeafEntryGateway({locale, heroImage, stories = [], products = []
           <p className="leaf-entry__eyebrow">{text.knowledgeKicker}</p>
           <h2 id="leaf-entry-knowledge">{text.knowledgeTitle}</h2>
           <p>{text.knowledgeText}</p>
+          <Link className="leaf-entry__text-link" to={`${prefix}/pages/nature-explorer`} prefetch="intent">{locale === 'de' ? 'Natürliche Pflanzenstandorte erkunden' : 'Explore natural plant habitats'} →</Link>
           <Link className="leaf-entry__text-link" to={`${prefix}/blogs`} prefetch="intent">{text.knowledgeAction}<span aria-hidden="true">&rarr;</span></Link>
         </header>
         {stories.length > 0 ? <div className="leaf-entry__stories">

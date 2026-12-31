@@ -100,6 +100,7 @@
     "shop_label": "Shop",
     "shop_substrates": "Substrates & additives",
     "shop_lighting": "Plant lighting",
+    "shop_venso_guide": "VENSO buying guide",
     "shop_vessels": "Planters",
     "shop_care": "Care & accessories",
     "shop_grow": "Propagation & sowing",
@@ -109,6 +110,7 @@
     "planner_light": "Plan plant lighting",
     "planner_room": "3D room planning",
     "knowledge_label": "Guides",
+    "nature_explorer_label": "Nature Explorer",
     "flow_shop": "Shop",
     "flow_substrates": "Substrates",
     "flow_lighting": "Plant lights",
@@ -191,6 +193,7 @@
     "sold_out": "Sold out",
     "unavailable": "Unavailable",
     "purchase_benefits": "Purchase benefits",
+    "payment_methods": "Accepted payment methods",
     "breadcrumbs": "Breadcrumbs",
     "bestseller": "Bestseller",
     "special_mix": "Special mix",
@@ -208,9 +211,9 @@
     },
     "trust": {
       "label": "Purchase benefits",
-      "shipping": "Shipping costs are shown at checkout",
-      "payment": "Secure payment via Shopify",
-      "support": "Personal help when needed"
+      "shipping": "Ships from Arnsberg, Germany",
+      "payment": "Secure Shopify checkout",
+      "support": "Delivery across Germany and the EU"
     },
     "decision": {
       "eyebrow": "Decision support",
@@ -302,10 +305,14 @@
       "cart_error": "This product could not be added. Please try again."
     },
     "content": {
+      "details_eyebrow": "Product knowledge",
+      "details_heading": "Features and use",
+      "guides": "Related guides",
       "label": "Product information",
       "description": "Description",
       "application": "How to use",
       "faq": "Frequently asked questions",
+      "guides": "Guides and product knowledge",
       "function": "Purpose",
       "suitable_for": "Suitable for",
       "water_behavior": "Water behaviour",
@@ -503,6 +510,7 @@
     }
   },
   "recipe": {
+    "chart_label": "Composition of {{ product }}",
     "eyebrow": "Transparently mixed",
     "heading": "Recipe and ingredients",
     "intro": "The composition is loaded from maintained product data for consistent information across every product page.",
@@ -584,7 +592,9 @@
     "remove": "Remove",
     "subtotal": "Subtotal",
     "update": "Update cart",
-    "checkout": "Checkout"
+    "checkout": "Checkout",
+    "christmas_hint": "Christmas offer: code WEIHNACHTEN20, 20% off the entire cart, once per customer.",
+    "christmas_dismiss": "Dismiss notice"
   },
   "footer": {
     "text": "Specialist substrates, functional ingredients, planters and grow equipment for people who want to understand what happens below the surface.",
@@ -1616,6 +1626,32 @@
       "help": "Create your own substrate"
     }
   },
+  "nature_explorer": {
+    "heading": "Discover the habitats of your plants.",
+    "intro": "Explore how climate, soil and plants interact through interactive scenarios, guided learning paths and a plant atlas. Explore the globe, read the sources or listen to selected explanations. Free and available without an account.",
+    "explore": "Explore habitats",
+    "seo": {
+      "title": "Nature Explorer: 50 Plants, Climate and Soil | LEAFerservice",
+      "description": "Explore 50 plants, four learning depths and animated scenarios about the Gulf Stream, climate and soil. Discover connections with a globe, quizzes and sources."
+    },
+    "sources": {
+      "heading": "References and context",
+      "note": "The Nature Explorer presents selected examples and simplified models. It is not a complete soil map and contains no measurements for your location. Plant care depends on the species and the actual conditions in your home.",
+      "soil": "ISRIC explains how climate influences soil formation and the worldwide distribution of soils.",
+      "houseplants": "The Royal Horticultural Society explains light, temperature, water and growing media for indoor plants."
+    },
+    "faq": {
+      "forest_soil_question": "Is rainforest soil the best growing medium for Monstera?",
+      "forest_soil_answer": "Not automatically. A plant pot has different conditions for roots, water and air than natural forest soil. Choose a growing medium suited to the species, container and watering routine.",
+      "growing_media_question": "What is the difference between natural soil and a growing medium?",
+      "growing_media_answer": "Natural soils form through the interaction of rock, climate, organisms and time. Growing media are blended for water retention, aeration and structure within the limited volume of a container."
+    }
+  },
+  "nature_learning": {
+    "label": "Nature Explorer learning area",
+    "retry": "Retry interactive view",
+    "start": "Open learning area and scenarios"
+  },
   "soil_globe": {
     "heading": "Every plant has an origin.",
     "intro": "Explore example soils, climate and suitable potting mixes on our interactive globe.",
@@ -1689,7 +1725,8 @@
     "special_title": "Special-order item: different dispatch time",
     "special_detail": "The sourcing and dispatch information in the product description applies to this item. The general processing time of 1–4 business days does not apply as a blanket promise. Transit time is additional after dispatch.",
     "cart_title": "Processing and delivery times",
-    "cart_detail": "Check the information for each item. Special-order items have different sourcing and dispatch times. Processing time is not the total delivery time; transit time is additional."
+    "cart_detail": "Check the information for each item. Special-order items have different sourcing and dispatch times. Processing time is not the total delivery time; transit time is additional.",
+    "cost": "Shipping costs depend on the destination and shipping weight. The shipping costs for your cart are shown at checkout before you purchase."
   },
   "soil_globe_products": {
     "heading": "Choose your substrate components",

@@ -35,6 +35,7 @@
                 <div class="site-header__mobile-submenu"><ul>
                   <li><a href="{% render 'leaf-localized-url', url: '/collections/substratwelt-pflanzsubstrate-mischungen-zusatze' %}">{{ 'header.shop_substrates' | t }}</a></li>
                   <li><a href="{% render 'leaf-localized-url', url: '/collections/pflanzenbeleuchtung' %}">{{ 'header.shop_lighting' | t }}</a></li>
+                  <li><a href="{% render 'leaf-localized-url', url: '/pages/venso-pflanzenlampen-kaufberatung' %}"{% if request.page_type == 'page' and page.handle == 'venso-pflanzenlampen-kaufberatung' %} aria-current="page"{% endif %}>{{ 'header.shop_venso_guide' | t }}</a></li>
                   <li><a href="{% render 'leaf-localized-url', url: '/collections/pflanzgefasse' %}">{{ 'header.shop_vessels' | t }}</a></li>
                   <li><a href="{% render 'leaf-localized-url', url: '/collections/pflanzenpflege-werkzeuge' %}">{{ 'header.shop_care' | t }}</a></li>
                   <li><a href="{% render 'leaf-localized-url', url: '/collections/anzucht-aussaat' %}">{{ 'header.shop_grow' | t }}</a></li>
@@ -53,6 +54,7 @@
               </details>
             </li>
             <li><a class="site-header__mobile-link" href="{% render 'leaf-localized-url', url: '/blogs/leafers-nice2know-blog' %}">{{ 'header.knowledge_label' | t }}</a></li>
+            <li><a class="site-header__mobile-link" href="{% render 'leaf-localized-url', url: '/pages/nature-explorer' %}"{% if page.handle == 'nature-explorer' %} aria-current="page"{% endif %}>{{ 'header.nature_explorer_label' | t }}</a></li>
           </ul>
         </nav>
       </details>
@@ -85,6 +87,7 @@
                 <ul>
                   <li><a href="{% render 'leaf-localized-url', url: '/collections/substratwelt-pflanzsubstrate-mischungen-zusatze' %}">{{ 'header.shop_substrates' | t }}</a></li>
                   <li><a href="{% render 'leaf-localized-url', url: '/collections/pflanzenbeleuchtung' %}">{{ 'header.shop_lighting' | t }}</a></li>
+                  <li><a href="{% render 'leaf-localized-url', url: '/pages/venso-pflanzenlampen-kaufberatung' %}"{% if request.page_type == 'page' and page.handle == 'venso-pflanzenlampen-kaufberatung' %} aria-current="page"{% endif %}>{{ 'header.shop_venso_guide' | t }}</a></li>
                   <li><a href="{% render 'leaf-localized-url', url: '/collections/pflanzgefasse' %}">{{ 'header.shop_vessels' | t }}</a></li>
                   <li><a href="{% render 'leaf-localized-url', url: '/collections/pflanzenpflege-werkzeuge' %}">{{ 'header.shop_care' | t }}</a></li>
                   <li><a href="{% render 'leaf-localized-url', url: '/collections/anzucht-aussaat' %}">{{ 'header.shop_grow' | t }}</a></li>
@@ -107,6 +110,7 @@
             </details>
           </li>
           <li><a class="site-header__desktop-link" href="{% render 'leaf-localized-url', url: '/blogs/leafers-nice2know-blog' %}">{{ 'header.knowledge_label' | t }}</a></li>
+          <li><a class="site-header__desktop-link" href="{% render 'leaf-localized-url', url: '/pages/nature-explorer' %}"{% if page.handle == 'nature-explorer' %} aria-current="page"{% endif %}>{{ 'header.nature_explorer_label' | t }}</a></li>
         </ul>
       </nav>
     {% endif %}

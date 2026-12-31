@@ -1,6 +1,10 @@
+import {Suspense} from 'react';
+import {explorerUrl, isShopLearningPath} from '~/lib/nature-navigation';
+import {relatedStations} from '~/lib/nature-explorer.server';
 import {Analytics, getShopAnalytics, useNonce} from '@shopify/hydrogen';
 import {
   Outlet,
+  Await, Link, useLocation,
   useRouteError,
   isRouteErrorResponse,
   type ShouldRevalidateFunction,
@@ -19,6 +23,10 @@ import appStyles from '~/styles/app.css?url';
 import enterpriseMobileStyles from '~/styles/enterprise-mobile.css?url';
 import {PageLayout} from './components/PageLayout';
 import {LeafAssistant} from './components/LeafAssistant';
+import {conversationPath} from './lib/assistant-conversation';
+import {resolveCommerceAdapter} from './lib/commerce/adapter';
+import {SpeedInsights} from '@vercel/speed-insights/react';
+import {Analytics as VercelAnalytics} from '@vercel/analytics/react';
 
 export type RootLoader = typeof loader;
 
@@ -35,6 +43,8 @@ export const shouldRevalidate: ShouldRevalidateFunction = ({
 
   const isEnglishPath = (url: URL) => /^\/en(?:\/|$)/.test(url.pathname);
   if (isEnglishPath(currentUrl) !== isEnglishPath(nextUrl)) return true;
+
+  if (currentUrl.pathname !== nextUrl.pathname && isShopLearningPath(nextUrl.pathname.replace(/^\/en(?=\/)/, ''))) return true;
 
   // revalidate when manually revalidating via useRevalidator
   if (currentUrl.toString() === nextUrl.toString()) return true;
@@ -74,6 +84,9 @@ export function links() {
 export async function loader(args: Route.LoaderArgs) {
   // Start fetching non-critical data without blocking time to first byte
   const deferredData = loadDeferredData(args);
+  const path = new URL(args.request.url).pathname;
+  const learningPath = path.replace(/^\/en(?=\/)/, '');
+  const natureLinks = isShopLearningPath(learningPath) ? relatedStations(args.context.env, learningPath) : [];
 
   // Await the critical data required to render initial state of the page
   const criticalData = await loadCriticalData(args);
@@ -82,8 +95,11 @@ export async function loader(args: Route.LoaderArgs) {
 
   return {
     ...deferredData,
+    natureLinks,
+    naturePath: path,
     ...criticalData,
     publicStoreDomain: env.PUBLIC_STORE_DOMAIN,
+    commerceAdapter: resolveCommerceAdapter(env.COMMERCE_ADAPTER),
     shop: getShopAnalytics({
       storefront,
       publicStorefrontId: env.PUBLIC_STOREFRONT_ID,
@@ -166,6 +182,8 @@ export function Layout({children}: {children?: React.ReactNode}) {
       </head>
       <body>
         {children}
+        <SpeedInsights />
+        <VercelAnalytics />
         <ScrollRestoration nonce={nonce} />
         <Scripts nonce={nonce} />
       </body>
@@ -174,23 +192,35 @@ export function Layout({children}: {children?: React.ReactNode}) {
 }
 
 export default function App() {
+  const {pathname} = useLocation();
   const data = useRouteLoaderData<RootLoader>('root');
 
-  if (!data) {
-    return <Outlet />;
-  }
+  const nature = /^\/pages\/nature-(?:explorer|globe)\/?$/.test(pathname.replace(/^\/en(?=\/)/, ''));
+  const content = nature
+    ? <main className="nature-shell"><Outlet /></main>
+    : data ? (
+      <Analytics.Provider cart={data.cart} shop={data.shop} consent={data.consent}>
+        <PageLayout {...data}>
+          <Outlet />
+          {data.naturePath === pathname && isShopLearningPath(pathname.replace(/^\/en(?=\/)/, '')) && (
+            <Suspense fallback={null}>
+              <Await resolve={data.natureLinks}>
+                {(items) => items.length ? <nav className="page-shell" aria-label={pathname.startsWith('/en/') ? 'Habitat guide' : 'Standortwissen'}>
+                  <h2>{pathname.startsWith('/en/') ? 'In the natural habitat' : 'Im natürlichen Lebensraum'}</h2>
+                  <ul>{items.map(s => <li key={s.slug}><Link to={explorerUrl(pathname.startsWith('/en/'), s.region_slug, s.slug)}>{pathname.startsWith('/en/') && s.title_en || s.title_de}</Link></li>)}</ul>
+                </nav> : null}
+              </Await>
+            </Suspense>
+          )}
+        </PageLayout>
+      </Analytics.Provider>
+    ) : <Outlet />;
 
   return (
-    <Analytics.Provider
-      cart={data.cart}
-      shop={data.shop}
-      consent={data.consent}
-    >
-      <PageLayout {...data}>
-        <Outlet />
-      </PageLayout>
-      <LeafAssistant />
-    </Analytics.Provider>
+    <>
+      {content}
+      {conversationPath(pathname) !== null && <LeafAssistant />}
+    </>
   );
 }
 
@@ -218,4 +248,5 @@ export function ErrorBoundary() {
     </div>
   );
 }
+
 

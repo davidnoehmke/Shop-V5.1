@@ -110,6 +110,7 @@
   <div class="main-article__layout page-width">
     {% assign article_body = article.content | replace: '<h1>', '<h2>' | replace: '<h1 ', '<h2 ' | replace: '</h1>', '</h2>' %}
     <div class="main-article__body rte" data-article-body>{{ article_body }}</div>
+    {% render 'leaf-nature-tour-link', resource_handle: article.handle %}
 
     <aside class="main-article__rail">
       <a class="main-article__back" href="{{ blog.url }}"><span aria-hidden="true">←</span> {{ back_label }}</a>
@@ -479,3 +480,17 @@
   ]
 }
 {% endschema %}
+
+<script>
+  (() => {
+    if (!document.querySelector('section.leafer-advisor')) return;
+    const stylesheet = document.createElement('link');
+    stylesheet.rel = 'stylesheet';
+    stylesheet.href = {{ 'leaf-leafer-advisor.css' | asset_url | json }};
+    document.head.appendChild(stylesheet);
+    const script = document.createElement('script');
+    script.src = {{ 'leaf-leafer-advisor.js' | asset_url | json }};
+    script.defer = true;
+    document.head.appendChild(script);
+  })();
+</script>

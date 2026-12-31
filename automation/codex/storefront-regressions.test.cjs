@@ -65,25 +65,29 @@ test('dedicated mixer supports bounded auto-balance and visual drag ordering', (
   assert.match(liquid, /100 - othersMax/);
   assert.match(liquid, /touch-action: none/);
   assert.match(liquid, /data-order=/);
+  // Preserve the storefront's core hierarchy without binding it to a generated app section ID.
   const activeSections = index.order.filter(id => !index.sections[id].disabled);
-  assert.deepEqual(activeSections, ['leaf_conversion', 'leaf_christmas_2026', 'leaf_worlds']);
-  const gifts = index.sections.leaf_christmas_2026;
-  assert.equal(gifts.type, 'leaf-christmas');
-  assert.equal(gifts.settings.collection, 'christmas-specials-weihnachtsgeschenke-fur-pflanzenliebhaber');
-  assert.notEqual(gifts.settings.heading_de, gifts.settings.heading_en);
-  assert.notEqual(gifts.settings.link_label_de, gifts.settings.link_label_en);
-  const giftSection = fs.readFileSync('sections/leaf-christmas.liquid', 'utf8');
-  assert.ok(giftSection.includes('gift_collection.products limit: 6'));
-  assert.ok(giftSection.includes("render 'product-card'"));
-  assert.ok(giftSection.includes("render 'leaf-localized-url'"));
-  assert.equal(index.sections.leaf_led_finder.disabled, true);
+  assert.deepEqual(activeSections.map(id => index.sections[id].type), ['leaf-conversion-home', 'leaf-lighting-recommendations', 'leaf-botanical-room', 'apps', 'leaf-led-home-finder', 'home-guides']);
+  assert.equal(activeSections[0], 'leaf_conversion');
+  assert.equal(activeSections[1], 'leaf_lighting_recommendations');
+  assert.equal(activeSections[2], 'leaf_worlds');
+  assert.equal(activeSections[4], 'leaf_led_finder');
+  assert.equal(activeSections[5], 'home_guides');
+  const reviews = index.sections[activeSections[3]];
+  assert.ok(reviews.block_order.some(id => {
+    const block = reviews.blocks[id];
+    return block && block.disabled !== true && /^shopify:\/\/apps\/loox-reviews\/blocks\/loox-testimonial-carousel-section\//.test(block.type);
+  }), 'the active app section must retain an enabled Loox testimonial carousel');
+  assert.ok(!index.order.includes('leaf_christmas_2026'));
+  assert.ok(!Object.values(index.sections).some(section => section.type === 'leaf-christmas'));
+  assert.notEqual(index.sections.leaf_led_finder.disabled, true);
   assert.equal(index.sections.leaf_conversion.settings.show_hero_actions, true);
   assert.equal(index.sections.leaf_worlds.settings.compact_navigation, true);
   assert.equal(index.sections.leaf_led_finder.type, 'leaf-led-home-finder');
   const commerce = index.sections.leaf_conversion;
   assert.equal(commerce.type, 'leaf-conversion-home');
-  assert.deepEqual(commerce.block_order.slice(0, 4), ['cat_lighting', 'cat_substrates', 'cat_planters', 'cat_seed']);
-  assert.deepEqual(commerce.block_order.slice(4), ['prod_venso', 'prod_alocasia', 'prod_elho']);
+  assert.deepEqual(commerce.block_order.slice(0, 6), ['cat_lighting', 'cat_substrates', 'cat_planters', 'cat_watering', 'cat_plants', 'cat_seed']);
+  assert.deepEqual(commerce.block_order.slice(6), ['prod_venso', 'prod_flexia', 'prod_alocasia', 'prod_elho', 'prod_blumat', 'prod_seed']);
   const commerceSection = fs.readFileSync('sections/leaf-conversion-home.liquid', 'utf8');
   assert.match(commerceSection, /<h1 id="LeafConversionTitle-/);
   assert.match(commerceSection, /product\.price \| money/);
@@ -324,11 +328,12 @@ test('assistant product links encode verified handles and preserve the storefron
   }]);
 });
 
-test('assistant frontend accepts only same-origin encoded product links', () => {
+test('assistant frontend accepts same-origin encoded product and sourced article links', () => {
   const liquid = fs.readFileSync('snippets/leaf-shop-assistant.liquid', 'utf8');
   assert.match(liquid, /new URL\(link\.href, location\.origin\)/);
   assert.match(liquid, /target\.origin !== location\.origin/);
-  assert.match(liquid, /\^\\\/\(\?:en\\\/\)\?products\\\/\[\^\/\?\#\]\+\$/);
+  assert.match(liquid, /products.*blogs/);
+  assert.match(liquid, /%\(\?:2f\|5c\|00\)/);
   assert.doesNotMatch(liquid, /\^\\\/products\\\/\[a-z0-9-\]\+\$/i);
 });
 
@@ -413,3 +418,48 @@ test('Shopify plant-photo portal remains opt-in, secure and translated', () => {
   }
   assert.match(snippet, /data-assistant-action-photo hidden aria-hidden="true" tabindex="-1"/);
 });
+
+test('homepage lighting recommendations resolve four specific variants without simulated sale prices', () => {
+  const index = JSON.parse(fs.readFileSync('templates/index.json', 'utf8').replace(/^\/\*[\s\S]*?\*\/\s*/, ''));
+  const shelf = index.sections.leaf_lighting_recommendations;
+  assert.equal(index.order[0], 'leaf_conversion');
+  assert.equal(index.order[1], 'leaf_lighting_recommendations');
+  assert.notEqual(shelf.disabled, true);
+  assert.deepEqual(shelf.block_order, ['xl_white', 'xl_grey', 'floris', 'bloom']);
+  assert.deepEqual(shelf.block_order.map(id => {
+    const { product, variant_sku } = shelf.blocks[id].settings;
+    return [product, variant_sku];
+  }), [
+    ['venso-sunlite-xl-25w-led-pflanzenlampe', 'E504199'],
+    ['venso-sunlite-xl-25w-led-pflanzenlampe', 'E504 198'],
+    ['neusius-floris-grow-150w-vollspektrum-pflanzenlampe', 'N1500WN'],
+    ['neusius-led-bloom-20w-3500k-pflanzenleuchte', 'KB-20']
+  ]);
+  assert.match(shelf.blocks.xl_white.settings.image, /weiss-original/);
+  assert.match(shelf.blocks.xl_grey.settings.image, /grau-original/);
+  const liquid = fs.readFileSync('sections/leaf-lighting-recommendations.liquid', 'utf8');
+  assert.match(liquid, /lamp\.variants \| where: 'sku', block\.settings\.variant_sku/);
+  assert.match(liquid, /lamp_variant\.price \| money/);
+  assert.match(liquid, /leaf-localized-url', url: lamp_variant\.url/);
+  assert.match(liquid, /block\.settings\.image/);
+  assert.doesNotMatch(liquid, /compare_at_price|<s>|<del>|349[.,]99|110[.,]00/);
+});
+
+ test('shop-first home keeps SEO hero, genuine product media, native purchase controls and puts advice after commerce', () => {
+  const index = JSON.parse(fs.readFileSync('templates/index.json','utf8').replace(/^\/\*[\s\S]*?\*\/\s*/,''));
+  const home=index.sections.leaf_conversion;
+  assert.equal(home.settings.hero_image,index.sections.leaf_lighting_recommendations.blocks.xl_white.settings.image);
+  assert.equal(home.settings.primary_link,'/collections/pflanzenbeleuchtung');
+  assert.equal(home.settings.secondary_link,'/collections/all');
+  assert.equal(home.blocks.cat_seed.settings.collection,'anzucht-aussaat');
+  assert.equal(home.blocks.prod_alocasia.settings.product,'leafer-alocasia-mix');
+  assert.equal(home.blocks.cat_plants.disabled,undefined);
+  const source=fs.readFileSync('sections/leaf-conversion-home.liquid','utf8');
+  assert.ok(source.indexOf('LeafConversionTitle-')<source.indexOf('leaf-conversion__categories'));
+  assert.ok(source.indexOf('id="HomeProducts-')<source.indexOf('<nav class="leaf-conversion__service"'));
+  assert.ok(source.indexOf('<nav class="leaf-conversion__service"')<source.indexOf("render 'leaf-shared-advisor'"));
+  assert.ok(source.indexOf("render 'leaf-shared-advisor'")<source.indexOf('aria-labelledby="LeafHomeGuide-'));
+  assert.match(source,/pages\/venso-pflanzenlampen-kaufberatung/);
+  assert.match(source,/pages\/nature-explorer/);
+  assert.match(source,/data-home-variant/);
+ });

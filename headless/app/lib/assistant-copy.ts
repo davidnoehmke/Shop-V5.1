@@ -12,7 +12,9 @@ export const ASSISTANT_COPY = {
     links: 'Passende Inhalte', message: 'Nachricht an LEAF',
     placeholder: 'z. B. „Finde den Artikel über braune Flecken“',
     startVoice: 'Mit LEAF sprechen', stopVoice: 'Sprachmodus stoppen', send: 'Senden',
-    privacy: 'Ohne Login nutzbar. LEAF ist ein KI-Assistent und kein Mensch.',
+    navigationDone: 'Die Seite ist geöffnet.', navigationFailed: 'Ich konnte die Seite nicht öffnen.',
+    newConversation: 'Neues Gespräch', cancelText: 'Anfrage abbrechen', enablePlayback: 'Ton einschalten',
+    privacy: 'LEAF ist ein KI-Assistent. Das Mikrofon startet erst auf Klick und stoppt, wenn du den Tab verlässt oder LEAF schließt. In diesem Tab bleibt dein Gespräch bis zum Neuladen oder bis zu einem neuen Gespräch erhalten.',
     retry: 'Das hat gerade nicht funktioniert. Versuch es bitte noch einmal.',
     statuses: {
       thinking: 'LEAF denkt …', listening: 'Ich höre zu …', speaking: 'LEAF spricht …',
@@ -20,7 +22,15 @@ export const ASSISTANT_COPY = {
       unsupported: 'Dieser Browser unterstützt den Realtime-Sprachmodus nicht.',
       connecting: 'Sprachmodus wird verbunden …', playbackBlocked: 'Audiowiedergabe blockiert',
       eventFailed: 'Sprachereignis konnte nicht verarbeitet werden.',
-      connectionFailed: 'Sprachmodus konnte nicht gestartet werden.',
+      connectionFailed: 'Sprachverbindung fehlgeschlagen. Du kannst es erneut versuchen oder schreiben.',
+      micPermission: 'Mikrofon nicht erlaubt. Gib es in den Website-Einstellungen frei oder nutze den Textchat.',
+      micMissing: 'Kein Mikrofon verfügbar. Schließe eines an oder nutze den Textchat.',
+      micBusy: 'Das Mikrofon ist gerade nicht nutzbar. Prüfe, ob eine andere App es verwendet.',
+      voiceTimeout: 'Die Sprachverbindung antwortet nicht. Versuche es erneut oder schreibe.',
+      textSlow: 'LEAF sucht noch nach einer passenden Antwort. Du kannst die Anfrage abbrechen.',
+      textTimeout: 'Der Antwortdienst braucht zu lange. Deine Frage steht wieder im Eingabefeld.',
+      textCancelled: 'Anfrage abgebrochen. Deine Frage bleibt im Eingabefeld.',
+      textFailed: 'Der Antwortdienst ist gerade nicht erreichbar. Deine Frage bleibt im Eingabefeld.',
     },
   },
   en: {
@@ -36,7 +46,9 @@ export const ASSISTANT_COPY = {
     links: 'Related content', message: 'Message LEAF',
     placeholder: 'For example, “Find the article about brown spots”',
     startVoice: 'Talk to LEAF', stopVoice: 'Stop voice mode', send: 'Send',
-    privacy: 'No login required. LEAF is an AI assistant, not a person.',
+    navigationDone: 'The page is open.', navigationFailed: 'I could not open that page.',
+    newConversation: 'New conversation', cancelText: 'Cancel request', enablePlayback: 'Enable audio',
+    privacy: 'LEAF is an AI assistant. The microphone turns on only when you start voice and stops when you leave this tab or close LEAF. The conversation stays in this tab until you reload or start a new one.',
     retry: 'That did not work just now. Please try again.',
     statuses: {
       thinking: 'LEAF is thinking …', listening: 'I am listening …', speaking: 'LEAF is speaking …',
@@ -44,9 +56,18 @@ export const ASSISTANT_COPY = {
       unsupported: 'This browser does not support realtime voice mode.',
       connecting: 'Connecting voice mode …', playbackBlocked: 'Audio playback blocked',
       eventFailed: 'The voice event could not be processed.',
-      connectionFailed: 'Voice mode could not be started.',
+      connectionFailed: 'Voice connection failed. Try again or use text chat.',
+      micPermission: 'Microphone access was not allowed. Enable it in site settings or use text chat.',
+      micMissing: 'No microphone is available. Connect one or use text chat.',
+      micBusy: 'The microphone is unavailable. Check whether another app is using it.',
+      voiceTimeout: 'The voice connection did not respond. Try again or use text chat.',
+      textSlow: 'LEAF is still looking for an answer. You can cancel the request.',
+      textTimeout: 'The assistant took too long to reply. Your question is back in the text box.',
+      textCancelled: 'Request cancelled. Your question is still in the text box.',
+      textFailed: 'The assistant is unavailable. Your question is still in the text box.',
     },
   },
 } as const;
 
 export type AssistantStatus = keyof typeof ASSISTANT_COPY.de.statuses;
+

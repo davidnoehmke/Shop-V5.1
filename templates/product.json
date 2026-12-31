@@ -50,20 +50,48 @@
     },
     "1793566691bdb4dc08": {
       "type": "apps",
+      "settings": {}
+    },
+    "1796293469ea1ab450": {
+      "type": "apps",
+      "settings": {}
+    },
+    "17981072283d7b5b79": {
+      "type": "apps",
       "blocks": {
-        "reputon_reviews_rate_us_widget_block_UEnwD6": {
-          "type": "shopify://apps/reputon-reviews/blocks/rate-us-widget-block/5ae2d5d1-9c77-4a27-aaa7-dea75a671f2a",
-          "settings": {
-            "widget-title": "",
-            "description": "",
-            "labelTerrible": "",
-            "labelExcellent": "",
-            "positiveRating": "4"
-          }
+        "trustify_reviews_app_stars_block_mRbVAt": {
+          "type": "shopify://apps/trustify-reviews/blocks/app-stars-block/60d505af-e468-47cf-a184-a06ccd6703ac",
+          "settings": {}
         }
       },
       "block_order": [
-        "reputon_reviews_rate_us_widget_block_UEnwD6"
+        "trustify_reviews_app_stars_block_mRbVAt"
+      ],
+      "settings": {}
+    },
+    "1798107672b0052826": {
+      "type": "apps",
+      "blocks": {
+        "trustify_reviews_app_product_block_PTx8Gz": {
+          "type": "shopify://apps/trustify-reviews/blocks/app-product-block/60d505af-e468-47cf-a184-a06ccd6703ac",
+          "settings": {}
+        }
+      },
+      "block_order": [
+        "trustify_reviews_app_product_block_PTx8Gz"
+      ],
+      "settings": {}
+    },
+    "1798206386aab90789": {
+      "type": "apps",
+      "blocks": {
+        "trustify_reviews_app_review_badge_block_g4D8x6": {
+          "type": "shopify://apps/trustify-reviews/blocks/app-review-badge-block/60d505af-e468-47cf-a184-a06ccd6703ac",
+          "settings": {}
+        }
+      },
+      "block_order": [
+        "trustify_reviews_app_review_badge_block_g4D8x6"
       ],
       "settings": {}
     }
@@ -71,12 +99,16 @@
   "order": [
     "breadcrumbs",
     "main",
+    "1798206386aab90789",
     "decision",
     "component_signature",
     "recipe",
     "seo_details",
     "cross_sell",
     "loox_reviews",
-    "1793566691bdb4dc08"
+    "1793566691bdb4dc08",
+    "1796293469ea1ab450",
+    "17981072283d7b5b79",
+    "1798107672b0052826"
   ]
 }

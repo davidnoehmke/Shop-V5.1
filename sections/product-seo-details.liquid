@@ -111,6 +111,7 @@
         {% render 'leaf-content-atoms', atoms: knowledge_atoms, mode: 'long', limit: 8 %}
       </div>
     {% endif %}
+    {% render 'leaf-plant-deep-profile', product: product, section_id: section.id %}
     {% if notice_field.value != blank %}<div class="product-seo-details__notice"><strong>{{ notice_label }}</strong> {% render 'leaf-metafield-value', field: notice_field %}</div>{% endif %}
     {% if show_full_description %}
       <details class="product-seo-details__description">

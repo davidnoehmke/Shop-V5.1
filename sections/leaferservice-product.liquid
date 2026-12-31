@@ -202,6 +202,7 @@
           <label class="ls-product__quantity">{{ 'product.quantity' | t }}<input type="number" name="quantity" value="1" min="1" inputmode="numeric"></label>
           <button class="ls-product__cta" type="submit" name="add" data-add-to-cart{% unless current_variant.available %} disabled{% endunless %}><span data-add-label>{% if current_variant.available %}{{ 'product.add_to_cart' | t }}{% else %}{{ 'product.availability.unavailable_short' | t }}{% endif %}</span></button>
         </div>
+        <div class="leaf-dynamic-checkout">{{ form | payment_button }}</div>
         <p class="ls-product__availability" data-availability aria-live="polite">{% if current_variant.available %}{{ 'product.availability.available' | t }}{% else %}{{ 'product.availability.unavailable' | t }}{% endif %}</p>
         <div class="ls-product__delivery-details">
           {% render 'leaf-shipping-notice', product: product %}
@@ -211,6 +212,7 @@
           <span>{{ 'product.trust.payment' | t }}</span>
           <span>{{ 'product.trust.support' | t }}</span>
         </div>
+        {% render 'leaf-payment-icons' %}
         {% endform %}
       </div>
 
@@ -241,7 +243,7 @@
   </div>
 
   <script type="application/json" data-variants>{{ product.variants | json }}</script>
-  <div class="ls-product__mobile-buy" data-mobile-buy hidden>
+  <div class="ls-product__mobile-buy" data-mobile-buy>
     <div><span data-mobile-title>{{ product.title | escape }}</span><strong data-mobile-price>{{ current_variant.price | money }}</strong></div>
     <button type="button" data-mobile-add{% unless current_variant.available %} disabled{% endunless %}>{{ 'product.add_to_cart' | t }}</button>
   </div>
@@ -310,6 +312,8 @@
 .ls-product__buy-trust span{min-height:44px;display:flex;align-items:center;padding:8px 10px;background:var(--ls-cream)}
 .ls-product__buy-trust span::before{content:'✓';margin-right:.35rem;color:var(--ls-accent);font-weight:900}
 .ls-product__mobile-buy{display:none}
+.ls-product .leaf-dynamic-checkout{margin-top:10px}
+.ls-product .leaf-payment-icons{margin-top:12px}
 .ls-product__description{border-top:1px solid var(--ls-line);margin-top:28px;padding-top:24px;line-height:1.7}
 .ls-product__details details{border-bottom:1px solid var(--ls-line);padding:16px 0}
 .ls-product__details summary{cursor:pointer;font-weight:700}
@@ -323,7 +327,7 @@
 {% endstyle %}
 
 <script>
-(()=>{const root=document.getElementById('LeaferserviceProduct-{{ section.id }}');if(!root||root.dataset.ready)return;root.dataset.ready='true';const form=root.querySelector('.ls-product__form'),data=root.querySelector('[data-variants]');if(!form||!data)return;const variants=JSON.parse(data.textContent),idInput=form.querySelector('[data-variant-id]'),price=root.querySelector('[data-price]'),button=root.querySelector('[data-add-to-cart]'),label=root.querySelector('[data-add-label]'),availability=root.querySelector('[data-availability]');const labels={invalid:{{ 'product.availability.invalid_combination' | t | json }},choose:{{ 'product.availability.choose_available' | t | json }},add:{{ 'product.add_to_cart' | t | json }},unavailable:{{ 'product.availability.unavailable_short' | t | json }},available:{{ 'product.availability.available' | t | json }},unavailableLong:{{ 'product.availability.unavailable' | t | json }}};const money=c=>new Intl.NumberFormat('{{ localization.language.iso_code | default: "de-DE" }}',{style:'currency',currency:'{{ cart.currency.iso_code | default: shop.currency }}'}).format(c/100);root.querySelectorAll('.ls-product__fact').forEach(detail=>{detail.addEventListener('toggle',()=>{if(!detail.open)return;root.querySelectorAll('.ls-product__fact[open]').forEach(other=>{if(other!==detail)other.open=false})})});const mobileBar=root.querySelector('[data-mobile-buy]'),mobilePrice=root.querySelector('[data-mobile-price]'),mobileAdd=root.querySelector('[data-mobile-add]');if(mobileAdd){mobileAdd.addEventListener('click',()=>button?.click())}if(mobileBar){const observer=new IntersectionObserver(entries=>{mobileBar.hidden=entries[0]?.isIntersecting??true},{threshold:.1});observer.observe(button)}function update(){const values=[...form.querySelectorAll('.ls-product__option')].map(group=>group.querySelector('input:checked')?.value);const variant=variants.find(v=>v.options.every((o,i)=>o===values[i]));if(!variant){button.disabled=true;if(mobileAdd)mobileAdd.disabled=true;label.textContent=labels.invalid;availability.textContent=labels.choose;return}idInput.value=variant.id;price.textContent=money(variant.price);if(mobilePrice)mobilePrice.textContent=money(variant.price);button.disabled=!variant.available;if(mobileAdd)mobileAdd.disabled=!variant.available;label.textContent=variant.available?labels.add:labels.unavailable;availability.textContent=variant.available?labels.available:labels.unavailableLong;const url=new URL(window.location.href);url.searchParams.set('variant',variant.id);history.replaceState({},'',url)}form.addEventListener('change',e=>{if(e.target.matches('input[type="radio"]'))update()});document.addEventListener('shopify:section:load',e=>{if(e.target.contains(root))root.dataset.ready=''})})();
+(()=>{const root=document.getElementById('LeaferserviceProduct-{{ section.id }}');if(!root||root.dataset.ready)return;root.dataset.ready='true';const form=root.querySelector('.ls-product__form'),data=root.querySelector('[data-variants]');if(!form||!data)return;const variants=JSON.parse(data.textContent),idInput=form.querySelector('[data-variant-id]'),price=root.querySelector('[data-price]'),button=root.querySelector('[data-add-to-cart]'),label=root.querySelector('[data-add-label]'),availability=root.querySelector('[data-availability]');const labels={invalid:{{ 'product.availability.invalid_combination' | t | json }},choose:{{ 'product.availability.choose_available' | t | json }},add:{{ 'product.add_to_cart' | t | json }},unavailable:{{ 'product.availability.unavailable_short' | t | json }},available:{{ 'product.availability.available' | t | json }},unavailableLong:{{ 'product.availability.unavailable' | t | json }}};const money=c=>new Intl.NumberFormat('{{ localization.language.iso_code | default: "de-DE" }}',{style:'currency',currency:'{{ cart.currency.iso_code | default: shop.currency }}'}).format(c/100);root.querySelectorAll('.ls-product__fact').forEach(detail=>{detail.addEventListener('toggle',()=>{if(!detail.open)return;root.querySelectorAll('.ls-product__fact[open]').forEach(other=>{if(other!==detail)other.open=false})})});const mobileBar=root.querySelector('[data-mobile-buy]'),mobilePrice=root.querySelector('[data-mobile-price]'),mobileAdd=root.querySelector('[data-mobile-add]');if(mobileAdd){mobileAdd.addEventListener('click',()=>button?.click())}function update(){const values=[...form.querySelectorAll('.ls-product__option')].map(group=>group.querySelector('input:checked')?.value);const variant=variants.find(v=>v.options.every((o,i)=>o===values[i]));if(!variant){button.disabled=true;if(mobileAdd)mobileAdd.disabled=true;label.textContent=labels.invalid;availability.textContent=labels.choose;return}idInput.value=variant.id;price.textContent=money(variant.price);if(mobilePrice)mobilePrice.textContent=money(variant.price);button.disabled=!variant.available;if(mobileAdd)mobileAdd.disabled=!variant.available;label.textContent=variant.available?labels.add:labels.unavailable;availability.textContent=variant.available?labels.available:labels.unavailableLong;const url=new URL(window.location.href);url.searchParams.set('variant',variant.id);history.replaceState({},'',url)}form.addEventListener('change',e=>{if(e.target.matches('input[type="radio"]'))update()});document.addEventListener('shopify:section:load',e=>{if(e.target.contains(root))root.dataset.ready=''})})();
 </script>
 
 {% schema %}

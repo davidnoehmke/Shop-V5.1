@@ -9,6 +9,7 @@ const migrationDir = new URL('supabase/migrations/', root);
 const migrations = readdirSync(migrationDir).filter(p => p.endsWith('.sql')).sort()
   .map(path => ({ path, sql: readFileSync(new URL(path, migrationDir), 'utf8') }));
 const correction = migrations.find(m => m.path.endsWith('_explicit_data_api_grants.sql'));
+const productPublicationGate = migrations.find(m => m.path.endsWith('_gate_storefront_product_content_by_shopify_publication.sql'));
 const tables = {
   'public.content_approval_queue': ['SELECT', 'INSERT', 'UPDATE', 'DELETE'],
   'public.knowledge_entities': ['SELECT', 'INSERT', 'UPDATE', 'DELETE'],
@@ -39,7 +40,22 @@ const additionalTables = {
   // 20261126010126_add_leaf_grow_calendar_crops.sql and
   // 20261126012102_restrict_grow_calendar_public_privileges.sql: public SELECT
   // behind RLS; preserve existing service_role ACLs without adding new grants.
-  'public.grow_calendar_crops': { rls: true, anon: ['SELECT'], authenticated: ['SELECT'] }
+  // The explorer projections run with the caller's permissions on their RLS tables.
+  'public.ecosystem_public_regions': { rls: false, anon: ['SELECT'], authenticated: ['SELECT'] },
+  'public.ecosystem_public_hotspots': { rls: false, anon: ['SELECT'], authenticated: ['SELECT'] },
+  'public.grow_calendar_crops': { rls: true, anon: ['SELECT'], authenticated: ['SELECT'] },
+  'public.nature_learning_releases': { rls: true, anon: ['SELECT'], authenticated: ['SELECT'], service_role: ['SELECT', 'INSERT', 'UPDATE', 'DELETE'] },
+  'public.nature_learning_sources': { rls: true, service_role: ['SELECT', 'INSERT', 'UPDATE', 'DELETE'] },
+  'public.nature_learning_items': { rls: true, service_role: ['SELECT', 'INSERT', 'UPDATE', 'DELETE'] },
+  'public.nature_learning_public_releases': { rls: false, anon: ['SELECT'], authenticated: ['SELECT'], service_role: ['SELECT'] },
+  // 20261224110000_plant_vision_analyses.sql: service-role only; reads scoped by
+  // session_token happen inside the plant-vision-analyzer Edge Function.
+  'public.plant_vision_analyses': { rls: true, service_role: ['SELECT', 'INSERT'] },
+  // 20261224193000_stripe_checkout_commerce.sql: Stripe orders stay in core.
+  // service_role writes; authenticated customers may read only their own rows.
+  'core.orders': { rls: true, authenticated: ['SELECT'], service_role: ['SELECT', 'INSERT', 'UPDATE'] },
+  'core.order_items': { rls: true, authenticated: ['SELECT'], service_role: ['SELECT', 'INSERT', 'UPDATE'] },
+  'core.stripe_webhook_events': { rls: true, service_role: ['SELECT', 'INSERT', 'UPDATE'] }
 };
 const functions = {
   'private.admin_panel_snapshot(text,integer)': ['anon', 'authenticated', 'service_role'],
@@ -51,7 +67,22 @@ const functions = {
   'public.trg_project_storefront_product_content()': [],
   'public.trg_project_collection_content()': [],
   'public.build_ingredient_info(jsonb)': ['service_role'],
-  'public.consume_storefront_assistant_rate_limit(text,integer,integer)': ['service_role']
+  'public.consume_storefront_assistant_rate_limit(text,integer,integer)': ['service_role'],
+  'public.plant_substrate_advisor_catalog()': ['service_role'],
+  'public.leaf_rack_prices_v1()': ['anon', 'authenticated', 'service_role'],
+  'public.guard_nature_learning_release()': [],
+  'public.guard_nature_learning_content()': [],
+  'public.build_nature_learning_snapshot(text,timestamp with time zone)': ['service_role'],
+  'public.publish_nature_learning_release(text)': ['service_role'],
+  'public.nature_learning_index()': ['anon', 'authenticated', 'service_role'],
+  'public.nature_learning_scenario_detail(text)': ['anon', 'authenticated', 'service_role'],
+  'core.touch_order_updated_at()': [],
+  'public.stripe_checkout_resolve_lines(jsonb)': ['service_role'],
+  'public.stripe_checkout_create_pending_order(jsonb,jsonb)': ['service_role'],
+  'public.stripe_checkout_attach_session(uuid,text)': ['service_role'],
+  'public.stripe_checkout_claim_webhook_event(text,text,jsonb)': ['service_role'],
+  'public.stripe_checkout_apply_session_event(text,text,text,text,text,text,text,jsonb,jsonb,integer)': ['service_role'],
+  'public.stripe_checkout_finish_webhook_event(text,text,text)': ['service_role']
 };
 
 // These are NOT a recovered production baseline. They allow permission DDL and
@@ -60,12 +91,42 @@ const fixtures = `
   create role anon; create role authenticated; create role service_role bypassrls;
   create schema private;
   create schema auth;
+  create schema core;
   create table auth.users(id uuid primary key);
+  create table core.products (
+    id uuid primary key, handle text, title text, status text
+  );
+  create table core.product_variants (
+    id uuid primary key, product_id uuid references core.products(id), sku text,
+    title text, price numeric, currency char(3) default 'EUR',
+    track_inventory boolean default false, status text
+  );
+  create table core.variant_inventory (
+    variant_id uuid, available_quantity numeric, reserved_quantity numeric, safety_stock numeric
+  );
+  create table core.media_assets (
+    product_id uuid, source_url text, role text, position integer, created_at timestamptz default now()
+  );
   grant usage on schema public to anon, authenticated, service_role;
+  grant usage on schema core to service_role;
   create table public.content_articles(id uuid primary key);
   create table public.collection_content(shopify_gid text primary key);
   create table public.product_readiness(product_gid text primary key);
   create table public.configurator_projects(id uuid primary key);
+  create table public.ecosystem_regions (
+    slug text primary key, title_de text, title_en text, biome text, center_lat float8, center_lon float8,
+    zoom_distance numeric, icon_key text, summary_de text, ecological_role_de text, source_citations jsonb, status text
+  );
+  create table public.ecosystem_hotspots (
+    slug text primary key, region_slug text, title_de text, latitude float8, longitude float8,
+    icon_key text, category text, teaser_de text, detail_de text, priority smallint, min_zoom numeric,
+    source_citations jsonb, related_paths jsonb, status text
+  );
+  alter table public.ecosystem_regions enable row level security;
+  alter table public.ecosystem_hotspots enable row level security;
+  create policy region_read on public.ecosystem_regions for select using (status = 'published');
+  create policy hotspot_read on public.ecosystem_hotspots for select using (status = 'published');
+  grant select on public.ecosystem_regions, public.ecosystem_hotspots to anon, authenticated;
   create table private.admin_bootstrap_config(id uuid primary key);
   set check_function_bodies = off;
 `;
@@ -81,6 +142,10 @@ async function replay({ legacy = false, omitCorrection = false } = {}) {
   `);
   try {
     for (const migration of migrations) {
+      // The exact applied publication migration intentionally aborts if its
+      // reviewed live population differs. Run it against a representative
+      // fixture explicitly below, not in this DDL-only partial replay.
+      if (migration === productPublicationGate) continue;
       if (migration === correction) {
         if (!omitCorrection) await db.exec(migration.sql);
         continue;
@@ -90,6 +155,7 @@ async function replay({ legacy = false, omitCorrection = false } = {}) {
         // updates, projection calls, cron or data seeds against test fixtures.
         if (/^create\s+(or\s+replace\s+)?(schema|table|view|function)\b/i.test(sql) ||
             /^alter table\s+\S+\s+enable row level security/i.test(sql) ||
+            /^alter table public\.ecosystem_(regions|hotspots) add column if not exists explorer_data/i.test(sql) ||
             /^(grant|revoke|alter default privileges)\b/i.test(sql)) {
           await db.exec(sql);
         }
@@ -109,6 +175,7 @@ test('SQL splitting keeps function bodies, quoted names and semicolons in string
 
 test('every created table/view/function requires an explicit reviewed permission contract', () => {
   const expected = new Set([...Object.keys(tables), ...Object.keys(additionalTables), 'public.knowledge_dynamic_answers',
+    'private.storefront_product_publications',
     ...Object.keys(functions).map(f => f.split('(')[0])]);
   const actual = new Set();
   for (const m of migrations) for (const sql of statements(m.sql)) {
@@ -160,8 +227,12 @@ test('strict defaults: all versioned resources have required grants and retain R
     for (const [fn, callers] of Object.entries(functions)) {
       for (const role of ['anon', 'authenticated', ...callers])
         assert.equal(await scalar(db, 'select has_function_privilege($1,$2,$3)', [role, fn, 'EXECUTE']), callers.includes(role), `${fn} ${role}`);
-      assert.equal(await scalar(db, 'select prosecdef from pg_proc where oid=$1::regprocedure', [fn]), fn.startsWith('private.admin_panel_snapshot'), `${fn} security mode`);
+      assert.equal(await scalar(db, 'select prosecdef from pg_proc where oid=$1::regprocedure', [fn]), fn.startsWith('private.admin_panel_snapshot') || fn === 'public.leaf_rack_prices_v1()', `${fn} security mode`);
     }
+    const rack = (await db.query("select proconfig, pronargs, provolatile from pg_proc where oid='public.leaf_rack_prices_v1()'::regprocedure")).rows[0];
+    assert.deepEqual(rack.proconfig, ['search_path=""']);
+    assert.equal(rack.pronargs, 0);
+    assert.equal(rack.provolatile, 's');
     // Actual backend SQL runs as the caller, never as the database owner.
     await db.exec('set role service_role');
     await db.query('select slug from public.content_atoms');
@@ -312,5 +383,123 @@ for (const legacy of [false, true]) test(`calendar ${legacy ? 'legacy' : 'strict
       await assert.rejects(insertCalendarRow(db, calendarRow(`invalid-${index}`, changes)), /check constraint/);
     await assert.rejects(db.exec("update public.grow_calendar_crops set is_published=true where slug='draft'"), /check constraint/);
     assert.equal(await scalar(db, "select count(*)::int from public.grow_calendar_crops where is_published"), 1);
+  } finally { await db.close(); }
+});
+
+
+test('the public explorer requires published, sourced parents and stations', async () => {
+  const db = await replay();
+  try {
+    await db.exec(`
+      insert into public.ecosystem_regions (slug,status,source_citations) values
+        ('live','published','[{}]'),('unverified','published','[]'),('draft','draft','[{}]');
+      insert into public.ecosystem_hotspots (slug,region_slug,status,source_citations) values
+        ('ok','live','published','[{}]'),('empty','live','published','[]'),('hidden','live','draft','[{}]'),
+        ('hidden-parent','draft','published','[{}]'),('unverified-parent','unverified','published','[{}]');
+      set role anon;
+    `);
+    assert.deepEqual((await db.query('select slug from public.ecosystem_public_regions')).rows, [{slug: 'live'}]);
+    assert.deepEqual((await db.query('select slug from public.ecosystem_public_hotspots')).rows, [{slug: 'ok'}]);
+  } finally { await db.close(); }
+});
+
+test('table-management hardening preserves application grants, RLS and future defaults', async () => {
+  const migration = migrations.find(m => m.path === '20261223110840_restrict_public_table_admin_privileges.sql');
+  assert.ok(migration, 'Missing the applied security migration');
+  const db = new PGlite();
+  try {
+    await db.exec(`
+      create role anon; create role authenticated; create role service_role bypassrls;
+      grant usage on schema public to anon, authenticated, service_role;
+      alter default privileges for role postgres in schema public grant all on tables to anon, authenticated, service_role;
+      create table public.fixture_catalogue (id int primary key, published boolean not null);
+      create table public.fixture_projects (id int primary key, owner_id text not null);
+      alter table public.fixture_catalogue enable row level security;
+      alter table public.fixture_projects enable row level security;
+      create policy fixture_published on public.fixture_catalogue for select to anon, authenticated using (published);
+      create policy fixture_owner on public.fixture_projects for all to authenticated
+        using (owner_id = current_setting('request.jwt.claim.sub', true))
+        with check (owner_id = current_setting('request.jwt.claim.sub', true));
+      revoke insert, update, delete on public.fixture_catalogue from anon, authenticated;
+      revoke select, insert, update, delete on public.fixture_projects from anon;
+      insert into public.fixture_catalogue values (1,true),(2,false);
+      insert into public.fixture_projects values (1,'owner-a'),(2,'owner-b');
+    `);
+    const dml = ['SELECT', 'INSERT', 'UPDATE', 'DELETE'];
+    const administrative = ['TRUNCATE', 'REFERENCES', 'TRIGGER'];
+    if (Number(await scalar(db, "select current_setting('server_version_num')")) >= 170000) administrative.push('MAINTAIN');
+    const roles = ['anon', 'authenticated', 'service_role'];
+    const names = ['public.fixture_catalogue', 'public.fixture_projects'];
+    const signature = async (privileges) => {
+      const result = [];
+      for (const role of roles) for (const name of names) for (const p of privileges)
+        result.push(await scalar(db, 'select has_table_privilege($1,$2,$3)', [role,name,p]));
+      return result;
+    };
+    const before = await signature(dml);
+    assert.ok((await signature(administrative)).every(Boolean), 'legacy grant fixture is effective');
+    await db.exec(migration.sql);
+    await db.exec(migration.sql); // idempotent on a previously hardened database
+    assert.deepEqual(await signature(dml), before);
+    await db.exec('create table public.fixture_future (id int primary key);');
+    for (const name of [...names, 'public.fixture_future']) for (const role of roles) for (const p of administrative)
+      assert.equal(await scalar(db, 'select has_table_privilege($1,$2,$3)', [role,name,p]), role === 'service_role', `${role} ${name} ${p}`);
+    for (const name of names)
+      assert.equal(await scalar(db, 'select relrowsecurity from pg_class where oid=$1::regclass', [name]), true);
+    await db.exec('set role anon');
+    assert.deepEqual((await db.query('select id from public.fixture_catalogue')).rows, [{ id: 1 }]);
+    await assert.rejects(db.exec('truncate public.fixture_catalogue'), /permission denied/);
+    await assert.rejects(db.query('select id from public.fixture_projects'), /permission denied/);
+    await db.exec("reset role; set role authenticated; select set_config('request.jwt.claim.sub','owner-a',false)");
+    assert.deepEqual((await db.query('select id from public.fixture_projects')).rows, [{ id: 1 }]);
+    await assert.rejects(db.exec("insert into public.fixture_projects values(3,'owner-b')"), /row-level security/);
+    await db.exec("select set_config('request.jwt.claim.sub','owner-b',false)");
+    assert.deepEqual((await db.query('select id from public.fixture_projects')).rows, [{ id: 2 }]);
+    await db.exec('reset role; set role service_role');
+    assert.equal(await scalar(db, 'select count(*)::int from public.fixture_projects'), 2);
+  } finally { await db.close(); }
+});
+
+test('public product profile policy uses verified publication membership, not public schema access', async () => {
+  assert.ok(productPublicationGate);
+  const verified = [...productPublicationGate.sql.matchAll(/\('gid:\/\/shopify\/Product\/(\d+)'\)/g)]
+    .map(match => `gid://shopify/Product/${match[1]}`);
+  assert.equal(verified.length, 198);
+  assert.equal(new Set(verified).size, verified.length);
+  const hidden = Array.from({length: 36}, (_, i) => `synthetic-hidden-${i}`);
+  const db = new PGlite();
+  try {
+    await db.exec(`
+      create role anon; create role authenticated; create role service_role bypassrls;
+      create schema private;
+      grant usage on schema public to anon, authenticated, service_role;
+      grant usage on schema private to service_role;
+      create table public.storefront_product_content(product_gid text primary key);
+      alter table public.storefront_product_content enable row level security;
+      grant select on public.storefront_product_content to anon, authenticated, service_role;
+      create policy "public read storefront product content" on public.storefront_product_content
+        for select to anon, authenticated using (true);
+    `);
+    for (const gid of [...verified, ...hidden])
+      await db.query('insert into public.storefront_product_content(product_gid) values($1)', [gid]);
+    await db.exec(productPublicationGate.sql);
+    for (const role of ['anon', 'authenticated']) {
+      await db.exec(`set role ${role}`);
+      assert.equal(await scalar(db, 'select count(*)::int from public.storefront_product_content'), 198);
+      assert.equal(await scalar(db, "select count(*)::int from public.storefront_product_content where product_gid like 'synthetic-%'"), 0);
+      await assert.rejects(db.query('select product_gid from private.storefront_product_publications'), /permission denied/);
+      await assert.rejects(db.query("insert into public.storefront_product_content values ('unauthorized')"), /permission denied/);
+      await db.exec('reset role');
+    }
+    await db.exec("insert into public.storefront_product_content(product_gid) values ('synthetic-future')");
+    await db.exec('set role service_role');
+    assert.equal(await scalar(db, 'select count(*)::int from public.storefront_product_content'), 235);
+    // Future publication and withdrawal are trusted backend operations.
+    await db.query('insert into private.storefront_product_publications(product_gid) values($1)', ['synthetic-future']);
+    await db.query('delete from private.storefront_product_publications where product_gid=$1', [verified[0]]);
+    await db.exec('reset role; set role anon');
+    assert.equal(await scalar(db, "select count(*)::int from public.storefront_product_content where product_gid='synthetic-future'"), 1);
+    assert.equal(await scalar(db, 'select count(*)::int from public.storefront_product_content where product_gid=$1', [verified[0]]), 0);
+    await db.exec('reset role');
   } finally { await db.close(); }
 });

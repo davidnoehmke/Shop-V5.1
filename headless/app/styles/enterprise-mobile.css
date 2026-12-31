@@ -1,6 +1,7 @@
 /* LEAF enterprise mobile journeys: progressive, HTML-first and accessible */
 .leaf-mobile-shortcuts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:18px clamp(16px,4vw,48px);max-width:1440px;margin:auto}
 .leaf-mobile-shortcuts a{display:flex;align-items:center;justify-content:space-between;min-height:58px;padding:14px 18px;border:1px solid var(--leaf-line);background:var(--leaf-cream);color:var(--leaf-ink);border-radius:18px;text-decoration:none;font-weight:650;transition:transform .25s ease,background-color .25s ease,box-shadow .25s ease}
+.leaf-mobile-shortcuts a:hover{transform:translateY(-3px);box-shadow:0 12px 32px color-mix(in srgb, var(--leaf-olive) 10%, transparent);background:var(--leaf-surface-sage)}
 .leaf-mobile-shortcuts a:hover{transform:translateY(-3px);box-shadow:0 12px 32px var(--leaf-shadow);background:var(--leaf-surface-sage)}
 .leaf-mobile-shortcuts a:focus-visible{outline:3px solid var(--leaf-ink);outline-offset:3px}
 @media(max-width:800px){
@@ -117,6 +118,7 @@
 .leaf-studio-gateway p{max-width:760px;line-height:1.55}
 .leaf-studio-gateway__links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px}
 .leaf-studio-gateway__links a{display:flex;flex-direction:column;justify-content:space-between;gap:20px;min-height:132px;padding:20px;border:1px solid var(--leaf-line);background:var(--leaf-cream);color:var(--leaf-ink);border-radius:18px;text-decoration:none;transition:transform .25s ease,box-shadow .25s ease}
+.leaf-studio-gateway__links a:hover{transform:translateY(-3px);box-shadow:0 14px 28px color-mix(in srgb, var(--leaf-olive) 9%, transparent)}
 .leaf-studio-gateway__links a:hover{transform:translateY(-3px);box-shadow:0 14px 28px var(--leaf-shadow)}
 .leaf-studio-gateway__links a:focus-visible{outline:3px solid var(--leaf-ink);outline-offset:3px}
 .leaf-studio-gateway__links strong{font-size:1.04rem;line-height:1.2}
@@ -126,6 +128,9 @@
 
 /* Visual comparison encodes only verified quantitative catalog values. */
 .leaf-compare__numeric{display:flex;flex-direction:column;gap:8px;min-width:0}
+.leaf-compare__numeric meter{width:100%;height:14px;accent-color:var(--leaf-olive)}
+.leaf-compare__numeric meter::-webkit-meter-bar{background:var(--leaf-surface-sage);border:0;border-radius:100px}
+.leaf-compare__numeric meter::-webkit-meter-optimum-value{background:var(--leaf-olive);border-radius:100px}
 .leaf-compare__numeric meter{width:100%;height:14px;accent-color:var(--leaf-ink)}
 .leaf-compare__numeric meter::-webkit-meter-bar{background:var(--leaf-line);border:0;border-radius:100px}
 .leaf-compare__numeric meter::-webkit-meter-optimum-value{background:var(--leaf-ink);border-radius:100px}
@@ -165,6 +170,7 @@
 
 /* Commerce-first images and short benefit summary, no fake photography or badges. */
 .product-item{display:flex;flex-direction:column;align-items:stretch;gap:8px;min-width:0;padding:12px;border:1px solid var(--leaf-line);border-radius:17px;background:var(--leaf-cream);text-decoration:none;color:var(--leaf-ink);transition:transform .25s ease,box-shadow .25s ease}
+.product-item:hover{transform:translateY(-3px);box-shadow:0 12px 28px color-mix(in srgb, var(--leaf-olive) 9%, transparent)}
 .product-item:hover{transform:translateY(-3px);box-shadow:0 12px 28px var(--leaf-shadow)}
 .product-item:focus-visible{outline:3px solid var(--leaf-ink);outline-offset:3px}
 .product-item__media{width:100%;aspect-ratio:1/1;display:grid;place-items:center;border-radius:12px;overflow:hidden;background:var(--leaf-surface-sage)}
@@ -180,6 +186,10 @@
 @media(max-width:720px){.product-item{padding:8px;border-radius:13px}.product-item__media{border-radius:10px}.product-item h4{font-size:.89rem}.product-image{border-radius:14px}}
 @media(prefers-reduced-motion:reduce){.product-item{transition:none}.product-item:hover{transform:none}}
 
+/* Direct scene manipulation has an equivalent keyboard and touch control. */
+.leaf-room__settings select,.leaf-room__settings button{min-height:44px;padding:.65rem;border:1px solid var(--leaf-control-border);border-radius:.6rem;font:inherit;color:var(--leaf-ink);background:var(--leaf-cream);width:100%}
+.leaf-room__move-controls{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;width:100%}
+.leaf-room__stage canvas:focus-visible{outline:3px solid var(--leaf-olive);outline-offset:-4px}
 /* Keep the shell within the viewport, including long merchant menu labels. */
 .header-brand { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
 .header-ctas { flex: 0 0 auto; }

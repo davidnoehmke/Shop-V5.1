@@ -73,3 +73,54 @@ test('home queries preserve commerce with server-only data loading in both route
   assert.match(de, /locale="de"/);
   assert.match(en, /locale="en"/);
 });
+
+test('LED highlights follow the hero in both languages and retain the substrate special', () => {
+  for (const route of ['app/routes/_index.tsx', 'app/routes/en._index.tsx']) {
+    const source = read(route);
+    assert.match(source, /home-sunlite-xl\.webp/);
+    assert.match(source, /<HomeLightingHighlights[^>]*products=\{lightingProducts\}/);
+    assert.ok(source.indexOf('<HomeLightingHighlights') < source.indexOf('<section className="leaf-home-substrate"'));
+    assert.doesNotMatch(source, /collections\/pflanzenbeleuchtung/);
+    assert.match(source, /products\/leafer-substrat-konfigurator/);
+    const description = source.match(/name: 'description', content: '([^']+)'/)?.[1];
+    assert.ok(description && description.length >= 110 && description.length <= 165 && description.endsWith('.'));
+  }
+  const server = read('app/lib/entry-home.server.ts');
+  for (const handle of ['venso-sunlite-xl-25w-led-pflanzenlampe', 'venso-grow-light-flexia-12w-pflanzenlampe-mit-klemme', 'sansi-br30-36w-led-pflanzenlampe-e27-vollspektrum']) assert.ok(server.includes(handle));
+  assert.match(server, /lighting highlights unavailable/);
+});
+
+test('home shopping links reach the localized VENSO product shelves without replacing the broad comparison', () => {
+  const de = read('app/routes/_index.tsx');
+  const en = read('app/routes/en._index.tsx');
+  const highlights = read('app/components/HomeLightingHighlights.tsx');
+  const deBrand = read('app/routes/marken.venso.tsx');
+  const enBrand = read('app/routes/en.brands.venso.tsx');
+  assert.match(de, /to="\/marken\/venso" prefetch="intent">VENSO-Pflanzenlampen entdecken/);
+  assert.match(de, /to="\/marken\/venso" prefetch="intent">VENSO-Pflanzenlampen <span/);
+  assert.match(en, /to="\/en\/brands\/venso" prefetch="intent">Explore VENSO grow lights/);
+  assert.match(highlights, /to=\{de \? '\/marken\/venso' : '\/en\/brands\/venso'\}/);
+  assert.match(highlights, /VENSO-Sortiment ansehen/);
+  assert.match(highlights, /View the VENSO range/);
+  assert.doesNotMatch(highlights + deBrand, /collections\/pflanzenbeleuchtung/);
+  assert.match(deBrand, /to=\{\x60\/products\/\$\{product\.handle\}\x60\}/);
+  assert.match(enBrand, /to=\{\x60\/en\/products\/\$\{product\.handle\}\x60\}/);
+  assert.match(de + deBrand, /to="\/pflanzenlicht-vergleich"/);
+  assert.match(en, /to="\/en\/pflanzenlicht-vergleich"/);
+  assert.match(highlights, /sansi-br30-36w-led-pflanzenlampe-e27-vollspektrum/);
+});
+
+test('shopping home renders once and includes the entry gateway without duplicating the H1 or main landmark', () => {
+  for (const [file, locale] of [['app/routes/_index.tsx', 'de'], ['app/routes/en._index.tsx', 'en']]) {
+    const source = read(file);
+    assert.equal((source.match(/useLoaderData<typeof loader>\(\)/g) || []).length, 1);
+    assert.doesNotMatch(source, /return <LeafEntryGateway|ÖPNV|<main\b/);
+    assert.match(source, /import \{LeafEntryGateway\}/);
+    assert.match(source, new RegExp('<LeafEntryGateway locale="' + locale + '" stories=\\{stories\\} embedded'));
+    assert.ok(source.indexOf('<HomeLightingHighlights') < source.indexOf('<LeafEntryGateway'));
+    assert.equal((source.match(/<h1 /g) || []).length, 1);
+  }
+  assert.match(component, /\{!embedded && <section className="leaf-entry__hero"/);
+  assert.equal(ENTRY_INTENTS.de.find((item) => item.id === 'light').alternative.href, '/marken/venso');
+  assert.equal(ENTRY_INTENTS.en.find((item) => item.id === 'light').alternative.href, '/en/brands/venso');
+});
