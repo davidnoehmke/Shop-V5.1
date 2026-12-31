@@ -793,3 +793,241 @@ test('completed controlled turn records one utterance and keeps named lookup con
   await instance.completeRealtimeTurn('old','Öffne die falsche Seite',1);
   assert.equal(instance.realtimeNavigationTarget,'sunlite xl');
 });
+
+test('long browser speech is chunked, only the last chunk resumes listening, and a lost onend is recovered', async () => {
+  const spoken = [];
+  const { instance, window, timers } = assistant();
+  window.speechSynthesis.speak = value => { spoken.push(value); window.lastSpeech = value; };
+  let resumes = 0;
+  instance.resumeVoice = () => { resumes++; };
+  instance.voiceMode = true; instance.voiceFallback = true;
+  const long = Array.from({length: 8}, (_, i) => 'Satz Nummer ' + i + ' erklärt geduldig, wie viel Licht eine Monstera am Fenster wirklich braucht.').join(' ');
+  instance.speak(long, true);
+  assert.ok(spoken.length > 1, 'long answers are split');
+  assert.ok(spoken.every(item => item.text.length <= 220 && item.rate === .78));
+  assert.equal(spoken.slice(0, -1).some(item => item.onend), false);
+  assert.equal(instance.voiceSpeaking, true);
+  // Chromium drops onend: the watchdog restores listening exactly once.
+  timers.get(instance.voiceSpeechWatchdog)();
+  assert.equal(instance.voiceSpeaking, false);
+  timers.get(instance.voiceRestartTimer)();
+  assert.equal(resumes, 1);
+  // A late onend after recovery must not schedule a second restart.
+  const restart = instance.voiceRestartTimer;
+  spoken.at(-1).onend();
+  assert.equal(instance.voiceRestartTimer, restart);
+  // An "interrupted" error from our own cancel never ends the session.
+  instance.speak('Kurz.', true);
+  window.lastSpeech.onerror({error: 'interrupted'});
+  assert.equal(instance.voiceMode, true);
+});
+
+test('interrupting a pending browser voice request really aborts the fetch and shows no error', async () => {
+  let signal;
+  const element = () => ({ append() {}, remove() {}, className: '', textContent: '' });
+  const { instance } = assistant({
+    document: { createElement: element },
+    fetch: (_url, options) => { signal = options.signal; return new Promise((_resolve, reject) => signal.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')))); }
+  });
+  const messages = [];
+  instance.appendMessage = (role, text) => messages.push([role, text]);
+  instance.endpoint = '/assistant';
+  instance.input = { value: 'Wie gieße ich Bims?', focus() {} };
+  instance.submit = { disabled: false };
+  instance.log = { append() {}, scrollTop: 0, scrollHeight: 0 };
+  instance.learningRef = () => null;
+  instance.voiceMode = true; instance.voiceFallback = true;
+  instance.resumeVoice = () => {};
+  const pending = instance.send(null, true);
+  assert.equal(signal.aborted, false);
+  instance.interruptVoice();
+  assert.equal(signal.aborted, true);
+  await pending;
+  assert.equal(instance.voiceMode, true);
+  assert.deepEqual(messages.map(([role]) => role), ['user']);
+  assert.equal(instance.submit.disabled, false);
+});
+
+test('browser recognition ignores its own abort and reports a denied microphone clearly', () => {
+  const handlers = {};
+  const { instance, window } = assistant();
+  window.SpeechRecognition = class { addEventListener(type, fn) { handlers[type] = fn; } abort() {} };
+  instance.voiceButton = { addEventListener() {}, classList: { toggle() {} }, setAttribute() {} };
+  instance.dataset.voiceMicDenied = 'Mikrofon verweigert';
+  instance.setupVoice();
+  instance.voiceMode = true;
+  handlers.error({ error: 'aborted' });
+  assert.equal(instance.voiceMode, true);
+  handlers.error({ error: 'not-allowed' });
+  assert.equal(instance.voiceMode, false);
+  assert.equal(instance.voiceStatus.textContent, 'Mikrofon verweigert');
+});
+
+test('browser listening stops after three idle minutes instead of restarting forever', () => {
+  const handlers = {};
+  const { instance, window, timers } = assistant();
+  window.SpeechRecognition = class { addEventListener(type, fn) { handlers[type] = fn; } abort() {} };
+  instance.voiceButton = { addEventListener() {}, classList: { toggle() {} }, setAttribute() {} };
+  instance.dataset.voicePaused = 'Pausiert';
+  instance.setupVoice();
+  instance.voiceMode = true; instance.voiceSubmitted = false;
+  instance.voiceLastActivity = Date.now();
+  handlers.end();
+  assert.ok(timers.has(instance.voiceRestartTimer));
+  instance.voiceLastActivity = Date.now() - 181000;
+  handlers.end();
+  assert.equal(instance.voiceMode, false);
+  assert.equal(instance.voiceStatus.textContent, 'Pausiert');
+});
+
+test('denied microphone permission during realtime start does not fall into a doomed browser fallback', async () => {
+  const { instance } = assistant({ navigator: { mediaDevices: { getUserMedia: async () => { throw new DOMException('denied', 'NotAllowedError'); } } } });
+  instance.realtimeSupported = true;
+  instance.recognition = { abort() {}, start() { throw new Error('must not start'); } };
+  instance.isConnected = true;
+  instance.dataset.voiceMicDenied = 'Mikrofon verweigert';
+  instance.pauseLearningPlayback = () => {};
+  await instance.startVoice();
+  assert.equal(instance.voiceMode, false);
+  assert.equal(instance.voiceFallback, false);
+  assert.equal(instance.voiceStatus.textContent, 'Mikrofon verweigert');
+});
+
+test('grow calendar and Blumat irrigation open by voice in German and English; questions stay advice', async () => {
+  const origin = 'https://leaferservice.com';
+  const requests = [];
+  const {instance} = assistant({
+    URL,
+    location: {origin, pathname: '/'},
+    fetch: async (href, options) => { requests.push({href, method: options.method}); return {ok: true, url: href}; },
+  });
+  const calendar = '/pages/aussaatkalender';
+  const irrigation = '/collections/blumat-bewasserung-zubehor';
+  for (const phrase of ['Öffne den Aussaatkalender', 'Öffne den Aussaat-Kalender', 'Zeig mir den Pflanzkalender', 'Geh zum Gartenkalender', 'Öffne den Grow-Kalender bitte', 'Open the grow calendar', 'Show me the planting calendar', 'Go to the sowing calendar']) {
+    assert.equal(instance.matchVoiceCommand(phrase)?.destination, calendar, phrase);
+  }
+  for (const phrase of ['Öffne Blumat', 'Zeig mir die Blumat Bewässerung', 'Öffne das Bewässerungssystem', 'Öffne die Tropfbewässerung', 'Open Blumat irrigation', 'Show me the watering system', 'Open drip irrigation']) {
+    assert.equal(instance.matchVoiceCommand(phrase)?.destination, irrigation, phrase);
+  }
+  for (const [locale, phrase, path] of [['de', 'Öffne den Aussaatkalender', calendar], ['en', 'Open the grow calendar', '/en' + calendar], ['de', 'Öffne die Blumat Bewässerung', irrigation], ['en', 'Open Blumat irrigation', '/en' + irrigation]]) {
+    instance.dataset.locale = locale;
+    const result = await instance.runVoiceCommand(instance.matchVoiceCommand(phrase));
+    assert.equal(result.ok, true);
+    assert.equal(result.navigation.pathname, path);
+    assert.deepEqual(requests.at(-1), {href: origin + path, method: 'HEAD'});
+  }
+  for (const question of ['Wie oft muss ich gießen?', 'Was ist ein Aussaatkalender?', 'Zeig mir wie Bewässerung funktioniert', 'How often should I water?']) {
+    assert.equal(instance.matchVoiceCommand(question), null, question);
+  }
+});
+
+test('"Aussaatkalender Tomate" opens the plant or month page from the published calendar snapshot, DE and EN', async () => {
+  const origin = 'https://leaferservice.com';
+  const rows = JSON.parse(fs.readFileSync('assets/leaf-grow-calendar-data.json', 'utf8'));
+  const requests = [];
+  const {instance} = assistant({
+    URL,
+    location: {origin, pathname: '/'},
+    fetch: async (href, options) => {
+      requests.push({href, method: options?.method || 'GET'});
+      if (href === '/cdn/leaf-grow-calendar-data.json') return {ok: true, json: async () => rows};
+      return {ok: true, url: href};
+    },
+  });
+  instance.dataset.calendarData = '/cdn/leaf-grow-calendar-data.json';
+  // Before the snapshot loads an explicit calendar request opens the overview, never a guessed page.
+  assert.equal(instance.matchVoiceCommand('Aussaatkalender Tomate').destination, '/pages/aussaatkalender');
+  await instance.loadCalendarCrops();
+  assert.equal(requests.filter(r => r.href.endsWith('.json')).length, 1);
+  const cases = {
+    'Aussaatkalender Tomate': 'tomate', 'Aussaatkalender Tomaten': 'tomate', 'Öffne den Aussaatkalender für Basilikum': 'basilikum',
+    'Tomaten Aussaatkalender': 'tomate', 'Pflanzkalender Möhren': 'moehre', 'Aussaatkalender Karotten': 'moehre', 'Aussaatkalender Rote Bete': 'rote-bete',
+    'Tomato sowing calendar': 'tomate', 'Open the sowing calendar for strawberries': 'erdbeere', "Show me the calendar for lamb's lettuce": 'feldsalat',
+    'Aussaatkalender März': 'maerz', 'Grow calendar May': 'mai',
+  };
+  for (const [phrase, slug] of Object.entries(cases)) assert.equal(instance.matchVoiceCommand(phrase)?.destination, '/pages/aussaatkalender-' + slug, phrase);
+  assert.equal(instance.matchVoiceCommand('Aussaatkalender Banane').destination, '/pages/aussaatkalender');
+  assert.equal(instance.matchVoiceCommand('Öffne den Aussaatkalender').destination, '/pages/aussaatkalender');
+  for (const question of ['Was ist ein Aussaatkalender?', 'Wann säe ich Tomaten?', 'Wie funktioniert der Aussaatkalender', 'What is a sowing calendar?']) {
+    assert.equal(instance.matchVoiceCommand(question), null, question);
+  }
+  // The model navigation permit and the browser path share the same resolution.
+  assert.equal(instance.resolveNamedNavigation('aussaatkalender für tomaten'), '/pages/aussaatkalender-tomate');
+  instance.dataset.locale = 'en';
+  const result = await instance.runVoiceCommand(instance.matchVoiceCommand('Tomato sowing calendar'));
+  assert.equal(result.navigation.pathname, '/en/pages/aussaatkalender-tomate');
+  assert.deepEqual(requests.at(-1), {href: origin + '/en/pages/aussaatkalender-tomate', method: 'HEAD'});
+});
+
+test('seed starting, plant pots and the watering advisor open by voice in German and English', () => {
+  const {instance} = assistant();
+  const cases = {
+    'Öffne Anzucht': '/collections/anzucht-aussaat', 'Zeig mir die Anzucht und Aussaat': '/collections/anzucht-aussaat', 'Open seed starting': '/collections/anzucht-aussaat',
+    'Öffne die Pflanztöpfe': '/collections/pflanzgefasse', 'Zeig mir Blumentöpfe': '/collections/pflanzgefasse', 'Open planters': '/collections/pflanzgefasse', 'Show me the flower pots': '/collections/pflanzgefasse',
+    'Öffne den Bewässerungsberater': '/pages/richtige-bewaesserung-finden', 'Open the watering advisor': '/pages/richtige-bewaesserung-finden',
+    'Öffne die Bewässerung': '/collections/blumat-bewasserung-zubehor',
+  };
+  for (const [phrase, path] of Object.entries(cases)) assert.equal(instance.matchVoiceCommand(phrase)?.destination, path, phrase);
+  assert.equal(instance.matchVoiceCommand('Wie ziehe ich Tomaten an?'), null);
+});
+
+test('pause keeps the sentence cursor, holds the microphone closed, and resume restarts the current sentence', () => {
+  const spoken = []; let cancels = 0;
+  const { instance, window, timers } = assistant();
+  window.speechSynthesis.speak = value => { spoken.push(value); };
+  window.speechSynthesis.cancel = () => { cancels++; };
+  const button = { hidden: true, textContent: '', attrs: {}, setAttribute(k, v) { this.attrs[k] = v; } };
+  instance.speechPauseButton = button;
+  Object.assign(instance.dataset, { speechPauseLabel: 'Antwort pausieren', speechResumeLabel: 'Antwort fortsetzen', speechPaused: 'Pausiert' });
+  let resumes = 0;
+  instance.resumeVoice = () => { resumes++; };
+  instance.voiceMode = true; instance.voiceFallback = true;
+  const text = Array.from({length: 6}, (_, i) => 'Satz ' + i + ' erklärt geduldig, wie viel Licht eine Monstera am Fenster wirklich braucht.').join(' ');
+  instance.speak(text, true);
+  const first = spoken.slice();
+  assert.ok(first.length >= 3);
+  assert.equal(button.hidden, false);
+  assert.equal(button.textContent, 'Antwort pausieren');
+  first[1].onstart();
+  instance.pauseSpeech();
+  assert.equal(button.attrs['aria-pressed'], 'true');
+  assert.equal(button.textContent, 'Antwort fortsetzen');
+  assert.equal(instance.voiceStatus.textContent, 'Pausiert');
+  assert.equal(instance.voiceSpeaking, true, 'microphone stays closed while paused');
+  // Callbacks of the cancelled utterances are ignored; the watchdog does not reopen listening.
+  first.at(-1).onend(); first[1].onerror({error: 'canceled'});
+  timers.get(instance.voiceSpeechWatchdog)?.();
+  assert.equal(resumes, 0);
+  assert.equal(instance.voiceMode, true);
+  spoken.length = 0;
+  instance.resumeSpeech();
+  assert.equal(spoken[0].text, first[1].text, 'resume restarts the interrupted sentence');
+  assert.equal(spoken.length, first.length - 1);
+  assert.equal(button.textContent, 'Antwort pausieren');
+  spoken.at(-1).onend();
+  timers.get(instance.voiceRestartTimer)();
+  assert.equal(resumes, 1);
+  assert.equal(button.hidden, true);
+  // Interrupt discards a paused answer instead of resuming it later.
+  instance.speak(text, true); instance.pauseSpeech(); instance.interruptVoice();
+  assert.equal(instance.speechPlayback, null);
+  assert.equal(button.hidden, true);
+});
+
+test('pausing a read-aloud message outside voice mode resumes it without opening the microphone', () => {
+  const spoken = [];
+  const { instance, window } = assistant();
+  window.speechSynthesis.speak = value => { spoken.push(value); };
+  instance.speechPauseButton = { hidden: true, textContent: '', setAttribute() {} };
+  let resumes = 0; instance.resumeVoice = () => { resumes++; };
+  instance.speak('Erster Satz. Zweiter Satz.');
+  instance.pauseSpeech();
+  spoken.length = 0;
+  instance.resumeSpeech();
+  assert.equal(spoken.length, 1);
+  spoken[0].onend();
+  assert.equal(instance.speechPlayback, null);
+  assert.equal(instance.speechPauseButton.hidden, true);
+  assert.equal(resumes, 0);
+  assert.equal(instance.voiceMode, undefined);
+});

@@ -109,3 +109,18 @@ test('home shopping links reach the localized VENSO product shelves without repl
   assert.match(en, /to="\/en\/pflanzenlicht-vergleich"/);
   assert.match(highlights, /sansi-br30-36w-led-pflanzenlampe-e27-vollspektrum/);
 });
+
+test('shopping home renders once and includes the entry gateway without duplicating the H1 or main landmark', () => {
+  for (const [file, locale] of [['app/routes/_index.tsx', 'de'], ['app/routes/en._index.tsx', 'en']]) {
+    const source = read(file);
+    assert.equal((source.match(/useLoaderData<typeof loader>\(\)/g) || []).length, 1);
+    assert.doesNotMatch(source, /return <LeafEntryGateway|ÖPNV|<main\b/);
+    assert.match(source, /import \{LeafEntryGateway\}/);
+    assert.match(source, new RegExp('<LeafEntryGateway locale="' + locale + '" stories=\\{stories\\} embedded'));
+    assert.ok(source.indexOf('<HomeLightingHighlights') < source.indexOf('<LeafEntryGateway'));
+    assert.equal((source.match(/<h1 /g) || []).length, 1);
+  }
+  assert.match(component, /\{!embedded && <section className="leaf-entry__hero"/);
+  assert.equal(ENTRY_INTENTS.de.find((item) => item.id === 'light').alternative.href, '/marken/venso');
+  assert.equal(ENTRY_INTENTS.en.find((item) => item.id === 'light').alternative.href, '/en/brands/venso');
+});
