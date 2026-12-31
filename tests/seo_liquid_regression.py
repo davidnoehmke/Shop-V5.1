@@ -268,6 +268,36 @@ class SeoTests(unittest.TestCase):
                 self.assertEqual(doc.xpath('//link[@rel="canonical"]/@href'), [canonical])
                 self.assertEqual(doc.xpath('//link[@rel="alternate"]/@hreflang'), list(LOCALES))
 
+    def test_affected_english_blog_titles_and_og(self):
+        cases = (
+            ("interieur-begruenung-led-gefaess-substrat-pflanzen", "Wohnzimmer begrünen: moderne Pflanzgefäße, Licht & Substrat", "Indoor Plant Styling: Home, Office & Plant Planning"),
+            ("braune-blaetter-alocasia-ursachen", "Braune Blätter bei meiner Alocasia - Was tun?", "Brown Spots on Alocasia Leaves: Causes & What to Do"),
+        )
+        for slug, german, english in cases:
+            for locale, translated in (("de", german), ("en", english)):
+                with self.subTest(slug=slug, locale=locale):
+                    doc, _, _, canonical = render("article", locale, slug, page_title=translated, article_title_tag=german)
+                    self.assertEqual(doc.xpath("//head/title/text()"), [translated])
+                    self.assertEqual(doc.xpath('//meta[@property="og:title"]/@content'), [translated])
+                    self.assertEqual(doc.xpath('//link[@rel="canonical"]/@href'), [canonical])
+
+    def test_checkout_hreflang_rewrites_only_default_language_links(self):
+        tags = ('<link rel="alternate" hreflang="x-default" href="https://checkout.leaferservice.com/pages/foo">'
+                '<link rel="alternate" hreflang="zh-Hans" href="https://checkout.leaferservice.com/zh-cn/pages/foo">'
+                "<link rel='alternate' hreflang='fr' href='https://checkout.leaferservice.com/fr/pages/foo'>"
+                '<link rel="alternate" hreflang="de-AT" href="https://leaferservice.com/pages/foo">'
+                '<link rel="alternate" hreflang="en-US" href="https://example.test/en/pages/foo">'
+                '<script src="https://checkout.leaferservice.com/assets/checkout.js"></script>')
+        for locale in LOCALES:
+            for kind, slug in (("index", ""), ("article", ARTICLE_SLUGS[0]), ("product", PRODUCT), ("page", PAGE_SLUGS[0])):
+                with self.subTest(locale=locale, kind=kind):
+                    doc, raw, _, canonical = render(kind, locale, slug, extra_header=tags)
+                    for code, path in (("x-default", "/pages/foo"), ("zh-Hans", "/zh-cn/pages/foo"), ("fr", "/fr/pages/foo"), ("de-AT", "/pages/foo")):
+                        self.assertEqual(doc.xpath(f'//link[@hreflang="{code}"]/@href'), [DOMAIN + path])
+                    self.assertEqual(doc.xpath('//link[@hreflang="en-US"]/@href'), ["https://example.test/en/pages/foo"])
+                    self.assertEqual(doc.xpath('//script[@src="https://checkout.leaferservice.com/assets/checkout.js"]/@src'), ["https://checkout.leaferservice.com/assets/checkout.js"])
+                    self.assertEqual(doc.xpath('//link[@rel="canonical"]/@href'), [canonical])
+
     def test_protocol_less_same_as_is_normalized(self):
         header = ('<script type="application/ld+json">'
                   '{"@type":"OnlineStore","sameAs":["facebook.de/mildavi","instagram.com/leafer-service"]}'
