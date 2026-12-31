@@ -217,11 +217,11 @@
     {% if canonical_url contains 'https://leaferservice.com/' %}
       {% assign leaf_default_hreflangs = 'x-default,de,en,es,fr,ja,zh-Hans,it,pl' | split: ',' %}
       {% for leaf_hreflang in leaf_default_hreflangs %}
-        {% capture leaf_alternate_old %}<link rel="alternate" hreflang="{{ leaf_hreflang }}" href="https://checkout.leaferservice.com/{% endcapture %}
-        {% capture leaf_alternate_new %}<link rel="alternate" hreflang="{{ leaf_hreflang }}" href="https://leaferservice.com/{% endcapture %}
+        {% assign leaf_alternate_old = '<link rel="alternate" hreflang="' | append: leaf_hreflang | append: '" href="https://checkout.leaferservice.com/' %}
+        {% assign leaf_alternate_new = '<link rel="alternate" hreflang="' | append: leaf_hreflang | append: '" href="https://leaferservice.com/' %}
         {% assign leaf_content_for_header = leaf_content_for_header | replace: leaf_alternate_old, leaf_alternate_new %}
-        {% capture leaf_alternate_old %}<link rel='alternate' hreflang='{{ leaf_hreflang }}' href='https://checkout.leaferservice.com/{% endcapture %}
-        {% capture leaf_alternate_new %}<link rel='alternate' hreflang='{{ leaf_hreflang }}' href='https://leaferservice.com/{% endcapture %}
+        {% assign leaf_alternate_old = "<link rel='alternate' hreflang='" | append: leaf_hreflang | append: "' href='https://checkout.leaferservice.com/" %}
+        {% assign leaf_alternate_new = "<link rel='alternate' hreflang='" | append: leaf_hreflang | append: "' href='https://leaferservice.com/" %}
         {% assign leaf_content_for_header = leaf_content_for_header | replace: leaf_alternate_old, leaf_alternate_new %}
       {% endfor %}
     {% endif %}
