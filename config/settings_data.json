@@ -33,11 +33,6 @@
         "disabled": false,
         "settings": {}
       },
-      "16278478101612877664": {
-        "type": "shopify://apps/pagefly-page-builder/blocks/app-embed/83e179f7-59a0-4589-8c66-c0dddf959200",
-        "disabled": false,
-        "settings": {}
-      },
       "6159598353363395418": {
         "type": "shopify://apps/google-youtube/blocks/store_widget/14ec7bd0-ac77-49a9-9417-90752398bdff",
         "disabled": false,
@@ -82,11 +77,6 @@
       "15709271889847974563": {
         "type": "shopify://apps/cx-elevate-date-time-picker/blocks/embed_script/3613d08c-d180-43c4-8f66-9aca9e0d28fc",
         "disabled": true,
-        "settings": {}
-      },
-      "11556762269829088362": {
-        "type": "shopify://apps/indexgpt/blocks/schema_markup/019ff2af-aa2f-763f-82f0-dea6ed984c56",
-        "disabled": false,
         "settings": {}
       },
       "15912215999290715800": {
@@ -175,11 +165,6 @@
         "disabled": false,
         "settings": {}
       },
-      "6603664506335945664": {
-        "type": "shopify://apps/transtore-translate-language/blocks/switcher_embed_block/afeffe82-e563-4f78-90f4-f1e3d96286c3",
-        "disabled": false,
-        "settings": {}
-      },
       "5280235153711299465": {
         "type": "shopify://apps/commerce-collective/blocks/widerruf-button/019c7a79-f151-7cab-a5a7-b10009f81321",
         "disabled": true,
@@ -214,11 +199,6 @@
         "disabled": false,
         "settings": {}
       },
-      "16156609502398088594": {
-        "type": "shopify://apps/omega-facebook-pixel/blocks/app-embed-block/ecdcc423-3dbd-480c-85e8-fdb9789cf058",
-        "disabled": false,
-        "settings": {}
-      },
       "14352282602675302068": {
         "type": "shopify://apps/xcloud-search-filter/blocks/cloudsearch_opt/8ddbd0bf-e311-492e-ab28-69d0ad268fac",
         "disabled": false,
@@ -226,46 +206,6 @@
       },
       "1232542678405107163": {
         "type": "shopify://apps/instafeed/blocks/head-block/c447db20-095d-4a10-9725-b5977662c9d5",
-        "disabled": false,
-        "settings": {}
-      },
-      "13951170544780599758": {
-        "type": "shopify://apps/tapita-seo-speed/blocks/app-embed/cd37ca7a-40ad-4fdc-afd3-768701482209",
-        "disabled": false,
-        "settings": {
-          "hide_price": true
-        }
-      },
-      "13080742964751290930": {
-        "type": "shopify://apps/tapita-geo-ai-blog/blocks/social-share/e55edf89-7a49-4071-8cd6-d09be83346ba",
-        "disabled": false,
-        "settings": {
-          "enable_facebook": true,
-          "enable_x": true,
-          "enable_linkedin": true,
-          "enable_pinterest": true,
-          "enable_reddit": true,
-          "enable_gmail": true,
-          "enable_whatsapp": true,
-          "enable_telegram": true,
-          "enable_thread": true,
-          "enable_tumblr": true,
-          "alignment": "center",
-          "icon_size": 32,
-          "transparent_background": true,
-          "background_color": "#f5f5f5",
-          "padding_top": 16,
-          "padding_right": 16,
-          "padding_bottom": 16,
-          "padding_left": 16,
-          "margin_top": 20,
-          "margin_right": 0,
-          "margin_bottom": 20,
-          "margin_left": 0
-        }
-      },
-      "5287519680994643591": {
-        "type": "shopify://apps/tapita-geo-ai-blog/blocks/custom-assets/e55edf89-7a49-4071-8cd6-d09be83346ba",
         "disabled": false,
         "settings": {}
       },
@@ -294,6 +234,18 @@
           "agent_font_size": 14,
           "agent_activator_font_size": 13,
           "agent_border_radius": 16
+        }
+      },
+      "9432750614194193090": {
+        "type": "shopify://apps/trustify-reviews/blocks/app-embed-block/60d505af-e468-47cf-a184-a06ccd6703ac",
+        "disabled": false,
+        "settings": {}
+      },
+      "14364600057676515291": {
+        "type": "shopify://apps/attribuly/blocks/app-embed/cf8e8f22-4c4c-4d92-a8ed-8b49c1c9a9f7",
+        "disabled": false,
+        "settings": {
+          "pre_consent_page_view": "default"
         }
       }
     }

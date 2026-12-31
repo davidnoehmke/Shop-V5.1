@@ -1,0 +1,19 @@
+{% doc %}
+  Renders the shop's enabled payment method icons.
+  @param {string} [label] - Accessible label for the icon list.
+{% enddoc %}
+{% liquid
+  assign payment_icons_label = label
+  if payment_icons_label == blank
+    assign payment_icons_label = 'product.payment_methods' | t
+  endif
+%}
+{% if shop.enabled_payment_types.size > 0 %}
+  <div class="leaf-payment-icons" role="list" aria-label="{{ payment_icons_label | escape }}">
+    {% for type in shop.enabled_payment_types %}
+      <span class="leaf-payment-icons__item" role="listitem">
+        {{ type | payment_type_svg_tag: class: 'leaf-payment-icons__icon' }}
+      </span>
+    {% endfor %}
+  </div>
+{% endif %}

@@ -1,0 +1,19 @@
+{% doc %}
+  Subtle, date-gated cart reminder for the WEIHNACHTEN20 promotion.
+  Visible from 24 to 26 December 2026 and easy to dismiss.
+{% enddoc %}
+{% liquid
+  assign leaf_today = 'now' | date: '%Y-%m-%d'
+  assign leaf_show_christmas_hint = false
+  if leaf_today >= '2026-12-24' and leaf_today <= '2026-12-26'
+    assign leaf_show_christmas_hint = true
+  endif
+%}
+{% if leaf_show_christmas_hint %}
+  <aside class="leaf-christmas-cart-hint" data-christmas-cart-hint>
+    <p>{{ 'cart.christmas_hint' | t }}</p>
+    <button type="button" class="leaf-christmas-cart-hint__dismiss" data-christmas-cart-hint-dismiss>
+      {{ 'cart.christmas_dismiss' | t }}
+    </button>
+  </aside>
+{% endif %}

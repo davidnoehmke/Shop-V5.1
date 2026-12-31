@@ -17,8 +17,20 @@ const {buildManifest} = JSON.parse(
 const bundles = Object.values(buildManifest.serverBundles);
 assert.ok(bundles.length > 0, 'Vercel must emit an SSR bundle');
 let forwardedPosts = 0;
+let assistantPosts = 0;
 const originalFetch = globalThis.fetch;
 globalThis.fetch = async (input, init) => {
+  if (new URL(input).hostname === 'vbqimcwaxcydegqlkkgw.supabase.co') {
+    assistantPosts++;
+    const body = JSON.parse(init.body);
+    assert.equal(init.redirect, 'error');
+    assert.equal(init.headers['user-agent'], 'LEAFerservice Hydrogen');
+    if (body.message === 'simulate upstream HTML') {
+      return new Response('<html>unexpected</html>', {headers: {'content-type': 'text/html'}});
+    }
+    assert.equal(body.message, 'Hallo');
+    return Response.json({answer: 'Testantwort'});
+  }
   assert.equal(new URL(input).hostname, 'example.myshopify.com');
   assert.equal(init.method, 'POST');
   assert.equal(init.duplex, 'half', 'Node streamed proxy uploads require duplex');
@@ -42,7 +54,25 @@ for (const bundle of bundles) {
   }));
   assert.equal(consent.status, 200);
   assert.equal((await consent.json()).data.consentManagement.cookies.cookieDomain, 'preview.example');
+  assert.equal(response.headers.get('X-Content-Type-Options'), 'nosniff');
+  const assistantRequest = (message, origin = 'https://preview.example') => new Request(
+    'https://preview.example/api/assistant', {
+      method: 'POST', headers: {origin, 'content-type': 'application/json'},
+      body: JSON.stringify({message}),
+    },
+  );
+  const denied = await handler(assistantRequest('Hallo', 'https://unrelated.example'));
+  assert.equal(denied.status, 403);
+  const assistant = await handler(assistantRequest('Hallo'));
+  assert.equal(assistant.status, 200);
+  assert.equal((await assistant.json()).answer, 'Testantwort');
+  assert.equal(assistant.headers.get('Cache-Control'), 'private, no-store');
+  const html = await handler(assistantRequest('simulate upstream HTML'));
+  assert.equal(html.status, 502);
+  assert.deepEqual(await html.json(), {error: 'assistant_unavailable'});
+
 }
 globalThis.fetch = originalFetch;
 assert.equal(forwardedPosts, bundles.length);
-process.stdout.write('Vercel Node bundles serve noindex robots and forward streamed consent POST requests.\n');
+assert.equal(assistantPosts, bundles.length * 2);
+process.stdout.write('Vercel Node bundles serve noindex robots, preserve consent, and restrict assistant requests and responses.\n');

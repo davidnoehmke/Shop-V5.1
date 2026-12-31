@@ -214,6 +214,14 @@ Title and Description
   disable_native_meta_fallback config flag (absent/false = feature on).
   strict2-safe: only standard loops/filters, no bracketed dynamic lookups.
 {%- endcomment -%}
+{%- comment -%}Layout identifies the reviewed resources by exact type and normalized handle.
+  Prefer localized Shopify metadata, independent of Booster's configured locale fallback.
+{%- endcomment -%}
+{%- if leaf_reviewed_seo -%}
+  {%- assign booster_title = "[shopify_seo_title]" -%}
+  {%- assign booster_desc = "[shopify_seo_description]" -%}
+{%- endif -%}
+
 {%- assign ba_secondary_market = false -%}
 {%- unless booster_config.disable_native_meta_fallback -%}
   {%- assign ba_primary_locale = '' -%}
@@ -227,16 +235,8 @@ Title and Description
 
 {%- comment -%}booster:title:start{%- endcomment -%}
 {%- comment -%}
-  Booster's snippet is injected first in <head>, so the <title> it emits is the
-  one Google uses. When meta optimization is ON (booster_title present) we ALWAYS
-  emit our optimized title: gating it would throw away the optimization the
-  merchant pays for and let the theme's title win, a regression. We gate ONLY the
-  non-optimized emissions (secondary-market passthrough and the meta-off
-  page_title fallback), which merely echo the theme's own title and would
-  otherwise add a redundant duplicate. booster_config.theme_has_native_title is
-  set server-side from a stable homepage check; absent/false means "emit as
-  before". A residual duplicate under meta-ON is resolved by removing the THEME's
-  tag, not ours.
+  The layout owns the title on explicitly flagged routes.
+  On other routes retain optimized Booster metadata and localized Shopify fallback.
 {%- endcomment -%}
 {%- if ba_secondary_market -%}
   {%- comment -%} Secondary market: serve the native translated title untouched, unless the theme already emits its own. {%- endcomment -%}
@@ -254,7 +254,7 @@ Title and Description
   {%- assign booster_title = booster_title | replace : "[shop_name]", shop.name -%}
   {%- assign booster_title = booster_title | replace: "[author]", booster_item.author -%}
   {%- assign booster_title = booster_title | replace : "[shopify_seo_title]", page_title -%}
-  <title>{{ booster_title | escape_once }}</title>
+  {%- unless leaf_emits_native_title -%}<title>{{ booster_title | escape_once }}</title>{%- endunless -%}
 {%- else -%}
   {%- comment -%} No Booster-managed title (meta off): emit the default page_title only when the theme is not already outputting its own, else we duplicate it. {%- endcomment -%}
   {%- unless leaf_emits_native_title -%}
@@ -281,10 +281,8 @@ Title and Description
 
 {%- comment -%}booster:desc:start{%- endcomment -%}
 {%- comment -%}
-  Same policy for the meta description: when meta is ON we always emit the
-  Booster-optimized description (it wins, first in <head>); we gate only the
-  non-optimized secondary-market and fallback emissions so they don't duplicate
-  the theme's own description.
+  The layout owns the description on explicitly flagged routes.
+  Do not suppress verification or JSON-LD when native metadata is emitted.
 {%- endcomment -%}
 {%- if ba_secondary_market -%}
   {%- comment -%} Secondary market: serve the native translated description untouched, unless the theme already emits its own. {%- endcomment -%}
@@ -301,7 +299,7 @@ Title and Description
   {%- assign booster_desc = booster_desc | replace: "[author]", booster_item.author -%}
   {%- assign booster_desc = booster_desc | strip_html | truncate: 250  -%}
   {%- assign booster_desc = booster_desc | replace : "[shopify_seo_description]", page_description | strip | strip_newlines | escape_once -%}
-  <meta name="description" content="{{ booster_desc | strip | strip_newlines | escape_once }}" />
+  {%- unless leaf_emits_native_description -%}<meta name="description" content="{{ booster_desc | strip | strip_newlines | escape_once }}" />{%- endunless -%}
 {%- else -%}
   {%- comment -%} No Booster-managed description (meta off): emit the default only when the theme is not already outputting its own. {%- endcomment -%}
   {%- unless leaf_emits_native_description -%}<meta name="description" content="{{ page_description | strip | strip_newlines | escape_once }}" />{%- endunless -%}
@@ -319,19 +317,33 @@ Organization and Website Schema Markup
 
 {%- assign logo_url = booster_config.company_logo_url -%}
 
+{%- comment -%}The native homepage layout emits the canonical Organization with Booster details.
+  Retain this legacy block for callers without native homepage ownership.
+{%- endcomment -%}
 {%- if template.name == 'index' or template == "index" -%}
+{%- unless leaf_emits_native_organization -%}
+{%- capture leaf_brand_slogan -%}{%- render 'leaf-brand-identity', output: 'slogan' -%}{%- endcapture -%}
+{%- capture leaf_brand_description -%}{%- render 'leaf-brand-identity', output: 'description' -%}{%- endcapture -%}
+{%- assign leaf_brand_slogan = leaf_brand_slogan | strip -%}
+{%- assign leaf_brand_description = leaf_brand_description | strip -%}
 <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "Organization",
     "name": {{ shop.name | json }},
     "url": "https://{{ shop.domain }}",
-    "description": {{ shop.description | json }},
+    "slogan": {{ leaf_brand_slogan | json }},
+    "description": {{ leaf_brand_description | json }},
     {%- unless logo_url == blank -%}
       "image": "{{ logo_url | remove: "\" }}",
       "logo": "{{ logo_url | remove: "\" }}",
     {%- endunless -%}
-    "sameAs": ["{{ booster_config.same_as | join: '", "'}}"],
+    "sameAs": [
+      {%- for leaf_same_as_url in booster_config.same_as -%}
+        {%- capture leaf_same_as_normalized -%}{% render 'leaf-https-url', url: leaf_same_as_url %}{%- endcapture -%}
+        {{ leaf_same_as_normalized | strip | json }}{% unless forloop.last %},{% endunless %}
+      {%- endfor -%}
+    ],
     "telephone": "{{ shop.phone }}",
     "address": {
       "@type": "PostalAddress",
@@ -343,6 +355,7 @@ Organization and Website Schema Markup
     }
   }
 </script>
+{%- endunless -%}
 {%- endif -%}
 
 <script type="application/ld+json">
@@ -362,6 +375,7 @@ Organization and Website Schema Markup
 
 {%- if template.name == 'product' or template == 'product' -%}
 {%- if booster_config.google_snippets_enabled -%}
+{%- unless leaf_emits_native_product_schema -%}
 <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -372,11 +386,13 @@ Organization and Website Schema Markup
     "mpn": "{{ product.selected_or_first_available_variant.barcode }}",
     "description": {{ product.description | strip_html | json }},
     "url": "{{ shop.secure_url }}{{ product.url }}",
-    {%- if product.featured_image -%}
-    {%- assign image_size = product.featured_image.width | append: 'x' -%}
-    "image": "https:{{ product.featured_image.src | img_url: image_size }}",
-    {%- else -%}
-    "image": "https:{{ product.images[0].src | img_url }}",
+    {%- assign ba_schema_image = product.featured_image | default: product.featured_media.preview_image | default: product.selected_or_first_available_variant.featured_image | default: product.images.first -%}
+    {%- if ba_schema_image != blank -%}
+    {%- assign ba_schema_image_url = ba_schema_image | image_url: width: 1200 -%}
+    {%- unless ba_schema_image_url contains '://' -%}
+      {%- assign ba_schema_image_url = ba_schema_image_url | prepend: 'https:' -%}
+    {%- endunless -%}
+    "image": {{ ba_schema_image_url | json }},
     {%- endif -%}
     "itemCondition": "https://schema.org/NewCondition",
     "offers": [
@@ -642,132 +658,13 @@ Organization and Website Schema Markup
 {%- endif -%}
 {%- endif -%}
 {%- else -%}
-
-{%- if product.metafields.alireviews.seo_rating_review_key_script -%}
-,"aggregateRating": {
-"@type": "AggregateRating",
-"reviewCount": {{ product.metafields.alireviews.seo_rating_review_key_script | split: '"reviewCount": "' | last | split: '"' | first | plus: 0 }},
-"ratingValue": {{ product.metafields.alireviews.seo_rating_review_key_script | split: '"ratingValue": "' | last | split: '"' | first | plus: 0 }}
-}
-{%- endif -%}
-
-{%- if product.metafields.eggviews.reviews_count and product.metafields.eggviews.reviews_count != "0" -%}
-,"aggregateRating": {
-"@type": "AggregateRating",
-"reviewCount": {{ product.metafields.eggviews.reviews_count }},
-"ratingValue": {{ product.metafields.eggviews.reviews_average }}
-}
-{%- endif -%}
-
-{%- if product.metafields.areviews.product_reviews -%}
-,"aggregateRating": {
-"@type": "AggregateRating",
-"reviewCount": {{ product.metafields.areviews.product_reviews | split: "'reviewCount' content='" | last | split: "'" | first | plus: 0 }},
-"ratingValue": {{ product.metafields.areviews.product_reviews | split: "'ratingValue' content='" | last | split: "'" | first | plus: 0 }}
-}
-{%- endif -%}
-
-{%- if product.metafields.opinew_metafields.reviews_count and product.metafields.opinew_metafields.reviews_count != "0" -%}
-,"aggregateRating": {
-"@type": "AggregateRating",
-"reviewCount": {{ product.metafields.opinew_metafields.reviews_count }},
-"ratingValue": {{ product.metafields.opinew_metafields.reviews_average }}
-}
-{%- endif -%}
-
-{%- if product.metafields.loox.num_reviews and product.metafields.loox.num_reviews != "0" -%}
-,"aggregateRating": {
-"@type": "AggregateRating",
-"reviewCount": {{ product.metafields.loox.num_reviews }},
-"ratingValue": {{ product.metafields.loox.avg_rating }}
-}
-{%- endif -%}
-
-{%- if product.metafields.kudobuzz.reviews_count and product.metafields.kudobuzz.reviews_count != "0" -%}
-,"aggregateRating": {
-"@type": "AggregateRating",
-"reviewCount": {{ product.metafields.kudobuzz.reviews_count }},
-"ratingValue": {{ product.metafields.kudobuzz.review_rating }}
-}
-{%- endif -%}
-
-{%- if product.metafields.orankl.review_count and product.metafields.orankl.review_count != "0" -%}
-,"aggregateRating": {
-"@type": "AggregateRating",
-"reviewCount": {{ product.metafields.orankl.review_count }},
-"ratingValue": {{ product.metafields.orankl.rating }}
-}
-{%- endif -%}
-{%- if product.metafields.okendo.RatingAndReviewAverageValue and product.metafields.okendo.RatingAndReviewAverageValue != "0" -%}
-,"aggregateRating": {
-"@type": "AggregateRating",
-"reviewCount": {{ product.metafields.okendo.RatingAndReviewCount }},
-"ratingValue": {{ product.metafields.okendo.RatingAndReviewAverageValue }}
-}
-{%- endif -%}
-{%- if product.metafields.vnreviews.reviewCount and product.metafields.vnreviews.reviewCount != "0" -%}
-,"aggregateRating": {
-"@type": "AggregateRating",
-"reviewCount": {{ product.metafields.vnreviews.reviewCount }},
-"ratingValue": {{ product.metafields.vnreviews.ratingValue }}
-}
-{%- endif -%}
-
-{%- if product.metafields.reviewscouk.rating and product.metafields.reviewscouk.rating != "0" -%}
-,"aggregateRating": {
-"@type": "AggregateRating",
-"reviewCount": {{ product.metafields.reviewscouk.total }},
-"ratingValue": {{ product.metafields.reviewscouk.rating }}
-}
-{%- endif -%}
-{%- if product.metafields and product.metafields.rivio.avg_rate and product.metafields.rivio.avg_rate != "0" -%}
-,"aggregateRating": {
-"@type": "AggregateRating",
-"reviewCount": {{ product.metafields.rivio.reviews_count }},
-"ratingValue": {{ product.metafields.rivio.reviews_average }}
-}
-{%- endif -%}
-{%- if product.metafields.product_schema and product.metafields.product_schema.th_ratingCount and product.metafields.product_schema.th_ratingCount != "0" -%}
-,"aggregateRating": {
-"@type": "AggregateRating",
-"reviewCount": {{ product.metafields.product_schema.th_ratingCount }},
-"ratingValue": {{ product.metafields.product_schema.th_ratingValue }}
-}
-{%- endif -%}
-{%- if product.metafields.ssw.count_rate and product.metafields.ssw.count_rate != "0" -%}
-,"aggregateRating": {
-"@type": "AggregateRating",
-"reviewCount": {{ product.metafields.ssw.count_rate }},
-"ratingValue": {{ product.metafields.ssw.avg_rate }}
-}
-{%- endif -%}
-{%- if product.metafields.stamped.reviews_count and product.metafields.stamped.reviews_count != "0" -%}
-,"aggregateRating": {
-"@type": "AggregateRating",
-"reviewCount": {{ product.metafields.stamped.reviews_count }},
-"ratingValue": {{ product.metafields.stamped.reviews_average }}
-}
-{%- endif -%}
-
-{%- if product.metafields.yotpo.reviews_count and product.metafields.yotpo.reviews_count != "0" -%}
-,"aggregateRating": {
-"@type": "AggregateRating",
-"reviewCount": {{ product.metafields.yotpo.reviews_count }},
-"ratingValue": {{ product.metafields.yotpo.reviews_average }}
-}
-{%- endif -%}
-
-{%- if product.metafields.spr.reviews and product.metafields.spr.reviews contains "AggregateRating" -%}
-,"aggregateRating": {
-"@type": "AggregateRating",
-"reviewCount": {{ product.metafields.spr.reviews | split: '"reviewCount": "' | last | split: '"' |first | plus: 0 }},
-"ratingValue": {{ product.metafields.spr.reviews | split: '"ratingValue": "' | last | split: '"' |first | plus: 0 }}
-}
-{%- endif -%}
+{%- comment -%}Never auto-detect multiple review providers. A single validated product aggregate is the fallback.{%- endcomment -%}
+{%- render 'product-aggregate-rating', product: product -%}
 
 {%- endif -%}
 }
 </script>
+{%- endunless -%}
 {%- comment -%}
 Breadcrumb Schema Markup (Home > Collection > Product)
 {%- endcomment -%}

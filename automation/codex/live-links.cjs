@@ -118,6 +118,7 @@ async function main() {
     batch.forEach(p => seen.add(p));
     await Promise.all(batch.map(async path => {
       try {
+        // Start on the verified canonical storefront origin; redirects remain same-origin only.
         const r = await get(previewUrl(new URL(path, origin), preview));
         results.push({path, status:r.status, final:new URL(r.url).pathname, issues:findings(path,r.status,r.url,r.html,preview?.themeId)});
         if (r.status === 429 || r.status >= 500) complete = false;

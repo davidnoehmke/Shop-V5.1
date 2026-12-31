@@ -13,6 +13,8 @@ import {ProductPrice} from '~/components/ProductPrice';
 import {ProductImage} from '~/components/ProductImage';
 import {ProductForm} from '~/components/ProductForm';
 import {variantGid} from '~/lib/pilot-guards';
+import {buildProductSchema, productCanonicalLink, productSeoTitle, serializeProductSchema} from '~/lib/product-schema';
+import {loadProductReviewSummary} from '~/lib/product-review.server';
 
 const SUNLITE_XL_HANDLE = 'venso-sunlite-xl-25w-led-pflanzenlampe';
 const VENSO_SOURCE =
@@ -38,7 +40,7 @@ export const meta: Route.MetaFunction = ({data}) => {
   const title =
     product?.handle === SUNLITE_XL_HANDLE
       ? '25W grow light for large houseplants | Venso SUNLiTE XL'
-      : `${product?.seo?.title || product?.title || 'Product'} | LEAFerservice`;
+      : productSeoTitle(product?.seo?.title || product?.title || 'Product');
   const description =
     product?.handle === SUNLITE_XL_HANDLE
       ? 'Venso SUNLiTE XL 25W grow light for large houseplants: telescopic pot-mounted design, full-spectrum technical data, winter-light guidance and related plant-lighting advice.'
@@ -49,10 +51,7 @@ export const meta: Route.MetaFunction = ({data}) => {
     ...(description
       ? [{name: 'description', content: description.slice(0, 155)}]
       : []),
-    {
-      rel: 'canonical',
-      href: `/en/products/${product?.handle ?? ''}`,
-    },
+    ...productCanonicalLink(product?.handle, 'en'),
   ];
 };
 
@@ -74,7 +73,7 @@ export async function loader(args: Route.LoaderArgs) {
     selectedOptions = node.selectedOptions;
   }
 
-  const [{product}, articleResult] = await Promise.all([
+  const [{product}, articleResult, review] = await Promise.all([
     context.storefront.query(PRODUCT_QUERY, {
       variables: {handle, selectedOptions},
     }),
@@ -82,6 +81,7 @@ export async function loader(args: Route.LoaderArgs) {
       variables: {first: 50},
       cache: context.storefront.CacheShort(),
     }),
+    loadProductReviewSummary(context, handle),
   ]);
 
   if (!product?.id) throw new Response(null, {status: 404});
@@ -91,7 +91,7 @@ export async function loader(args: Route.LoaderArgs) {
     product.tags ?? [],
   ).slice(0, 3);
 
-  return {product, relatedArticles};
+  return {product, relatedArticles, review};
 }
 
 function rankArticles(
@@ -143,7 +143,7 @@ function rankArticles(
 }
 
 export default function EnglishProduct() {
-  const {product, relatedArticles} = useLoaderData<typeof loader>();
+  const {product, relatedArticles, review} = useLoaderData<typeof loader>();
   const selectedVariant = useOptimisticVariant(
     product.selectedOrFirstAvailableVariant,
     getAdjacentAndFirstAvailableVariants(product),
@@ -161,43 +161,19 @@ export default function EnglishProduct() {
     ? 'Venso SUNLiTE XL 25W LED grow light'
     : product.title;
 
-  const jsonLd = isSunliteXL
-    ? {
-        '@context': 'https://schema.org',
-        '@type': 'Product',
-        name: displayTitle,
-        brand: {'@type': 'Brand', name: 'Venso'},
-        sku: selectedVariant?.sku || undefined,
-        image: selectedVariant?.image?.url
-          ? [selectedVariant.image.url]
-          : undefined,
-        offers: selectedVariant
-          ? {
-              '@type': 'Offer',
-              price: selectedVariant.price.amount,
-              priceCurrency: selectedVariant.price.currencyCode,
-              availability: selectedVariant.availableForSale
-                ? 'https://schema.org/InStock'
-                : 'https://schema.org/OutOfStock',
-              url: `/en/products/${product.handle}`,
-            }
-          : undefined,
-      }
-    : null;
+  const jsonLd = buildProductSchema(product, selectedVariant, 'en', displayTitle, review);
+  const eyebrow = isSunliteXL ? 'Venso · grow lighting' : [product.vendor, product.productType].filter(Boolean).join(' · ');
 
   return (
     <div className="page-shell product-page product-page-en">
-      {jsonLd ? (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{__html: JSON.stringify(jsonLd)}}
-        />
-      ) : null}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{__html: serializeProductSchema(jsonLd)}} />
 
       <nav className="breadcrumbs" aria-label="Breadcrumb">
         <ol>
           <li><Link to="/en">Home</Link></li>
-          <li><Link to="/en/brands/venso">Venso grow lighting</Link></li>
+          <li>{isSunliteXL
+            ? <Link to="/en/brands/venso">Venso grow lighting</Link>
+            : <Link to="/en/collections">Products</Link>}</li>
           <li><span aria-current="page">{displayTitle}</span></li>
         </ol>
       </nav>
@@ -212,8 +188,9 @@ export default function EnglishProduct() {
         </div>
 
         <div className="product-main">
-          <p className="page-eyebrow">Venso · grow lighting</p>
+          {eyebrow ? <p className="page-eyebrow">{eyebrow}</p> : null}
           <h1>{displayTitle}</h1>
+          {review ? <p>{review.ratingValue.toLocaleString('en-GB')} / {review.bestRating.toLocaleString('en-GB')} · {review.reviewCount} {review.reviewCount === 1 ? 'review' : 'reviews'}</p> : null}
 
           {!isSunliteXL && product.description ? <p className="leaf-product-lead">{product.description.length>245 ? product.description.slice(0,242).trimEnd()+'…' : product.description}</p> : null}
 

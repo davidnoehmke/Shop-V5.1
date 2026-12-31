@@ -1,0 +1,15 @@
+{% doc %}
+  Normalizes a social profile URL to https.
+  Accepts url: protocol-less host/path, protocol-relative, http, or https.
+{% enddoc %}
+{%- assign leaf_https_url = url | strip -%}
+{%- if leaf_https_url == blank -%}
+{%- elsif leaf_https_url contains 'https://' -%}
+  {{- leaf_https_url -}}
+{%- elsif leaf_https_url contains 'http://' -%}
+  {{- leaf_https_url | replace: 'http://', 'https://' -}}
+{%- elsif leaf_https_url contains '//' -%}
+  https:{{- leaf_https_url -}}
+{%- else -%}
+  https://{{- leaf_https_url -}}
+{%- endif -%}

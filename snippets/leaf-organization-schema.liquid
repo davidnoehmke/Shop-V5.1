@@ -1,0 +1,64 @@
+{% doc %}
+  Canonical Organization JSON-LD for the online shop.
+  LEAFerservice is a service-area business with pickup only by arrangement,
+  so this markup includes address and geo data without walk-in opening hours.
+{% enddoc %}
+{%- liquid
+  assign organization_logo = shop.brand.logo
+  if organization_logo == blank
+    assign organization_logo = shop.brand.square_logo
+  endif
+  assign leaf_booster_config = shop.metafields.booster_apps_seo.config.value
+  assign leaf_same_as_facebook = 'https://facebook.de/mildavi'
+  assign leaf_same_as_instagram = 'https://instagram.com/leafer-service'
+-%}
+{%- capture leaf_brand_slogan -%}{%- render 'leaf-brand-identity', output: 'slogan' -%}{%- endcapture -%}
+{%- capture leaf_brand_description -%}{%- render 'leaf-brand-identity', output: 'description' -%}{%- endcapture -%}
+{%- assign leaf_brand_slogan = leaf_brand_slogan | strip -%}
+{%- assign leaf_brand_description = leaf_brand_description | strip -%}
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "@id": {{ shop.secure_url | append: '#organization' | json }},
+    "name": {{ shop.name | json }},
+    "url": {{ shop.secure_url | json }},
+    "slogan": {{ leaf_brand_slogan | json }},
+    "description": {{ leaf_brand_description | json }}{% if organization_logo != blank %},
+    "logo": {
+      "@type": "ImageObject",
+      "url": {{ organization_logo | image_url: width: 1200 | prepend: 'https:' | json }}
+    }{% elsif leaf_booster_config.company_logo_url != blank %},
+    "logo": {"@type": "ImageObject", "url": {{ leaf_booster_config.company_logo_url | json }}}{% endif %},
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "Franz-Stock-Straße 14",
+      "postalCode": "59755",
+      "addressLocality": "Arnsberg",
+      "addressRegion": "Nordrhein-Westfalen",
+      "addressCountry": "DE"
+    },
+    "geo": {
+      "@type": "GeoCoordinates",
+      "latitude": 51.453999,
+      "longitude": 7.969349
+    },
+    "areaServed": [
+      {"@type": "AdministrativeArea", "name": "Arnsberg-Neheim"},
+      {"@type": "AdministrativeArea", "name": "Sauerland"},
+      {"@type": "Country", "name": "Deutschland"}
+    ],
+    "sameAs": [
+      {%- if leaf_booster_config.same_as != blank -%}
+        {%- for leaf_same_as_url in leaf_booster_config.same_as -%}
+          {%- capture leaf_same_as_normalized -%}{% render 'leaf-https-url', url: leaf_same_as_url %}{%- endcapture -%}
+          {{ leaf_same_as_normalized | strip | json }}{% unless forloop.last %},{% endunless %}
+        {%- endfor -%}
+      {%- else -%}
+        {{ leaf_same_as_facebook | json }},
+        {{ leaf_same_as_instagram | json }}
+      {%- endif -%}
+    ]{% if shop.phone != blank %},
+    "telephone": {{ shop.phone | json }}{% endif %}
+  }
+</script>

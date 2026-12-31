@@ -6,9 +6,14 @@ import {PaginatedResourceSection} from '~/components/PaginatedResourceSection';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
 import {ProductItem} from '~/components/ProductItem';
 import {Breadcrumbs} from '~/components/Breadcrumbs';
+import {prepareBlogContent} from '~/lib/blog-content.server';
+import {planterSeo, isPlanterCollection} from '~/lib/planter-seo';
 import type {ProductItemFragment} from 'storefrontapi.generated';
 
 export const meta: Route.MetaFunction = ({data}) => {
+  if (data?.collection && isPlanterCollection(data.collection.handle)) {
+    return planterSeo(data.collection);
+  }
   const title = data?.collection.title ?? 'Kollektion';
   const description = data?.collection.description;
 
@@ -50,7 +55,10 @@ async function loadCriticalData({context, params, request}: Route.LoaderArgs) {
 
   redirectIfHandleIsLocalized(request, {handle, data: collection});
 
-  return {collection};
+  const guideHtml = isPlanterCollection(collection.handle)
+    ? prepareBlogContent(collection.descriptionHtml).html
+    : null;
+  return {collection, guideHtml};
 }
 
 function loadDeferredData({context}: Route.LoaderArgs) {
@@ -58,7 +66,7 @@ function loadDeferredData({context}: Route.LoaderArgs) {
 }
 
 export default function Collection() {
-  const {collection} = useLoaderData<typeof loader>();
+  const {collection, guideHtml} = useLoaderData<typeof loader>();
   const {pathname} = useLocation();
   const isEnglish = pathname === '/en' || pathname.startsWith('/en/');
 
@@ -78,7 +86,7 @@ export default function Collection() {
           <h1>{collection.title}</h1>
         </div>
         {collection.description ? (
-          <p className="page-lead">{collection.description}</p>
+          <p className="page-lead">{guideHtml ? (collection.seo.description || collection.description.slice(0, 155)) : collection.description}</p>
         ) : (
           <p className="page-lead">
             {isEnglish
@@ -116,6 +124,10 @@ export default function Collection() {
           </PaginatedResourceSection>
         </div>
       </section>
+
+      {guideHtml ? (
+        <section className="content-page__body" aria-label={isEnglish ? 'Planter buying guide' : 'Pflanzgefäß-Kaufberatung'} dangerouslySetInnerHTML={{__html: guideHtml}} />
+      ) : null}
 
       <Analytics.CollectionView
         data={{
@@ -173,6 +185,11 @@ const COLLECTION_QUERY = `#graphql
       handle
       title
       description
+      descriptionHtml
+      seo {
+        title
+        description
+      }
       products(
         first: $first,
         last: $last,
