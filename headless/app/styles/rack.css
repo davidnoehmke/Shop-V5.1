@@ -125,7 +125,7 @@
     repeating-linear-gradient(var(--leaf-olive) 0 1px, transparent 1px 6px);
   border: 4px solid var(--leaf-ink);
 }
-.rk-lit .rk-row:not(:nth-of-type(1)) .rk-tray {
+.rk-level-lit .rk-tray {
   box-shadow:
     0 10px 24px var(--leaf-sand),
     inset 0 8px 8px var(--leaf-cream);
@@ -142,9 +142,9 @@
   width: 50px;
   max-width: 100%;
   aspect-ratio: 1;
-  object-fit: cover;
-  border-radius: 50%;
-  border: 2px solid var(--leaf-cream);
+  object-fit: contain;
+  border-radius: 0.4rem;
+  border: 1px solid var(--leaf-cream);
 }
 .rk-pot:after {
   content: '';
@@ -221,6 +221,7 @@
 .rk-scroll {
   max-height: 350px;
   overflow: auto;
+  overscroll-behavior: contain;
 }
 .rk-scroll img {
   max-width: 68px;
@@ -242,9 +243,143 @@
     font-size: 0.84rem;
   }
 }
+
+.rk-custom {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+.rk-custom label {
+  min-width: 0;
+  display: grid;
+  gap: 0.3rem;
+}
+.rk-custom .rk-next {
+  grid-column: 1 / -1;
+}
+.rk-print-summary {
+  display: none;
+}
+@media (max-width: 800px) {
+  .rk-scroll {
+    max-height: none;
+    overflow: visible;
+  }
+  .rack button {
+    min-height: 44px;
+  }
+  .rk-custom input[type='number'],
+  .rk-custom input {
+    min-width: 0;
+    font-size: 16px;
+  }
+}
+@media (max-width: 380px) {
+  .rk-custom {
+    grid-template-columns: 1fr;
+  }
+}
 @media print {
+  body:has(.rack) :is(header, footer, .overlay, .leaf-assistant),
+  main:has(> .rack) > :not(.rack) {
+    display: none !important;
+  }
+  .rack {
+    margin: 0;
+    padding: 0;
+    max-width: none;
+  }
+  .rack h1 {
+    font-size: 20pt;
+    margin: 0 0 8pt;
+  }
+  .rk-grid {
+    display: block;
+  }
+  .rk-grid > section:nth-child(2),
   .rack button,
-  .rack details {
+  .rack details,
+  .rk-bar,
+  .rk-grid small {
     display: none;
   }
+  .rk-stage {
+    height: 220px;
+    background: none;
+    break-inside: avoid;
+  }
+  .rk-frame {
+    scale: 0.45;
+    margin: 0;
+  }
+  .rk-print-summary {
+    display: block;
+    font-size: 10pt;
+  }
+  .rk-print-summary table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .rk-print-summary :is(td, th) {
+    padding: 3pt;
+    text-align: left;
+    border-bottom: 1px solid var(--leaf-line);
+  }
+  .rk-print-summary tr {
+    break-inside: avoid;
+  }
+}
+
+.rk-fit {
+  margin-block: 1.25rem;
+  padding: 1rem;
+  border: 1px solid var(--leaf-line);
+  border-radius: 1rem;
+}
+.rk-fit-results {
+  display: grid;
+  gap: 0.75rem;
+  margin-block: 1rem;
+}
+.rk-fit-option {
+  border: 1px solid var(--leaf-control-border);
+  border-radius: 0.75rem;
+  padding: 0.8rem;
+}
+.rk-fit-option p {
+  margin-block: 0.4rem;
+  overflow-wrap: anywhere;
+}
+.rk-fit-track {
+  width: 100%;
+  height: 0.75rem;
+  background: var(--leaf-sand);
+  border-radius: 0.4rem;
+  overflow: hidden;
+}
+.rk-fit-track span {
+  display: block;
+  height: 100%;
+  background: var(--leaf-olive);
+}
+.rk-count,
+.rk-project label {
+  display: grid;
+  gap: 0.4rem;
+  margin-block: 0.8rem;
+}
+.rk-project textarea {
+  width: 100%;
+  font: inherit;
+  color: var(--leaf-ink);
+  background: var(--leaf-cream);
+  border: 1px solid var(--leaf-control-border);
+  padding: 0.6rem;
+  border-radius: 0.6rem;
+  resize: vertical;
+}
+.rk-project small {
+  display: block;
+  margin-top: 0.5rem;
 }
