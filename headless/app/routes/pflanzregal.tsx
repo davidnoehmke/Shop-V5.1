@@ -9,7 +9,7 @@ import {
   type HeadersFunction,
 } from 'react-router';
 import type {Route} from './+types/pflanzregal';
-import {models, packs, valid, type Plan} from '~/lib/rack';
+import {models, packs, valid, rackSpec, validCustom, blankPlan, readCustomCatalog, type CustomRack, type Plan} from '~/lib/rack';
 import inventory from '~/lib/rack-images.json';
 import css from '~/styles/rack.css?url';
 
@@ -19,7 +19,7 @@ export const meta: Route.MetaFunction = () => [
   {
     name: 'description',
     content:
-      'Barrina CX91 oder CX83Z in 3D bepflanzen, 30 ALEA GARDEN Sorten vergleichen und Regal mit passenden 10er-Packs in den Warenkorb legen.',
+      'Barrina oder eigene Pflanzenregale in 3D planen, 30 ALEA GARDEN Sorten vergleichen und passende 10er-Packs in den Warenkorb legen.',
   },
 ];
 export const headers: HeadersFunction = ({actionHeaders}) => {
@@ -98,7 +98,7 @@ export async function action({request, context}: Route.ActionArgs) {
   const products = await catalog(context);
   const list = packs(plan);
   if (
-    list.some((x) => !products[x.id].available) ||
+    !list.length || list.some((x) => !products[x.id].available) ||
     String(form.get('quote')) !==
       JSON.stringify(list.map((x) => products[x.id].price))
   )
@@ -124,15 +124,15 @@ const eur = (value: number) =>
     value,
   );
 const photo = (i: number, w = 140) => inventory[i].image + '&width=' + w;
-const blank = (model: number): Plan => ({
-  model,
-  rows: Array.from({length: models[model].levels}, () => []),
-});
+const catalogKey = 'leaf-rack-custom-v1';
 export default function Rack() {
   const {products} = useLoaderData<typeof loader>();
   const actionData = useActionData<typeof action>();
   const busy = useNavigation().state !== 'idle';
-  const [plans, setPlans] = useState<Plan[]>([blank(0), blank(1)]);
+  const [plans, setPlans] = useState<Plan[]>([blankPlan(0), blankPlan(1)]);
+  const [customCatalog, setCustomCatalog] = useState<CustomRack[]>([]);
+  const [editing, setEditing] = useState(false);
+  const [customError, setCustomError] = useState('');
   const [m, select] = useState(0),
     [level, setLevel] = useState(0),
     [tab, setTab] = useState(0),
@@ -144,7 +144,7 @@ export default function Rack() {
     [copied, notify] = useState(false);
   const start = useRef(0);
   const plan = plans[m],
-    model = models[m],
+    model = rackSpec(plan)!,
     row = plan.rows[level],
     list = packs(plan);
   const total =
@@ -153,7 +153,11 @@ export default function Rack() {
       0,
     ) / 100;
   function edit(next: Plan) {
-    setPlans((old) => old.map((p, i) => (i === next.model ? next : p)));
+    setPlans((old) => {
+      const copy = [...old];
+      copy[next.model] = next;
+      return copy;
+    });
     notify(false);
   }
   function change(items: number[]) {
@@ -161,6 +165,7 @@ export default function Rack() {
       edit({...plan, rows: plan.rows.map((r, j) => (level === j ? items : r))});
   }
   useEffect(() => {
+    try { setCustomCatalog(readCustomCatalog(localStorage.getItem(catalogKey))); } catch { /* Storage may be unavailable. */ }
     try {
       const p = JSON.parse(decodeURIComponent(location.hash.slice(1))) as Plan;
       if (valid(p)) {
@@ -171,6 +176,31 @@ export default function Rack() {
       // Invalid shared URLs leave the default plan intact.
     }
   }, []);
+  function chooseCustom(spec: CustomRack) {
+    if (JSON.stringify(plans[2]?.custom) !== JSON.stringify(spec)) edit(blankPlan(2, spec));
+    select(2);
+    setLevel(0);
+    show(false);
+  }
+  function saveCustom(form: HTMLFormElement) {
+    const data = new FormData(form);
+    const spec = {
+      manufacturer: String(data.get('manufacturer') || '').trim(),
+      name: String(data.get('name') || '').trim(),
+      width: Number(data.get('width')), depth: Number(data.get('depth')),
+      height: Number(data.get('height')), levels: Number(data.get('levels')),
+      slots: Number(data.get('slots')), watts: Number(data.get('watts')),
+      ...(String(data.get('price') || '').trim() ? {price: Number(data.get('price'))} : {}),
+      ...(String(data.get('url') || '').trim() ? {url: String(data.get('url')).trim()} : {}),
+    };
+    if (!validCustom(spec)) { setCustomError('Bitte prüfe die Maße und Eingaben.'); return; }
+    const next = [...customCatalog, spec];
+    if (next.length > 20) { setCustomError('Maximal 20 eigene Regale.'); return; }
+    setCustomCatalog(next);
+    try { localStorage.setItem(catalogKey, JSON.stringify(next)); } catch { setCustomError('Lokales Speichern nicht möglich. Das Regal ist für diese Sitzung verfügbar.'); }
+    chooseCustom(spec);
+    setEditing(false);
+  }
   async function share() {
     const url =
       location.href.split('#')[0] +
@@ -189,7 +219,7 @@ export default function Rack() {
       <div className="rk-grid">
         <section>
           <div className="rk-stage">
-            {real ? (
+            {real && m < 2 ? (
               <img
                 className="rk-photo"
                 src={photo(m, 900)}
@@ -214,7 +244,7 @@ export default function Rack() {
                 <div
                   className={
                     'rk-frame ' +
-                    (m ? 'rk-tent ' : '') +
+                    (m === 1 ? 'rk-tent ' : '') +
                     (light ? 'rk-lit' : '')
                   }
                   style={{
@@ -224,7 +254,8 @@ export default function Rack() {
                       'deg) scale3d(' +
                       [zoom, zoom, zoom].join(',') +
                       ')',
-                    width: model.width * 2.7 + 'px',
+                    width: model.width * Math.min(2.7, 190 / model.width, 405 / model.height) + 'px',
+                    height: model.height * Math.min(2.7, 190 / model.width, 405 / model.height) + 'px',
                   }}
                 >
                   {[-1, 1].flatMap((x) =>
@@ -234,7 +265,7 @@ export default function Rack() {
                         style={{
                           left: x < 0 ? 0 : '100%',
                           transform:
-                            'translateZ(' + z * model.depth * 1.35 + 'px)',
+                            'translateZ(' + z * model.depth * Math.min(2.7, 190 / model.width, 405 / model.height) / 2 + 'px)',
                         }}
                       />
                     )),
@@ -243,14 +274,15 @@ export default function Rack() {
                     <div
                       key={j}
                       className={
-                        'rk-row ' + (j === level && tab === 1 ? 'chosen' : '')
+                        'rk-row ' + (j === level && tab === 1 ? 'chosen ' : '') +
+                        (light && model.watts > 0 && (plan.lights?.[j] ?? true) ? 'rk-level-lit' : '')
                       }
-                      style={{bottom: 4 + (j * 89) / (model.levels - 1) + '%'}}
+                      style={{bottom: 4 + (j * 89) / Math.max(1, model.levels - 1) + '%'}}
                     >
                       <div
                         className="rk-tray"
                         style={{
-                          height: model.depth * 2.7,
+                          height: model.depth * Math.min(2.7, 190 / model.width, 405 / model.height),
                           transform: 'translateY(50%) rotateX(90deg)',
                         }}
                       />
@@ -258,7 +290,7 @@ export default function Rack() {
                         <div
                           key={k}
                           className="rk-pot"
-                          style={{transform: 'rotateY(' + -angle + 'deg)'}}
+                          style={{transform: 'rotateY(' + -angle + 'deg)', width: 95 / model.slots + '%'}}
                         >
                           <img
                             draggable={false}
@@ -274,10 +306,10 @@ export default function Rack() {
             )}
           </div>
           <div className="rk-bar">
-            <button onClick={() => show(!real)}>
+            {m < 2 && <button onClick={() => show(!real)}>
               {real ? '3D-Modell' : 'Originalfoto'}
-            </button>
-            {!real && (
+            </button>}
+            {(!real || m === 2) && (
               <>
                 <button aria-label="Drehen" onClick={() => rotate(angle + 45)}>
                   ↻
@@ -301,7 +333,7 @@ export default function Rack() {
             )}
           </div>
           <small>
-            {real
+            {real && m < 2
               ? 'Beispiel des Herstellers. Die gezeigten Pflanzen sind nicht enthalten.'
               : 'Ziehen zum Drehen. Die Fotos zeigen die Sorte, Größe und Wuchs können abweichen.'}
           </small>
@@ -330,6 +362,7 @@ export default function Rack() {
                   aria-pressed={m === i}
                   onClick={() => {
                     select(i);
+                    show(false);
                     setLevel(0);
                     notify(false);
                   }}
@@ -338,7 +371,7 @@ export default function Rack() {
                   <span>
                     <b>Barrina {s.name}</b>
                     <br />
-                    {s.width} × {s.depth} × 150 cm
+                    {s.width} × {s.depth} × {s.height} cm
                     <br />
                     {s.levels} Ebenen · {s.watts} W LED
                     <br />
@@ -346,6 +379,25 @@ export default function Rack() {
                   </span>
                 </button>
               ))}
+              <h2>Eigene Regale</h2>
+              {customCatalog.map((spec, i) => <button key={i} className="rk-card" aria-pressed={m === 2 && JSON.stringify(spec) === JSON.stringify(plan.custom)} onClick={() => chooseCustom(spec)}>
+                <span><b>{spec.manufacturer} {spec.name}</b><br />{spec.width} × {spec.depth} × {spec.height} cm · {spec.levels} Ebenen</span>
+              </button>)}
+              <button aria-expanded={editing} onClick={() => {setEditing(!editing); setCustomError('');}}>{editing ? 'Formular schließen' : '+ Eigenes Regal'}</button>
+              {editing && <form className="rk-custom" onSubmit={(e) => {e.preventDefault(); saveCustom(e.currentTarget);}}>
+                <label>Hersteller<input name="manufacturer" required maxLength={80} /></label>
+                <label>Modell<input name="name" required maxLength={80} /></label>
+                {[
+                  ['Breite (cm)', 'width', 90, 20, 200], ['Tiefe (cm)', 'depth', 40, 15, 100],
+                  ['Höhe (cm)', 'height', 160, 30, 250], ['Ebenen', 'levels', 4, 1, 8],
+                  ['Plätze je Ebene', 'slots', 4, 1, 8], ['LED gesamt (W)', 'watts', 0, 0, 2000],
+                ].map(([label, name, value, min, max]) => <label key={name}>{label}<input type="number" name={String(name)} defaultValue={Number(value)} min={Number(min)} max={Number(max)} step={1} required /></label>)}
+                <label>Richtpreis (€)<input type="number" name="price" min="0" max="100000" step="0.01" placeholder="Auf Anfrage" /></label>
+                <label>Produktlink (HTTPS)<input type="url" name="url" maxLength={500} placeholder="https://…" /></label>
+                <button className="rk-next" type="submit">Regal hinzufügen</button>
+              </form>}
+              {customError && <p role="status">{customError}</p>}
+              {m === 2 && <p>Eigenes Regal: nur Planung, kein Regalartikel im Warenkorb. Eigene Katalogeinträge bleiben lokal auf diesem Gerät.</p>}
               <button
                 className="rk-next"
                 onClick={() => {
@@ -373,6 +425,7 @@ export default function Rack() {
                   </button>
                 ))}
               </div>
+              <button disabled={model.watts === 0} aria-pressed={model.watts > 0 && (plan.lights?.[level] ?? true)} onClick={() => edit({...plan, lights: plan.rows.map((_, j) => j === level ? !(plan.lights?.[j] ?? model.watts > 0) : (plan.lights?.[j] ?? model.watts > 0))})}>LED dieser Ebene { model.watts > 0 && (plan.lights?.[level] ?? true) ? 'an' : 'aus'}</button>
               {row.map((id, k) => (
                 <button
                   key={k}
@@ -400,7 +453,7 @@ export default function Rack() {
                         className="rk-card"
                         key={i}
                         disabled={
-                          !products[i].available || row.length >= model.slots
+                          row.length >= model.slots
                         }
                         onClick={() => {
                           change([...row, i]);
@@ -428,7 +481,7 @@ export default function Rack() {
           {tab === 2 && (
             <>
               <h2>
-                Barrina {model.name} · {plan.rows.flat().length} Pflanzen
+                {model.manufacturer} {model.name} · {plan.rows.flat().length} Pflanzen
                 platziert
               </h2>
               {list.map(({id, count, quantity}) => (
@@ -455,6 +508,8 @@ export default function Rack() {
                 Prüfe Topfmaß, Wuchshöhe, Lichtabstand und Traglast vor dem
                 Kauf.
               </p>
+              {m === 2 && <p>Das eigene Regal ist nicht enthalten. Nur Pflanzenpacks werden bestellt. {plan.custom?.price !== undefined && <>Ungeprüfter Regal-Richtpreis: {eur(plan.custom.price)}. </>}{plan.custom?.url && <a href={plan.custom.url} target="_blank" rel="noopener noreferrer">Eigenes Regal ansehen</a>}</p>}
+              <p>{list.filter((x) => x.id >= 2).reduce((sum, x) => sum + x.quantity * 10 - x.count, 0)} Pflanzen aus den 10er-Packs verbleiben nach der Planung.</p>
               <Form method="post">
                 <input type="hidden" name="plan" value={JSON.stringify(plan)} />
                 <input
@@ -464,11 +519,11 @@ export default function Rack() {
                 />
                 <button
                   className="rk-next"
-                  disabled={busy || list.some((x) => !products[x.id].available)}
+                  disabled={busy || !list.length || list.some((x) => !products[x.id].available)}
                 >
                   {busy
                     ? 'Bitte warten …'
-                    : list.every((x) => products[x.id].available)
+                    : list.length && list.every((x) => products[x.id].available)
                       ? eur(total) + ' · In den Warenkorb'
                       : 'Auswahl nicht verfügbar'}
                 </button>
@@ -477,7 +532,7 @@ export default function Rack() {
               <button onClick={() => void share()}>
                 {copied ? 'Link kopiert' : 'Plan teilen'}
               </button>{' '}
-              <button onClick={() => window.print()}>Drucken</button>
+              <button onClick={() => window.print()}>Drucken / PDF</button>
             </>
           )}
           <p>
@@ -488,6 +543,16 @@ export default function Rack() {
           </p>
         </section>
       </div>
+      <section className="rk-print-summary">
+        <h2>{model.manufacturer} {model.name} · {model.width} × {model.depth} × {model.height} cm</h2>
+        <p>{model.levels} Ebenen · {plan.rows.flat().length} Pflanzen platziert · {model.watts} W LED gesamt</p>
+        {m === 2 && <p>Eigenes Regal, nicht im Warenkorb enthalten. {plan.custom?.price !== undefined ? 'Ungeprüfter Richtpreis: ' + eur(plan.custom.price) : ''}</p>}
+        <table><thead><tr><th>Artikel</th><th>Menge</th><th>Preis</th></tr></thead><tbody>
+          {list.map(({id, quantity}) => <tr key={id}><td>{inventory[id].title}</td><td>{id < 2 ? '1 Regal' : quantity + ' × 10 Stück'}</td><td>{products[id].available ? eur(products[id].price * quantity) : 'Nicht bestätigt'}</td></tr>)}
+        </tbody></table>
+        <p>{list.length && list.every((x) => products[x.id].available) ? 'Summe: ' + eur(total) + ' zzgl. Versand' : 'Preise und Verfügbarkeit im Shop prüfen.'}</p>
+        <p>Schematische Planung. Maße, Lichtabstand und Traglast vor Kauf prüfen.</p>
+      </section>
       <details>
         <summary>Bildnachweise · ALEA GARDEN</summary>
         {inventory.slice(2).map((i) => (
