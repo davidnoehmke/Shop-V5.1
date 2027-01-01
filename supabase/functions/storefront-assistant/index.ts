@@ -265,7 +265,63 @@ function relevantPassage(html: unknown, needles: string[], max = 1800) {
   return clean((ranked.length ? ranked.map(row => row.text) : paragraphs.slice(0, 2)).join(" "), max);
 }
 
-async function contextFor(message: string, current = message, path = "") {
+// Pilot: Cloudflare proposes published article handles only. Supabase still
+// verifies public status and source citations and supplies canonical content.
+// Disabled by default; only explicitly approved search vocabulary leaves this server.
+async function remoteArticleHandles(current: string, locale: string): Promise<string[]> {
+  if (Deno.env.get("RAG_REMOTE_MODE") !== "article") return [];
+  const secret = (Deno.env.get("RAG_REMOTE_TOKEN") || "").trim();
+  const endpoint = (Deno.env.get("RAG_REMOTE_URL") || "").trim();
+  const vocabulary = new Set((Deno.env.get("RAG_PUBLIC_TERMS") || "").split(/[,\s]+/).flatMap(tokens));
+  const query = tokens(current).filter(term => vocabulary.has(term)).join(" ");
+  if (!query || secret.length < 32 || !["de", "en"].includes(locale)) return [];
+  try {
+    const url = new URL(endpoint);
+    if (url.protocol !== "https:" || !/^leaferservice-rag[.][a-z0-9-]+[.]workers[.]dev$/.test(url.hostname) ||
+        url.pathname !== "/v1/retrieve" || url.username || url.password || url.port || url.search || url.hash) return [];
+    const deadline = AbortSignal.timeout(1800);
+    const response = await fetch(url.href, { method: "POST", redirect: "error", signal: deadline,
+      headers: { authorization: `Bearer ${secret}`, "content-type": "application/json" },
+      body: JSON.stringify({ query, locale }) });
+    if (!response.ok || response.headers.get("content-type")?.split(";", 1)[0].trim() !== "application/json" || !response.body) return [];
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder("utf-8", {fatal:true});
+    let size = 0, raw = "";
+    try {
+      while (true) {
+        deadline.throwIfAborted();
+        const { done, value } = await reader.read();
+        if (done) break;
+        size += value.byteLength;
+        if (size > 64_000) return [];
+        raw += decoder.decode(value, {stream:true});
+      }
+    } finally { void reader.cancel().catch(() => {}); reader.releaseLock(); }
+    const result = JSON.parse(raw + decoder.decode());
+    const date = Date.parse(result.generated_at);
+    if (result.schema !== 1 || !Number.isFinite(date) || date > Date.now() || Date.now() - date > 172800000 ||
+        !Array.isArray(result.hits) || result.hits.length > 8) return [];
+    const pattern = locale === "en" ? /^\/en\/blogs\/leafers-nice2know-blog\/([a-z0-9][a-z0-9-]{0,179})$/ :
+      /^\/blogs\/leafers-nice2know-blog\/([a-z0-9][a-z0-9-]{0,179})$/;
+    return [...new Set<string>(result.hits.map((hit: any) => typeof hit?.href === "string" ? pattern.exec(hit.href)?.[1] : undefined)
+      .filter((handle: unknown): handle is string => typeof handle === "string"))];
+  } catch { return []; }
+}
+
+async function retrieveArticleRows(current: string, locale: string) {
+  const build = () => supabaseAdmin!.from("content_articles").select("title,handle,excerpt,body_html,primary_keyword,secondary_keywords,source_citations").eq("status", "published").order("id");
+  const handles = await remoteArticleHandles(current, locale);
+  if (handles.length >= 3) {
+    const scoped = await allRows(() => build().in("handle", handles), "remote article candidates");
+    // Never use unverified content from the remote response; insufficient canonical
+    // matches trigger the existing full baseline instead of returning partial data.
+    const approved = scoped.filter(row => Array.isArray(row.source_citations) && row.source_citations.length > 0);
+    if (approved.length >= 3) return approved;
+  }
+  return allRows(build, "article context");
+}
+
+async function contextFor(message: string, current = message, path = "", locale = "de") {
   if (!supabaseAdmin) return emptyContext();
   const needles = tokens(message);
   const currentNeedles = tokens(current);
@@ -273,7 +329,7 @@ async function contextFor(message: string, current = message, path = "") {
     publicCatalog ? allRows(() => publicCatalog.from("storefront_product_content").select("product_gid,handle,canonical_title,subtitle,intro,primary_function,use_cases,benefits,faq,ingredients,application_steps,mixing_ratio,verified_at,storefront_schema").order("product_gid"), "product context") : Promise.resolve([]),
     allRows(() => supabaseAdmin.from("shopify_metafield_registry").select("namespace,key,name,data_type,dynamic_role").eq("owner_type", "PRODUCT").eq("active", true).eq("storefront_visible", true).order("id"), "field registry"),
     allRows(() => supabaseAdmin.from("knowledge_qa").select("question,answer,intent,long_tail_keywords,source_refs,factuality_score").in("approval_status", ["approved_existing", "approved"]).order("id"), "knowledge context"),
-    allRows(() => supabaseAdmin.from("content_articles").select("title,handle,excerpt,body_html,primary_keyword,secondary_keywords,source_citations").eq("status", "published").order("id"), "article context"),
+    retrieveArticleRows(message.trim() === current.trim() ? current : "", locale),
     allRows(() => supabaseAdmin.from("content_atoms").select("slug,name,one_liner,short_explanation,long_explanation,aliases").eq("active", true).not("shopify_metaobject_gid", "is", null).order("slug"), "published explanations"),
     allRows(() => supabaseAdmin.from("collection_content").select("handle,title,short_intro,buying_guide,care_guidance,faq").in("content_status", ["researched", "validated", "sync_ready", "published"]).not("validated_at", "is", null).order("handle"), "validated collection guides"),
     allRows(() => supabaseAdmin.from("information_blocks").select("scope_type,scope_key,statement,description,valid_from,valid_until").in("status", ["validated", "published"]).order("id"), "approved explanations")
@@ -621,7 +677,7 @@ Deno.serve(async (req: Request) => {
     }
     if (action === "knowledge_lookup") {
       const prior = history.filter((item: any) => item.role === "user").slice(-3).map((item: any) => item.content).join(" ");
-      const context = await contextFor(`${message} ${prior}`.trim(), message, path);
+      const context = await contextFor(`${message} ${prior}`.trim(), message, path, locale);
       return json(origin, 200, { context: publicVoiceContext(context), links: contextLinks(context, locale) });
     }
     if (action === "article_read") {
@@ -656,7 +712,7 @@ Deno.serve(async (req: Request) => {
 
     const previousQuestion = history.filter((item: any) => item.role === "user").slice(-3).map((item: any) => item.content).join(" ");
     const [context, runtimeOpenaiKey, learning] = await Promise.all([
-      contextFor(`${message} ${previousQuestion}`.trim(), message, path),
+      contextFor(`${message} ${previousQuestion}`.trim(), message, path, locale),
       readOpenAIKey(),
       resolveLearning(body?.learning, locale, path)
     ]);
@@ -759,3 +815,4 @@ Deno.serve(async (req: Request) => {
     return json(origin, 502, { error: "assistant_unavailable" });
   }
 });
+
