@@ -24,10 +24,17 @@ function safeImage(media) {
   }
   return null;
 }
-export function toPublic(snapshot, fields, now) {
+// The registry is independent of Shopify publication. Missing/expired decisions deny recommendations.
+export function recommendationAllowed(approval, now) {
+  if (!approval || !["approved", "trial"].includes(approval.status) || approval.recommendation_allowed !== true) return false;
+  const from = Date.parse(approval.valid_from);
+  const until = approval.valid_until == null ? Infinity : Date.parse(approval.valid_until);
+  return Number.isFinite(from) && from <= now && now < until;
+}
+export function toPublic(snapshot, fields, now, approval) {
   const p = snapshot?.payload;
   const handle = snapshot?.handle;
-  if (!p || !HANDLES.includes(handle) || p.handle !== handle || p.status !== "ACTIVE" || !p.publishedAt || !Number.isFinite(Date.parse(p.publishedAt)) || Date.parse(p.publishedAt) > now || !clean(p.title)) return null;
+  if (!recommendationAllowed(approval, now) || approval.product_gid !== snapshot.shopify_id || !p || !HANDLES.includes(handle) || p.handle !== handle || p.status !== "ACTIVE" || !p.publishedAt || !Number.isFinite(Date.parse(p.publishedAt)) || Date.parse(p.publishedAt) > now || !clean(p.title)) return null;
   const field = (k) => clean(fields?.get("lighting." + k));
   const scenario = Array.isArray(p.metafields?.nodes) ? p.metafields.nodes.find(m=>m?.namespace==="leaf_configurator" && m?.key==="role")?.value : null;
   const role = roles.get(clean(fields?.get("leaf_configurator.role"))) || roles.get(clean(scenario)) || (/^LED-Pflanzenleucht(e|en)$/i.test(clean(p.productType)) ? "plant-light" : null);
@@ -37,7 +44,7 @@ export function toPublic(snapshot, fields, now) {
     watts:watts>0 && watts<100000 ? watts : null,
     mount:field("mounting"), socket:field("socket_connector"), spectrum:field("spectrum"),
     ppfd:field("ppfd_reference"), distance:field("recommended_distance"), coverage:field("coverage_guidance"), cct:field("cct_k"), uses:field("use_cases"),
-    image:safeImage(p.media)
+    image:approval.image_allowed === true && approval.approved_image_url === safeImage(p.media) ? safeImage(p.media) : null
   };
 }
 function keys(env, name) {
@@ -65,6 +72,11 @@ async function loadFromDatabase(env) {
     })))).flat());
   }
   const ids=snapshots.map(s=>s.shopify_id).filter(id=>typeof id==="string"&&/^gid:\/\/shopify\/Product\/\d+$/.test(id));
+  const approvalRows=ids.length?await rows("supplier_product_approvals", {
+    select:"product_gid,status,valid_from,valid_until,recommendation_allowed,image_allowed,approved_image_url",
+    product_gid:"in.("+ids.join(",")+")"
+  }):[];
+  const approvals=new Map(approvalRows.map(row=>[row.product_gid,row]));
   const fieldRows=ids.length?await rows("shopify_metafield_state",{
     select:"product_gid,namespace,key,parsed_value,raw_value",product_gid:"in.("+ids.join(",")+")",
     validation_status:"eq.valid",or:"(and(namespace.eq.lighting,key.in.("+KEYS.join(",")+")),and(namespace.eq.leaf_configurator,key.eq.role))",limit:"400"
@@ -75,9 +87,8 @@ async function loadFromDatabase(env) {
     byId.get(f.product_gid).set(f.namespace+"."+f.key,f.parsed_value??f.raw_value);
   }
   const now=Date.now();
-  return {version:1,source:"supabase",products:snapshots.map(s=>toPublic({...s,payload:{...s,handle:s.payloadHandle}},byId.get(s.shopify_id),now)).filter(Boolean)};
+  return {version:1,source:"supabase",products:snapshots.map(s=>toPublic({...s,payload:{...s,handle:s.payloadHandle}},byId.get(s.shopify_id),now,approvals.get(s.shopify_id))).filter(Boolean)};
 }
-let cached=null, expires=0, inflight=null;
 export async function handle(request, env) {
   const origin=request.headers.get("origin");
   if(origin&&!ORIGINS.has(origin))return new Response(null,{status:403});
@@ -89,11 +100,7 @@ export async function handle(request, env) {
     return new Response(JSON.stringify({error:"unauthorized"}),{status:401,headers});
   }
   try {
-    if(!cached||Date.now()>=expires) {
-      inflight ??= loadFromDatabase(env).then(result=>{cached=result;expires=Date.now()+60000;return result;}).finally(()=>{inflight=null;});
-      await inflight;
-    }
-    return new Response(JSON.stringify(cached),{headers:{...headers,"Cache-Control":"private, max-age=60"}});
+    return new Response(JSON.stringify(await loadFromDatabase(env)),{headers});
   } catch {
     return new Response(JSON.stringify({error:"catalog_unavailable"}),{status:503,headers});
   }

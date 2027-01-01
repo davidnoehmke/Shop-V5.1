@@ -162,6 +162,7 @@ test('text replies retain follow-up context and advertise optional image analysi
 
 function knowledgeFixture() {
   return {
+    supplier_product_approvals: [{product_gid:'p1',status:'approved',recommendation_allowed:true,valid_from:'2020-01-01',valid_until:null}],
     storefront_product_content: [{ product_gid: 'p1', handle: 'venso-indoor', canonical_title: 'Venso Indoor Plants', intro: 'UNVERIFIED-CANONICAL', verified_at: null }, { product_gid: 'draft', handle: 'venso-draft', canonical_title: 'Venso Draft', verified_at: '2026-10-07', intro: 'DRAFT-CONTENT' }],
     shopify_resource_snapshots: [{ resource_type: 'product', shopify_id: 'p1', status: 'ACTIVE', published: '2026-10-07' }, { resource_type: 'product', shopify_id: 'draft', status: 'DRAFT', published: null }],
     shopify_metafield_registry: [

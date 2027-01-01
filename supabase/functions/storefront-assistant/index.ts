@@ -269,6 +269,9 @@ async function contextFor(message: string, current = message, path = "") {
   if (!supabaseAdmin) return emptyContext();
   const needles = tokens(message);
   const currentNeedles = tokens(current);
+  const [productRows, snapshotRows, registry, fieldRows, qaRows, articleRows, atomRows, collectionRows, blockRows, approvalRows] = await Promise.all([
+    allRows(() => supabaseAdmin.from("storefront_product_content").select("product_gid,handle,canonical_title,subtitle,intro,primary_function,use_cases,benefits,faq,ingredients,application_steps,mixing_ratio,verified_at,storefront_schema").order("product_gid"), "product context"),
+    allRows(() => supabaseAdmin.from("shopify_resource_snapshots").select("shopify_id,captured_at,status:payload->>status,published:payload->>publishedAt,vendor:payload->>vendor").eq("resource_type", "product").order("captured_at", { ascending: false }).order("id"), "publication context"),
   const [productRows, registry, qaRows, articleRows, atomRows, collectionRows, blockRows] = await Promise.all([
     publicCatalog ? allRows(() => publicCatalog.from("storefront_product_content").select("product_gid,handle,canonical_title,subtitle,intro,primary_function,use_cases,benefits,faq,ingredients,application_steps,mixing_ratio,verified_at,storefront_schema").order("product_gid"), "product context") : Promise.resolve([]),
     allRows(() => supabaseAdmin.from("shopify_metafield_registry").select("namespace,key,name,data_type,dynamic_role").eq("owner_type", "PRODUCT").eq("active", true).eq("storefront_visible", true).order("id"), "field registry"),
@@ -276,7 +279,8 @@ async function contextFor(message: string, current = message, path = "") {
     allRows(() => supabaseAdmin.from("content_articles").select("title,handle,excerpt,body_html,primary_keyword,secondary_keywords,source_citations").eq("status", "published").order("id"), "article context"),
     allRows(() => supabaseAdmin.from("content_atoms").select("slug,name,one_liner,short_explanation,long_explanation,aliases").eq("active", true).not("shopify_metaobject_gid", "is", null).order("slug"), "published explanations"),
     allRows(() => supabaseAdmin.from("collection_content").select("handle,title,short_intro,buying_guide,care_guidance,faq").in("content_status", ["researched", "validated", "sync_ready", "published"]).not("validated_at", "is", null).order("handle"), "validated collection guides"),
-    allRows(() => supabaseAdmin.from("information_blocks").select("scope_type,scope_key,statement,description,valid_from,valid_until").in("status", ["validated", "published"]).order("id"), "approved explanations")
+    allRows(() => supabaseAdmin.from("information_blocks").select("scope_type,scope_key,statement,description,valid_from,valid_until").in("status", ["validated", "published"]).order("id"), "approved explanations"),
+    allRows(() => supabaseAdmin.from("supplier_product_approvals").select("product_gid,status,valid_from,valid_until,recommendation_allowed").order("product_gid"), "supplier decisions")
   ]);
   // Search every publicly permitted profile's synchronized public facts before ranking.
   // Bounded parallel batches avoid a large IN URL and never read excluded product IDs.
@@ -734,8 +738,13 @@ Deno.serve(async (req: Request) => {
       return json(origin, 200, {answer, speech: speechSummary(answer, locale), links: contextLinks(context, locale), mode:"approved_context", capabilities:{image_analysis:false}});
     }
 
-    const answer = outputText(payload);
+    let answer = outputText(payload);
     if (!answer) return json(origin, 502, { error: "assistant_unavailable" });
+    // Do not allow free-form text to reintroduce a restricted model from history.
+    if (/sun[\s\-‐–]*mode[\s\-‐–]*pro/i.test(answer) ||
+        (/plant[\s\-‐–]*sun/i.test(answer) && !context.products.some(p => /plant[\s\-‐–]*sun/i.test(p.canonical_title)))) {
+      answer = locale === "en" ? "I cannot currently recommend that model from our verified catalogue. Tell me the location and plant size, and I can help you choose an alternative." : "Dieses Modell kann ich aus unserem geprüften Sortiment derzeit nicht empfehlen. Nenne mir Standort und Pflanzengröße, dann helfe ich dir bei der Auswahl einer Alternative.";
+    }
 
     const links = contextLinks(context, locale);
 

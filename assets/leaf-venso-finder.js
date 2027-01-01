@@ -14,8 +14,8 @@
   const card=(p,full=false)=>{
     const a=el('article');a.className='leaf-venso__card';
     if(!full&&typeof p.image==='string'&&/^https:\/\/(cdn\.shopify\.com|(?:www\.)?leaferservice\.com)\//i.test(p.image)){const img=el('img');img.src=p.image;img.alt=p.title;img.loading='lazy';img.decoding='async';a.append(img);}
-    a.append(el('h4',p.title));
-    if(full){const dl=el('dl');specs.forEach(([label,k])=>dl.append(el('dt',label),el('dd',value(p,k))));a.append(dl);}else{a.append(el('p',value(p,'uses')));}
+    a.append(el('h4',p.title));if(typeof p.watts==='number'&&Number.isFinite(p.watts)&&p.watts>0)a.dataset.ratedPower=String(p.watts);
+    if(full&&typeof p.watts==='number'&&Number.isFinite(p.watts)&&p.watts>0){const meter=el('meter');meter.min=0;meter.max=Math.max(...Array.from(cards.querySelectorAll('[data-rated-power]'),n=>Number(n.dataset.ratedPower)),p.watts);meter.value=p.watts;meter.setAttribute('aria-label','Elektrische Nennleistung '+p.watts+' Watt');a.append(el('p','Elektrische Nennleistung: '+p.watts+' W'),meter);}if(full){const dl=el('dl');specs.forEach(([label,k])=>dl.append(el('dt',label),el('dd',value(p,k))));a.append(dl);}else{a.append(el('p',value(p,'uses')));}
     a.append(link(p));return a;
   };
   function renderComparison(products){
@@ -33,13 +33,13 @@
       const response=await fetch('https://vbqimcwaxcydegqlkkgw.supabase.co/functions/v1/venso-landing-catalog',{credentials:'omit',headers:{apikey:'sb_publishable_25iJ4M8n-lOcpAMwrcSADg_2sA96tCU'},signal:AbortSignal.timeout(15000)});
       if(!response.ok)throw Error('catalog');
       const data=await response.json();
-      if(data.source!=='supabase'||data.version!==1||!Array.isArray(data.products)||!data.products.length||data.products.length>handles.length||new Set(data.products.map(p=>p.handle)).size!==data.products.length||!data.products.every(p=>handles.includes(p.handle)&&typeof p.title==='string'&&p.title.trim()))throw Error('invalid');
+      if(data.source!=='supabase'||data.version!==1||!Array.isArray(data.products)||data.products.length>handles.length||new Set(data.products.map(p=>p.handle)).size!==data.products.length||!data.products.every(p=>handles.includes(p.handle)&&typeof p.title==='string'&&p.title.trim()))throw Error('invalid');
       const products=handles.map(h=>data.products.find(p=>p.handle===h)).filter(Boolean);
       products.forEach(p=>{const a=card(p);const label=el('label');const c=el('input');c.type='checkbox';c.setAttribute('aria-label',p.title+' vergleichen');label.append(c,document.createTextNode(' Vergleichen'));a.append(label);checks.set(p.handle,c);c.addEventListener('change',()=>{if(c.checked&&picks.size<3)picks.add(p.handle);else picks.delete(p.handle);renderComparison(products);});cards.append(a);});
       const form=q('[data-v-quiz]'), result=q('[data-v-recommendations]'), message=q('[data-v-quiz-status]');
       form.addEventListener('submit',event=>{event.preventDefault();const answers=new FormData(form);const use=answers.get('use'),mount=answers.get('mount'),day=answers.get('day');const matches=recommend(products,use,mount);result.replaceChildren(...matches.map(p=>card(p)));message.textContent=(matches.length?'Passende Vorauswahl: '+matches.length+' Modelle. ':'Keine eindeutige Kombination im veröffentlichten Sortiment. Ändere die Montage oder prüfe die Produktdetails. ')+(daylight[day]||'');});
       form.addEventListener('reset',()=>{result.replaceChildren();message.textContent='';});
-      status.textContent=products.length+' veröffentlichte VENSO-Modelle aus Supabase geladen.';
+      status.textContent=products.length?products.length+' VENSO-Modelle für die Beratung verfügbar.':'Zurzeit stehen keine überprüften Modelle für den interaktiven Vergleich bereit.';
       q('[data-v-interactive]').hidden=false;
     }catch{status.textContent='Der dynamische Vergleich ist derzeit nicht verfügbar. Der statische Ratgeber auf dieser Seite und die VENSO-Kollektion bleiben verfügbar.';}
     finally{root.removeAttribute('aria-busy');}
