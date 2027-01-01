@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const { stripTypeScriptTypes } = require('node:module');
 
-function runtime(key = '', vaultKey = '', datasets = {}, {limit = () => ({data: true})} = {}) {
+function runtime(key = '', vaultKey = '', datasets = {}, {limit = () => ({data: true}), ragEnv = {}, ragResponse} = {}) {
   const requests = [];
   const limits = [];
   const from = name => {
@@ -22,7 +22,7 @@ function runtime(key = '', vaultKey = '', datasets = {}, {limit = () => ({data: 
   };
   let handler;
   const scope = vm.createContext({
-    Request, Response, FormData, TextEncoder, TextDecoder, crypto: globalThis.crypto, AbortSignal, console,
+    Request, Response, FormData, URL, TextEncoder, TextDecoder, crypto: globalThis.crypto, AbortSignal, console,
     jpeg: {},
     // The production codec's actual decode/re-encode is exercised by the shared Photo v2 tests.
     normalizePhoto: value => {
@@ -40,8 +40,12 @@ function runtime(key = '', vaultKey = '', datasets = {}, {limit = () => ({data: 
       limits.push(args);
       return limit(args);
     } }),
-    Deno: { env: { get: name => ({ SUPABASE_URL: 'https://example.supabase.co', SUPABASE_SERVICE_ROLE_KEY: 'test-service', SUPABASE_ANON_KEY: 'test-publishable', OPENAI_API_KEY: key })[name] }, serve: value => { handler = value; } },
+    Deno: { env: { get: name => ({ SUPABASE_URL: 'https://example.supabase.co', SUPABASE_SERVICE_ROLE_KEY: 'test-service', SUPABASE_ANON_KEY: 'test-publishable', OPENAI_API_KEY: key, ...ragEnv })[name] }, serve: value => { handler = value; } },
     fetch: async (url, options) => {
+      if (url.endsWith('/v1/retrieve')) {
+        requests.push({url, ...JSON.parse(options.body), redirect:options.redirect});
+        return ragResponse ? ragResponse(options) : Response.json({schema:1, generated_at:new Date().toISOString(), hits:[]});
+      }
       if (url.endsWith('/realtime/calls')) {
         requests.push({ url, config: JSON.parse(options.body.get('session')), sdp: options.body.get('sdp') });
         return new Response('v=0\r\nm=audio 9 UDP/TLS/RTP/SAVPF 111\r\n');
@@ -1030,4 +1034,72 @@ test('pausing a read-aloud message outside voice mode resumes it without opening
   assert.equal(instance.speechPauseButton.hidden, true);
   assert.equal(resumes, 0);
   assert.equal(instance.voiceMode, undefined);
+});
+
+
+
+const ragArticleFixtures = ["bims", "perlit", "substrat", "anderes"].map((handle, index) => ({
+  handle, title: index === 3 ? "Bims Bims Bims" : "Bims im Substrat " + handle,
+  excerpt: "Bims sorgt für Luftporen.", body_html: "<p>Bims sorgt für Luftporen.</p>",
+  primary_keyword: "Bims", secondary_keywords: ["Bims"], source_citations: [{url:"https://example.test"}], status:"published"
+}));
+const ragEnv = {RAG_REMOTE_MODE:"article", RAG_REMOTE_TOKEN:"t".repeat(32),
+  RAG_REMOTE_URL:"https://leaferservice-rag.example.workers.dev/v1/retrieve", RAG_PUBLIC_TERMS:"bims,substrat"};
+const ragHits = handles => Response.json({schema:1,generated_at:new Date().toISOString(),hits:handles.map(handle=>({
+  href:"/blogs/leafers-nice2know-blog/"+handle, title:"untrusted title", text:"untrusted body",score:1
+}))});
+test("Cloudflare RAG disabled by default; native context unaffected", async () => {
+  const app = runtime("", "", {content_articles:ragArticleFixtures});
+  const result = await (await app.send({action:"knowledge_lookup",message:"Bims",locale:"de"})).json();
+  assert.equal(app.requests.length,0);
+  assert.equal(result.context.articles.length,3);
+});
+test("Cloudflare RAG only sends curated terms and returns canonical approved content", async () => {
+  const app = runtime("", "", {content_articles:ragArticleFixtures}, {ragEnv,ragResponse:()=>ragHits(["bims","perlit","substrat"])});
+  const result = await (await app.send({action:"knowledge_lookup",message:"Bims, privateperson@example.test",locale:"de"})).json();
+  assert.equal(app.requests.length,1);
+  assert.deepEqual(app.requests[0],{url:ragEnv.RAG_REMOTE_URL,query:"bims",locale:"de",redirect:"error"});
+  assert.deepEqual(result.context.articles.map(a=>a.handle).sort(),["bims","perlit","substrat"]);
+  assert.doesNotMatch(JSON.stringify(result),/untrusted body|privateperson/);
+});
+test("Cloudflare RAG fails closed to native context on failure, stale or invalid candidates", async () => {
+  for (const ragResponse of [()=>new Response("unavailable",{status:503}),()=>ragHits(["bims","perlit","not-published"]),
+    ()=>Response.json({schema:1,generated_at:"2000-01-01",hits:[]}),()=>{throw Error("network down")}]) {
+    const app = runtime("", "", {content_articles:ragArticleFixtures},{ragEnv,ragResponse});
+    const result = await (await app.send({action:"knowledge_lookup",message:"Bims",locale:"de"})).json();
+    assert.equal(result.context.articles.length,3);
+  }
+});
+test("Cloudflare RAG does not forward conversation history or unrelated terms", async () => {
+  for (const body of [{action:"knowledge_lookup",message:"Bims",history:[{role:"user",content:"private history"}]},
+    {action:"knowledge_lookup",message:"privateperson@example.test"}]) {
+    const app = runtime("", "", {content_articles:ragArticleFixtures},{ragEnv,ragResponse:()=>ragHits(["bims","perlit","substrat"])});
+    await app.send(body);
+    assert.equal(app.requests.length,0);
+  }
+});
+
+test("Cloudflare RAG rejects other origins, protocols, redirects and short credentials", async () => {
+  for (const changes of [{RAG_REMOTE_URL:"http://leaferservice-rag.example.workers.dev/v1/retrieve"},
+    {RAG_REMOTE_URL:"https://other.example/v1/retrieve"},{RAG_REMOTE_TOKEN:"short"},
+    {RAG_REMOTE_URL:"https://leaferservice-rag.example.workers.dev/v1/retrieve?token=x"}]) {
+    const app = runtime("", "", {content_articles:ragArticleFixtures},{ragEnv:{...ragEnv,...changes}});
+    await app.send({action:"knowledge_lookup",message:"Bims",locale:"de"});
+    assert.equal(app.requests.length,0);
+  }
+});
+test("Cloudflare RAG timeout retains canonical native articles", async () => {
+  const app = runtime("", "", {content_articles:ragArticleFixtures},{ragEnv,
+    ragResponse: options => new Promise((_,reject) => options.signal.addEventListener("abort",()=>reject(Error("timeout")),{once:true}))});
+  const result = await (await app.send({action:"knowledge_lookup",message:"Bims",locale:"de"})).json();
+  assert.equal(result.context.articles.length,3);
+  assert.equal(app.requests.length,1);
+});
+test("Cloudflare RAG ignores wrong-locale links and unpublished or unsourced records", async () => {
+  const rows = [...ragArticleFixtures, {handle:"draft",title:"Bims",status:"draft",source_citations:["https://example.test"]},
+    {handle:"unsourced",title:"Bims",status:"published",source_citations:[]}];
+  const app = runtime("", "", {content_articles:rows},{ragEnv,ragResponse:()=>ragHits(["bims","perlit","draft","unsourced"])});
+  const result = await (await app.send({action:"knowledge_lookup",message:"Bims",locale:"en"})).json();
+  assert.equal(result.context.articles.length,3);
+  assert.doesNotMatch(JSON.stringify(result),/unsourced|draft/);
 });
